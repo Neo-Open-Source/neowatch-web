@@ -98,6 +98,8 @@ export type FeedItem = {
   addedAt: number | null;
   lastEpisode: number | null;
   firstEpisode?: number | null | undefined;
+  addedFrom?: number | null | undefined;
+  addedTo?: number | null | undefined;
   site: Site;
 };
 
@@ -164,11 +166,12 @@ export type CatalogSearchPage = {
 };
 
 function badgeFor(item: FeedItem): string | undefined {
-  const first = item.firstEpisode ?? null;
-  const last = item.lastEpisode ?? null;
+  const addedFirst = item.addedFrom ?? null;
+  const addedLast = item.addedTo ?? null;
+  const first = addedFirst ?? item.firstEpisode ?? null;
+  const last = addedLast ?? item.lastEpisode ?? null;
   if (last === null) return undefined;
-  if (first !== null && first < last)
-    return `${text.calendar.episodes} ${first}-${last}`;
+  if (first !== null && first < last) return `${text.calendar.episodes} ${first}-${last}`;
   return `${text.calendar.episode} ${last}`;
 }
 
@@ -192,6 +195,8 @@ export function toPosterItem(item: FeedItem): PosterItem {
     addedAt: item.addedAt,
     lastEpisode: item.lastEpisode,
     firstEpisode: item.firstEpisode,
+    addedFrom: item.addedFrom,
+    addedTo: item.addedTo,
     available: true,
   };
 }

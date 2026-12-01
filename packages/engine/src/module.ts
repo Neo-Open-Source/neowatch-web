@@ -18,7 +18,8 @@ export type HomeBlock =
   | { type: "updates"; title: string; href: string; limit: number }
   | { type: "recent"; title: string; href: string; limit: number }
   | { type: "popular"; title: string; href: string; limit: number }
-  | { type: "collections"; title: string; href: string; limit: number };
+  | { type: "collections"; title: string; href: string; limit: number }
+  | { type: "history"; title: string };
 
 export interface FeatureFlags {
   account: boolean;

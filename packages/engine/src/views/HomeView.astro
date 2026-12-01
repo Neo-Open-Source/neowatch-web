@@ -23,8 +23,9 @@ const block = <T extends ModuleConfig["home"][number]["type"]>(type: T) =>
 
 const updates = block("updates");
 const recent = block("recent");
+const history = block("history");
 const updateCards = (data?.recent ?? []).map((card) => {
-  const episode = card.firstEpisode ?? card.lastEpisode ?? null;
+  const episode = card.addedFrom ?? card.addedTo ?? card.firstEpisode ?? card.lastEpisode ?? null;
   if (episode === null || episode <= 0) return card;
   const path = mediaUrl(card.key, card.titleEnglish, card.titleOriginal, card.title);
   return { ...card, href: `/watch${path}?episode=${episode}#player` };
@@ -62,9 +63,13 @@ const collections = block("collections");
     )
   }
 
-  <Panel plainMobile title={text.home.history} icon="clock-circle-bold" href="/history" class="mx-auto w-full max-w-panels">
-    <SkeletonRail count={16} backdrop />
-  </Panel>
+  {
+    history && (
+      <Panel plainMobile title={history.title} icon="clock-circle-bold" href="/history" class="mx-auto w-full max-w-panels">
+        <SkeletonRail count={16} backdrop />
+      </Panel>
+    )
+  }
 
   <div class="mx-auto grid w-full max-w-panels grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <Panel
