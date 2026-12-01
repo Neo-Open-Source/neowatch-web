@@ -6,33 +6,53 @@ interface Props {
   icon?: string;
   href?: string;
   class?: string;
+  id?: string | undefined;
+  plainMobile?: boolean | undefined;
+  tone?: "light" | undefined;
 }
 
-const { title, icon, href, class: className = "" } = Astro.props;
+const { title, icon, href, class: className = "", id, plainMobile = false, tone } = Astro.props;
 ---
 
-<section class:list={["overflow-hidden rounded-md bg-elevated", className]}>
-  <header class="flex h-9 items-center justify-center gap-2 px-4">
-    {icon && <Icon name={icon} width="20" height="20" class="text-accent" />}
+<section
+  id={id}
+  class:list={[
+    "overflow-hidden rounded-md bg-elevated",
+    plainMobile && "max-desk:overflow-visible max-desk:rounded-none max-desk:bg-transparent",
+    tone === "light" &&
+      "max-desk:-mx-4 max-desk:w-[calc(100%+2rem)] max-desk:overflow-visible max-desk:rounded-none max-desk:bg-elevated max-desk:pt-2 max-desk:pb-0",
+    className,
+  ]}
+>
+  <header class="relative flex h-8 items-center justify-center gap-1.5 px-4 max-desk:h-6">
+    {icon && <Icon name={icon} width="16" height="16" class="shrink-0 text-accent" />}
     {
       href ? (
-        <a class="group/link inline-flex min-w-0 items-center gap-1" href={href}>
-          <h2 class="truncate text-heading font-bold transition-colors group-hover/link:text-accent">
+        <a
+          class="group/link inline-flex min-w-0 max-w-[75%] items-center gap-1"
+          href={href}
+        >
+          <h2 class="truncate text-ui font-semibold transition-colors group-hover/link:text-accent">
             {title}
           </h2>
           <Icon
-            name="solar:alt-arrow-right-linear"
-            width="16"
-            height="16"
-            class="shrink-0 text-faint transition-colors group-hover/link:text-accent"
+            name="alt-arrow-right-linear"
+            width="14"
+            height="14"
+            class="shrink-0 text-faint transition-colors group-hover/link:text-accent max-desk:absolute max-desk:right-4 max-desk:top-1/2 max-desk:-translate-y-1/2"
           />
         </a>
       ) : (
-        <h2 class="truncate text-heading font-bold">{title}</h2>
+        <h2 class="truncate text-ui font-semibold">{title}</h2>
       )
     }
   </header>
-  <div class="px-4 pt-0.5 pb-2.5">
+  <div
+    class:list={[
+      "px-4 pt-1.5 pb-2.5",
+      plainMobile && "max-desk:px-0 max-desk:pb-2",
+    ]}
+  >
     <slot />
   </div>
 </section>

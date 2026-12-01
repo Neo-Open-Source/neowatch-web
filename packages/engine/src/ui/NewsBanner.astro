@@ -1,26 +1,45 @@
 ---
 import { Icon } from "astro-icon/components";
 import { text } from "../lib/text";
+import Button from "./Button.astro";
 ---
 
-<div class="relative overflow-hidden rounded-md bg-elevated">
+<div class="relative overflow-hidden rounded-md bg-elevated" data-news-banner>
   <a
     class="flex items-center gap-3 px-4 py-3"
     href={text.banner.tgUrl}
     target="_blank"
     rel="noopener noreferrer"
   >
-    <Icon name="simple-icons:telegram" width="22" height="22" class="shrink-0 text-ink" />
+    <Icon name="telegram" width="22" height="22" class="shrink-0 text-ink" />
     <span class="min-w-0 flex-1">
       <span class="block text-ui font-semibold">{text.banner.tg}</span>
       <span class="block truncate text-caption text-faint">{text.banner.tgNote}</span>
     </span>
   </a>
-  <button
-    class="absolute top-1.5 right-1.5 grid size-6 max-lg:size-11 place-items-center rounded-sm text-faint transition-colors hover:text-ink"
+  <Button
+    variant="icon"
+    class="absolute top-1.5 right-1.5 max-lg:size-11"
     type="button"
     aria-label={text.banner.close}
+    data-news-banner-close
   >
-    <Icon name="solar:close-bold" width="12" height="12" />
-  </button>
+    <Icon name="close-bold" width="12" height="12" />
+  </Button>
 </div>
+
+<script>
+  const KEY = "nw_news_banner_dismissed";
+  const banner = document.querySelector<HTMLElement>("[data-news-banner]");
+  if (banner !== null) {
+    if (localStorage.getItem(KEY) === "true") banner.remove();
+    else {
+      banner
+        .querySelector<HTMLButtonElement>("[data-news-banner-close]")
+        ?.addEventListener("click", () => {
+          localStorage.setItem(KEY, "true");
+          banner.remove();
+        });
+    }
+  }
+</script>

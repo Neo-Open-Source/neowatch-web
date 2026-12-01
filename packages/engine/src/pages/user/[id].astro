@@ -1,0 +1,38 @@
+---
+import Page from "@neowatch/engine/layouts/Page.astro";
+import ProfileView from "@neowatch/engine/views/ProfileView.astro";
+import { profileMock } from "@neowatch/engine/data/profile";
+import { createApi } from "@neowatch/engine/lib/api";
+import { resolveSession } from "@neowatch/engine/lib/auth/session";
+import { buildId } from "@neowatch/engine/lib/config";
+import { requestContext } from "@neowatch/engine/lib/context";
+import { buildMeta } from "@neowatch/engine/lib/seo/head";
+import { features } from "@neowatch/engine/lib/features";
+import { text } from "@neowatch/engine/lib/text";
+import { module } from "@neowatch/module";
+
+export const prerender = false;
+
+if (!features.account) return Astro.redirect("/");
+
+const id = Astro.params.id ?? "";
+const session = await resolveSession(Astro.cookies, createApi());
+const own = session?.user != null && (session.user.id === id || session.user.username === id);
+const profile = {
+  ...profileMock,
+  username: id,
+  displayName: own ? profileMock.displayName : id,
+};
+const { site } = await requestContext(Astro);
+const meta = buildMeta({
+  site,
+  siteName: module.brand,
+  path: `/user/${id}`,
+  title: `${profile.displayName} · ${text.profile.overview}`,
+  description: module.description,
+});
+---
+
+<Page meta={meta} module={module} build={buildId()}>
+  <ProfileView {...profile} editable={own} />
+</Page>

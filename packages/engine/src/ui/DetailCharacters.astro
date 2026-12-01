@@ -1,56 +1,104 @@
 ---
+import { Icon } from "astro-icon/components";
+import Panel from "./Panel.astro";
+import { imageSrc } from "../lib/image";
 import { text } from "../lib/text";
 
+type Character = {
+  name: string;
+  role: string;
+  va: string;
+  image?: string | undefined;
+  imageOriginal?: string | null | undefined;
+  vaImage?: string | undefined;
+  vaImageOriginal?: string | null | undefined;
+};
+
 interface Props {
-  main: { name: string; role: string; va: string }[];
-  side: { name: string; role: string; va: string }[];
-  voiceLanguage: string;
+  main: Character[];
+  side: Character[];
+  limit?: number;
+  allHref?: string | undefined;
+  backHref?: string | undefined;
+  backLabel?: string | undefined;
+  plainMobile?: boolean | undefined;
 }
 
-const { main, side, voiceLanguage } = Astro.props;
+const { main, side, limit = 6, allHref, backHref, backLabel, plainMobile = false } = Astro.props;
+const characters = [...main, ...side].slice(0, limit);
+const hiddenCount = main.length + side.length - characters.length;
 ---
 
-<section class="pt-5">
-  <div class="flex items-center justify-between gap-3">
-    <h2 class="text-heading font-bold text-ink">{text.detail.characters}</h2>
-    <span class="shrink-0 rounded-sm bg-elevated px-2.5 py-1 text-caption text-muted lg:px-3 lg:py-1.5 lg:text-meta">
-      {text.detail.voiceLanguage}: {voiceLanguage}
-    </span>
-  </div>
+<Panel title={text.detail.characters} icon="user-bold" id="characters" class="mt-5" plainMobile={plainMobile}>
+  {
+    backHref && (
+      <a
+        class="mb-2 inline-flex items-center gap-1.5 text-ui font-medium text-accent-strong transition-colors hover:bg-surface-hover"
+        href={backHref}
+      >
+        <Icon name="arrow-left-linear" width="15" height="15" />
+        {backLabel}
+      </a>
+    )
+  }
 
-  <ul class="grid gap-2 pt-2.5 lg:grid-cols-2">
+  <ul class="grid gap-2 lg:grid-cols-2">
     {
-      main.map((char) => (
-        <li class="flex h-20 divide-x divide-line overflow-hidden rounded-md bg-elevated">
-          <div class="flex min-w-0 flex-1 items-center">
-            <div class="aspect-[5/7] h-full shrink-0 bg-skeleton" />
-            <div class="min-w-0 flex-1 px-3">
-              <p class="truncate text-ui font-medium text-ink">{char.name}</p>
-              <p class="truncate text-caption text-faint">{char.role}</p>
+      characters.map((char) => (
+        <li class:list={["flex h-16 overflow-hidden rounded-md bg-surface", char.va && "divide-x divide-line"]}>
+          <div class="flex min-w-0 flex-[1.1] items-center">
+            {char.image ? (
+              <img
+                class="aspect-[5/7] h-full shrink-0 object-cover"
+                src={imageSrc(char.image)}
+                data-fallback={char.imageOriginal}
+                alt=""
+                width="44"
+                height="64"
+                loading="lazy"
+              />
+            ) : (
+              <span class="aspect-[5/7] h-full shrink-0 bg-skeleton" />
+            )}
+            <div class="flex min-w-0 flex-1 flex-col justify-center gap-0.5 px-2.5">
+              <span class="line-clamp-2 text-caption font-semibold leading-[1.25] text-ink">
+                {char.name}
+              </span>
+              <span class="line-clamp-2 text-micro leading-[1.15] text-faint">{char.role}</span>
             </div>
           </div>
-          <div class="flex min-w-0 flex-1 items-center">
-            <div class="aspect-[5/7] h-full shrink-0 bg-skeleton" />
-            <div class="min-w-0 flex-1 px-3">
-              <p class="truncate text-meta text-muted">{char.va}</p>
+          {char.va && (
+            <div class="flex min-w-0 flex-[0.9] items-center border-s border-line">
+              {char.vaImage ? (
+              <img
+                class="aspect-[5/7] h-full shrink-0 object-cover"
+                src={imageSrc(char.vaImage)}
+                data-fallback={char.vaImageOriginal}
+                alt=""
+                width="44"
+                height="64"
+                loading="lazy"
+              />
+              ) : null}
+              <span class="line-clamp-2 px-2.5 text-caption leading-[1.25] text-muted">
+                {char.va}
+              </span>
             </div>
-          </div>
+          )}
         </li>
       ))
     }
   </ul>
 
-  <ul class="grid gap-2 pt-2 lg:grid-cols-2">
-    {
-      side.map((char) => (
-        <li class="flex h-20 items-center overflow-hidden rounded-md bg-elevated">
-          <div class="aspect-[5/7] h-full shrink-0 bg-skeleton" />
-          <div class="min-w-0 flex-1 px-3">
-            <p class="truncate text-ui font-medium text-ink">{char.name}</p>
-            <p class="truncate text-caption text-faint">{char.role}</p>
-          </div>
-        </li>
-      ))
-    }
-  </ul>
-</section>
+  {
+    hiddenCount > 0 && allHref && (
+      <a
+        class="mt-3 inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1.5 text-ui font-medium text-accent-strong transition-colors hover:bg-surface-hover"
+        href={allHref}
+      >
+        {text.detail.moreCharacters} {hiddenCount} {text.detail.moreCharactersLabel}
+        <Icon name="alt-arrow-right-bold" width="13" height="13" />
+      </a>
+    )
+  }
+</Panel>

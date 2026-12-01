@@ -1,18 +1,24 @@
 ---
+import { imageSrc } from "../../lib/image";
+import RatingBadge from "../RatingBadge.astro";
+
 interface Props {
   title: string;
   poster?: string | undefined;
+  posterOriginal?: string | undefined;
+  rating: number;
 }
 
-const { title, poster } = Astro.props;
+const { title, poster, posterOriginal, rating } = Astro.props;
 ---
 
-<figure class="-mt-20 overflow-hidden rounded-poster bg-skeleton md:-mt-24">
+<figure class="relative mx-auto -mt-32 w-40 overflow-hidden rounded-poster bg-skeleton desk:mt-[-6rem] desk:w-full">
   {
     poster ? (
       <img
         class="aspect-[5/7] w-full object-cover"
-        src={poster}
+        src={imageSrc(poster)}
+        data-fallback={posterOriginal}
         alt={title}
         width="260"
         height="364"
@@ -21,4 +27,5 @@ const { title, poster } = Astro.props;
       <div class="aspect-[5/7] w-full" />
     )
   }
+  {rating > 0 && <span class="absolute top-1.5 left-1.5"><RatingBadge rating={rating} /></span>}
 </figure>

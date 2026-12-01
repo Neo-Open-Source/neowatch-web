@@ -1,58 +1,60 @@
 ---
 import { Icon } from "astro-icon/components";
 import type { ModuleConfig } from "../module";
+import { features } from "../lib/features";
 import { text } from "../lib/text";
 import NeoLogo from "./NeoLogo.astro";
 
 interface Props {
   module: ModuleConfig;
   build?: string | undefined;
+  className?: string | undefined;
 }
 
-const { module, build } = Astro.props;
+const { module, build, className } = Astro.props;
 const year = new Date().getFullYear();
 
 const groups = [
   {
     title: text.footer.ecosystem,
     links: [
-      { label: text.footer.blog, href: "https://blog.neome.uk", icon: "solar:book-bold" },
-      { label: text.footer.api, href: "https://api.neome.uk", icon: "solar:code-bold" },
-      { label: text.footer.id, href: "https://id.neome.uk", icon: "solar:user-circle-bold" },
+      ...(features.blog ? [{ label: text.footer.blog, href: "https://blog.neome.uk", icon: "book-bold" }] : []),
+      { label: text.footer.api, href: "https://api.neome.uk", icon: "code-bold" },
+      ...(features.account ? [{ label: text.footer.id, href: "https://id.neome.uk", icon: "user-circle-bold" }] : []),
     ],
   },
   {
     title: text.footer.community,
     links: [
-      { label: text.footer.telegram, href: "https://t.me/neomovies_news", icon: "solar:plane-bold" },
-      { label: text.footer.source, href: "https://git.neome.uk/Neo", icon: "solar:git-branch-bold" },
+      { label: text.footer.telegram, href: "https://t.me/neomovies_news", icon: "plane-bold" },
+      { label: text.footer.source, href: "https://git.neome.uk/Neo", icon: "git-branch-bold" },
     ],
   },
   {
     title: text.footer.legal,
     links: [
-      { label: text.footer.about, href: "/about", icon: "solar:info-circle-bold" },
-      { label: text.footer.tos, href: "/terms", icon: "solar:file-text-bold" },
-      { label: text.footer.privacy, href: "https://id.neome.uk/privacy", icon: "solar:shield-bold" },
+      ...(features.about ? [{ label: text.footer.about, href: "/about", icon: "info-circle-bold" }] : []),
+      { label: text.footer.tos, href: "/terms", icon: "file-text-bold" },
+      ...(features.privacy ? [{ label: text.footer.privacy, href: "https://id.neome.uk/privacy", icon: "shield-bold" }] : []),
     ],
   },
 ];
 
 const internal = [
-  { label: text.nav.catalog, href: "/catalog", icon: "solar:widget-bold" },
-  { label: text.nav.calendar, href: "/calendar", icon: "solar:calendar-bold" },
-  { label: text.nav.collections, href: "/collections", icon: "solar:bookmark-square-bold" },
+  { label: text.nav.catalog, href: "/catalog", icon: "widget-bold" },
+  { label: text.nav.calendar, href: "/calendar", icon: "calendar-bold" },
+  { label: text.nav.collections, href: "/collections", icon: "bookmark-square-bold" },
 ];
 ---
 
-<footer class="mt-8 bg-elevated">
-  <div class="mx-auto w-full max-w-page px-4 py-8">
-    <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-      <div>
+<footer class:list={["bg-elevated", className ?? "mt-8"]}>
+  <div class="mx-auto w-full max-w-page px-4 py-6 sm:py-8">
+    <div class="flex flex-wrap items-start gap-x-6 gap-y-5 sm:gap-x-8 sm:gap-y-6">
+      <div class="w-full sm:w-auto">
         <a class="inline-flex transition-opacity hover:opacity-80" href="/" aria-label={module.title}>
           <NeoLogo />
         </a>
-        <nav class="mt-4 flex flex-col gap-1.5" aria-label={module.title}>
+        <nav class="mt-4 hidden flex-col gap-1.5 sm:flex" aria-label={module.title}>
           {
             internal.map((item) => (
               <a
@@ -94,7 +96,7 @@ const internal = [
 
   <div class="bg-footer-bottom">
     <div
-      class="mx-auto flex w-full max-w-page flex-col gap-1 px-4 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] text-caption text-faint sm:flex-row sm:items-center sm:justify-between"
+      class="mx-auto flex w-full max-w-page flex-col gap-1 px-4 py-4 text-caption text-faint sm:flex-row sm:items-center sm:justify-between"
     >
       <span>© 2024–{year} {text.footer.copyright}</span>
       <span>

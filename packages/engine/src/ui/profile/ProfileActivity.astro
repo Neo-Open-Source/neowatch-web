@@ -1,0 +1,51 @@
+---
+import { Icon } from "astro-icon/components";
+import type { ProfileData } from "../../data/profile";
+
+interface Props {
+  profile: ProfileData;
+}
+
+const { profile } = Astro.props;
+---
+
+<ul class="grid grid-cols-1 gap-2">
+  {
+    profile.activity.map((item) => (
+      <li class="grid min-h-[70px] grid-cols-[50px_minmax(0,1fr)] overflow-hidden rounded-l-md rounded-r-none bg-elevated">
+        {item.image ? (
+          <img
+            class="h-full w-full rounded-l-md rounded-r-none bg-skeleton object-cover"
+            src={item.image}
+            alt=""
+            width="50"
+            height="70"
+          />
+        ) : (
+          <span class="grid h-full w-full place-items-center rounded-l-md rounded-r-none bg-surface text-meta font-semibold text-muted">
+            {item.title.slice(0, 1)}
+          </span>
+        )}
+        <div class="flex min-w-0 items-stretch gap-3 p-3">
+          <div class="min-w-0 flex-1">
+            <p class="text-meta text-muted">{item.action}</p>
+            <p class="mt-0.5 truncate text-ui font-semibold text-ink">{item.title}</p>
+          </div>
+          <div class="flex shrink-0 flex-col items-end justify-between text-caption text-faint">
+            <span>{item.time}</span>
+            <span class="flex items-center gap-3">
+              <span class="inline-flex items-center gap-1 transition-colors hover:text-accent [&:hover>svg]:text-accent">
+                <Icon name="chat-round-dots-bold" width="13" height="13" />
+                {item.replies}
+              </span>
+              <span class="inline-flex items-center gap-1 transition-colors hover:text-accent [&:hover>svg]:text-accent">
+                <Icon name="heart-bold" width="13" height="13" />
+                {item.likes}
+              </span>
+            </span>
+          </div>
+        </div>
+      </li>
+    ))
+  }
+</ul>

@@ -5,6 +5,8 @@ export interface RecentItem {
   titleEnglish: string | null;
   titleOriginal: string | null;
   poster: string | null;
+  posterOriginal?: string | null | undefined;
+  site: "neoani" | "neowatch";
 }
 
 const HISTORY_KEY = "nw_search_history";
@@ -58,4 +60,15 @@ export function addRecent(item: RecentItem): void {
   if (!item.key || !item.title) return;
   const next = [item, ...readRecent().filter((entry) => entry.key !== item.key)];
   write(RECENT_KEY, next.slice(0, RECENT_LIMIT));
+}
+
+export function removeRecent(key: string): void {
+  write(
+    RECENT_KEY,
+    readRecent().filter((entry) => entry.key !== key),
+  );
+}
+
+export function clearRecent(): void {
+  write(RECENT_KEY, []);
 }

@@ -1,10 +1,23 @@
 ---
 import { Icon } from "astro-icon/components";
-import { watchEpisodes } from "../../data/watch";
+import { imageSrc } from "../../lib/image";
 import { text } from "../../lib/text";
 import CarouselArrow from "../CarouselArrow.astro";
 
 const arrowOffset = "-translate-y-[calc(50%+11px)]";
+
+export interface WatchEpisodeView {
+  number: number;
+  image?: string | null;
+  original?: string | null;
+  available: boolean;
+}
+
+interface Props {
+  episodes: WatchEpisodeView[];
+}
+
+const { episodes } = Astro.props;
 ---
 
 <section class="bg-bg px-4 py-5 sm:px-6" aria-label={text.watch.episodes}>
@@ -15,7 +28,7 @@ const arrowOffset = "-translate-y-[calc(50%+11px)]";
       data-watch-episodes
     >
       {
-        watchEpisodes.map((episode) => (
+        episodes.map((episode) => (
           <li class="shrink-0">
             <button
               class="group w-[220px] text-start disabled:cursor-not-allowed"
@@ -25,8 +38,20 @@ const arrowOffset = "-translate-y-[calc(50%+11px)]";
               aria-pressed={episode.number === 1}
               data-watch-episode={episode.number}
             >
-              <span class="grid aspect-video w-full place-items-center rounded-poster bg-surface text-muted transition-colors group-enabled:group-hover:bg-surface-hover group-aria-pressed:bg-surface-hover group-aria-pressed:text-ink group-disabled:opacity-35">
-                {episode.available && <Icon name="solar:play-bold" width="24" height="24" />}
+              <span class="grid aspect-video w-full place-items-center overflow-hidden rounded-poster bg-surface text-muted transition-colors group-enabled:group-hover:bg-surface-hover group-aria-pressed:bg-surface-hover group-aria-pressed:text-ink group-disabled:opacity-35">
+                {episode.image ? (
+                  <img
+                    class="size-full object-cover"
+                    src={imageSrc(episode.image)}
+                    data-fallback={episode.original ?? undefined}
+                    alt=""
+                    width="320"
+                    height="180"
+                    loading="lazy"
+                  />
+                ) : (
+                  episode.available && <Icon name="play-bold" width="24" height="24" />
+                )}
               </span>
               <span class="block pt-2 text-ui text-muted group-aria-pressed:font-semibold group-aria-pressed:text-ink">
                 {text.watch.episode} {episode.number}

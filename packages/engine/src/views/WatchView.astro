@@ -1,8 +1,13 @@
 ---
-import WatchEpisodes from "../ui/watch/WatchEpisodes.astro";
+import WatchEpisodeNav from "../ui/watch/WatchEpisodeNav.astro";
+import WatchEpisodes, { type WatchEpisodeView } from "../ui/watch/WatchEpisodes.astro";
 import WatchHeader from "../ui/watch/WatchHeader.astro";
 import WatchPlayer from "../ui/watch/WatchPlayer.astro";
-import WatchSources from "../ui/watch/WatchSources.astro";
+import WatchSourceBar from "../ui/watch/WatchSourceBar.astro";
+import WatchSources, {
+  type WatchProviderView,
+  type WatchTrackView,
+} from "../ui/watch/WatchSources.astro";
 
 interface Props {
   title: string;
@@ -10,26 +15,50 @@ interface Props {
   rating: number;
   votes: string;
   poster?: string | undefined;
-  banner?: string | undefined;
   slug: string;
+  season: number | null;
+  episode: number | null;
+  providers: WatchProviderView[];
+  tracks: WatchTrackView[];
+  initialSrc?: string | null;
+  episodes: WatchEpisodeView[];
 }
 
-const { title, meta, rating, votes, poster, banner, slug } = Astro.props;
-const still = banner ?? poster;
+const { title, meta, rating, votes, poster, slug, season, episode, providers, tracks, initialSrc, episodes } = Astro.props;
+const episodeNumbers = episodes.map((episode) => episode.number);
 ---
 
-<div class="flex flex-col" data-watch-view>
+<div class="flex flex-col" data-watch-view data-media-id={slug}>
+  <div class="fixed inset-0 z-menu bg-scrim" data-watch-scrim></div>
   <WatchHeader title={title} meta={meta} rating={rating} votes={votes} poster={poster} slug={slug} />
 
   <div
-    class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] lg:data-[panel=hidden]:grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_380px]"
+    class="relative grid grid-cols-1 lg:h-[100dvh] lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px] lg:data-[panel=hidden]:grid-cols-[minmax(0,1fr)_0px] xl:data-[panel=hidden]:grid-cols-[minmax(0,1fr)_0px] lg:overflow-hidden lg:transition-[grid-template-columns] lg:duration-[var(--nw-duration-base)] lg:ease-[var(--nw-ease)]"
     data-watch-body
+    data-panel="shown"
   >
-    <WatchPlayer still={still} />
-    <WatchSources />
+    <WatchPlayer src={initialSrc}>
+      <WatchEpisodeNav
+        slug={slug}
+        season={season}
+        episode={episode}
+        episodes={episodeNumbers}
+        variant="overlay"
+      />
+    </WatchPlayer>
+    <WatchSources providers={providers} tracks={tracks} />
   </div>
 
-  <WatchEpisodes />
+  <WatchSourceBar
+    providers={providers}
+    tracks={tracks}
+    slug={slug}
+    season={season}
+    episode={episode}
+    episodeNumbers={episodeNumbers}
+  />
+
+  {episodes.length > 0 && <WatchEpisodes episodes={episodes} />}
 </div>
 
 <script>

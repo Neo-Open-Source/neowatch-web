@@ -2,7 +2,8 @@
 import { Icon } from "astro-icon/components";
 import type { PosterItem } from "../lib/poster-item";
 import { mediaUrl } from "../lib/media-url";
-import { text } from "../lib/text";
+import { imageSrc } from "../lib/image";
+import { formatLabel, text } from "../lib/text";
 import RankBadge from "./RankBadge.astro";
 
 interface Props {
@@ -13,7 +14,11 @@ interface Props {
 const { card, rank } = Astro.props;
 const href = mediaUrl(card.key, card.titleEnglish, card.titleOriginal, card.title);
 const rating = card.rating > 0 ? card.rating.toFixed(1) : null;
-const meta = [text.kinds[card.kind], card.year ? String(card.year) : null, ...card.genresRu.slice(0, 3)]
+const meta = [
+  formatLabel(card.format, text.kinds[card.kind]),
+  card.year ? String(card.year) : null,
+  ...card.genresRu.slice(0, 3),
+]
   .filter(Boolean)
   .join(" · ");
 ---
@@ -24,7 +29,8 @@ const meta = [text.kinds[card.kind], card.year ? String(card.year) : null, ...ca
       card.poster ? (
         <img
           class="aspect-[5/7] w-full object-cover"
-          src={card.poster}
+          src={imageSrc(card.poster)}
+          data-fallback={card.posterOriginal ?? undefined}
           alt=""
           width="150"
           height="210"
@@ -49,7 +55,7 @@ const meta = [text.kinds[card.kind], card.year ? String(card.year) : null, ...ca
     {meta && <p class="mt-1 truncate text-caption text-faint">{meta}</p>}
     {rating && (
       <p class="mt-2 inline-flex items-center gap-1 text-meta font-semibold text-ink">
-        <Icon name="solar:star-bold" width="13" height="13" class="text-accent" />
+        <Icon name="star-bold" width="13" height="13" class="text-accent" />
         {rating}
       </p>
     )}

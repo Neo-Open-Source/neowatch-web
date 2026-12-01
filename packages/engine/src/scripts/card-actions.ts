@@ -3,12 +3,13 @@ import { bindEach } from "../lib/client/bind";
 import { attachPopover } from "../lib/client/popover";
 import type { EntryStatus } from "../lib/api/account-types";
 import { addRecent } from "../lib/search/history";
+import { currentSite } from "../lib/search/site";
 
 type ActionData = { signedIn: boolean } | undefined;
 
 function redirectIfSignedOut(data: ActionData): boolean {
   if (!data || data.signedIn) return false;
-  window.location.href = "/auth/login";
+  window.location.href = `/auth/mock?next=${encodeURIComponent(window.location.pathname)}`;
   return true;
 }
 
@@ -22,6 +23,7 @@ function rememberCard(card: HTMLElement): void {
     titleEnglish: english ?? null,
     titleOriginal: original ?? null,
     poster: card.querySelector<HTMLImageElement>("[data-card-poster]")?.src ?? null,
+    site: currentSite(),
   });
 }
 
@@ -66,6 +68,8 @@ bindEach<HTMLElement>("[data-key]", (card, signal) => {
         });
         if (!data || redirectIfSignedOut(data)) return;
         document.dispatchEvent(new Event("nw:close-menus"));
+      } catch (error) {
+        console.warn("setEntryStatus failed", error);
       } finally {
         item.disabled = false;
       }
@@ -85,6 +89,8 @@ bindEach<HTMLElement>("[data-key]", (card, signal) => {
       });
       if (!data || redirectIfSignedOut(data)) return;
       favorite.setAttribute("aria-pressed", String(data.favorite));
+    } catch (error) {
+      console.warn("toggleFavorite failed", error);
     } finally {
       favorite.disabled = false;
     }

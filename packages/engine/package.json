@@ -22,7 +22,6 @@
     "astro-icon": "^1.2.0"
   },
   "devDependencies": {
-    "@iconify-json/solar": "^1.2.16",
     "@tailwindcss/vite": "^4.3.5",
     "tailwindcss": "^4.3.5"
   }

@@ -1,0 +1,17 @@
+---
+interface Props {
+  label: string;
+  compact?: boolean;
+}
+
+const { label, compact = false } = Astro.props;
+---
+
+<span
+  class:list={[
+    "inline-flex select-none items-center rounded-sm bg-danger-strong px-1.5 font-semibold text-white",
+    compact ? "h-[18px] text-micro" : "py-1 text-caption lg:px-3 lg:py-1.5 lg:text-meta",
+  ]}
+>
+  {label}
+</span>

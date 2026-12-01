@@ -3,39 +3,28 @@ import { text } from "../../lib/text";
 
 interface Props {
   info: [string, string][];
-  names: { alternatives: string[] };
 }
 
-const { info, names } = Astro.props;
+const { info } = Astro.props;
+const shortLabel = (label: string): string => text.detail.infoShort[label] ?? label;
 ---
 
-<div class="mt-3 overflow-hidden rounded-md bg-elevated shadow-card">
-  <dl>
+<div class="mt-3 overflow-hidden rounded-md bg-elevated shadow-card max-desk:mt-0 max-desk:overflow-visible max-desk:rounded-none max-desk:bg-transparent max-desk:shadow-none">
+  <dl class="max-desk:flex max-desk:items-start max-desk:-mx-4 max-desk:gap-2 max-desk:overflow-visible max-desk:bg-white/[0.04] max-desk:px-4 max-desk:py-3">
     {
       info.map(([label, value], index) => (
         <div
-          class={`flex items-start justify-between gap-3 px-3 py-2 ${
-            index > 0 ? "border-t border-line/60" : ""
+          class={`flex items-start justify-between gap-3 px-3 py-2 max-desk:min-w-0 max-desk:flex-1 max-desk:flex-col max-desk:justify-start max-desk:gap-1 max-desk:px-0 max-desk:py-0 ${
+            index > 0 ? "border-t border-line/60 max-desk:border-t-0" : ""
           }`}
         >
-          <dt class="shrink-0 text-ui text-faint">{label}</dt>
-          <dd class="min-w-0 text-right text-ui font-medium text-ink">{value}</dd>
+          <dt class="shrink-0 text-ui text-faint max-desk:text-caption">
+            <span class="max-desk:hidden">{label}</span>
+            <span class="hidden max-desk:inline">{shortLabel(label)}</span>
+          </dt>
+          <dd class="min-w-0 text-right text-ui font-medium text-ink max-desk:text-start max-desk:text-caption">{value}</dd>
         </div>
       ))
     }
   </dl>
-</div>
-
-<div class="mt-2 flex flex-col gap-1 px-1">
-  <span class="text-meta text-faint">{text.detail.altNames}</span>
-  <div class="flex items-center gap-2">
-    <span class="min-w-0 flex-1 truncate text-ui font-medium text-ink">{names.alternatives[0]}</span>
-    <button
-      class="shrink-0 text-ui text-faint transition-colors hover:text-ink"
-      type="button"
-      data-names-button
-    >
-      {text.detail.moreNames}
-    </button>
-  </div>
 </div>

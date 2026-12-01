@@ -1,0 +1,40 @@
+---
+import { Icon } from "astro-icon/components";
+import { text } from "../lib/text";
+
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+const itemClass = "mobile-nav__item";
+const isActive = (href: string): boolean => path === href || path.startsWith(`${href}/`);
+const items = [
+  { href: "/", label: text.nav.home, icon: "home-bold" },
+  { href: "/catalog", label: text.nav.catalog, icon: "widget-bold" },
+  { href: "/calendar", label: text.nav.calendar, icon: "calendar-bold" },
+  { href: "/collections", label: text.nav.collections, icon: "bookmark-square-bold" },
+];
+---
+
+<nav class="mobile-nav" aria-label={text.nav.menu} data-mobile-nav>
+  <div class="mobile-nav__inner">
+    {
+      items.map((item) => {
+        const active = isActive(item.href);
+        return (
+          <a
+            class:list={[itemClass, active && "mobile-nav__item--active"]}
+            href={item.href}
+            data-nav-item={item.href}
+            aria-current={active ? "page" : undefined}
+            aria-label={item.label}
+          >
+            <Icon name={item.icon} width="21" height="21" />
+            <span>{item.label}</span>
+          </a>
+        );
+      })
+    }
+  </div>
+</nav>

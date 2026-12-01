@@ -1,0 +1,81 @@
+---
+import type { MediaKind, MediaSource, ProfileData } from "../../data/profile";
+import { text, type EntryStatus } from "../../lib/text";
+
+interface Props {
+  profile: ProfileData;
+}
+
+const { profile } = Astro.props;
+const kinds = Object.keys(text.profile.kinds) as MediaKind[];
+const sources = Object.keys(text.profile.sources) as MediaSource[];
+const chip =
+  "rounded-sm px-2.5 py-1 text-meta text-muted transition-colors hover:bg-surface-hover hover:text-ink aria-pressed:bg-ink aria-pressed:text-bg";
+---
+
+<div class="flex flex-col gap-4" data-profile-lists>
+  <div class="flex flex-col gap-2 rounded-md bg-elevated p-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="w-16 shrink-0 text-caption text-faint">{text.profile.filterType}</span>
+      <div class="flex flex-wrap gap-1" role="group" aria-label={text.profile.filterType} data-list-filter="kind">
+        <button class={chip} type="button" data-value="all" aria-pressed="true">{text.profile.all}</button>
+        {kinds.map((kind) => (
+          <button class={chip} type="button" data-value={kind} aria-pressed="false">{text.profile.kinds[kind]}</button>
+        ))}
+      </div>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="w-16 shrink-0 text-caption text-faint">{text.profile.filterSource}</span>
+      <div class="flex flex-wrap gap-1" role="group" aria-label={text.profile.filterSource} data-list-filter="source">
+        <button class={chip} type="button" data-value="all" aria-pressed="true">{text.profile.all}</button>
+        {sources.map((source) => (
+          <button class={chip} type="button" data-value={source} aria-pressed="false">{text.profile.sources[source]}</button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  {
+    profile.lists.map((group) => (
+      <section class="overflow-hidden rounded-md bg-elevated" data-list-group>
+        <h2 class="border-b border-line px-4 py-2.5 text-ui font-semibold text-ink">
+          {text.entry[group.status as EntryStatus]}
+          <span class="ps-1.5 text-caption text-faint" data-list-count>{group.entries.length}</span>
+        </h2>
+        <table class="w-full text-start text-meta">
+          <thead>
+            <tr class="text-caption text-faint">
+              <th class="px-4 py-2 text-start font-medium">{text.profile.colTitle}</th>
+              <th class="w-16 px-2 py-2 text-end font-medium">{text.profile.colScore}</th>
+              <th class="w-24 px-2 py-2 text-end font-medium">{text.profile.colProgress}</th>
+              <th class="w-20 px-4 py-2 text-end font-medium">{text.profile.colType}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {group.entries.map((entry) => (
+              <tr
+                class="border-t border-line text-muted transition-colors hover:bg-surface-hover hover:text-ink"
+                data-kind={entry.kind}
+                data-source={entry.source}
+              >
+                <td class="px-4 py-2.5">
+                  <span class="block truncate font-medium text-ink">{entry.title}</span>
+                  <span class="text-caption text-faint">{text.profile.sources[entry.source]}</span>
+                </td>
+                <td class="px-2 py-2.5 text-end">{entry.score ?? ""}</td>
+                <td class="px-2 py-2.5 text-end">
+                  {entry.done} / {entry.total}
+                </td>
+                <td class="px-4 py-2.5 text-end text-faint">{text.profile.kindShort[entry.kind]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    ))
+  }
+</div>
+
+<script>
+  import "../../scripts/profile-lists.ts";
+</script>

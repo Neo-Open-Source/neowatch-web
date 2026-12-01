@@ -1,35 +1,43 @@
 ---
-import { Icon } from "astro-icon/components";
+import { imageSrc } from "../lib/image";
 
 interface Props {
   banner?: string | undefined;
-  rating: number;
-  votes: string;
+  bannerOriginal?: string | undefined;
+  poster?: string | undefined;
 }
 
-const { banner, rating, votes } = Astro.props;
+const { banner, bannerOriginal, poster } = Astro.props;
 ---
 
-<div class="relative -mx-4 h-56 overflow-hidden rounded-md bg-surface-hover md:-mx-6 md:h-72">
+<div class="detail-banner relative desk:-mx-4 h-64 overflow-hidden rounded-md shadow-card max-desk:-mt-3 max-desk:h-[248px] max-desk:rounded-none max-desk:shadow-none desk:h-72">
   {
     banner ? (
       <img
         class="absolute inset-0 h-full w-full object-cover"
-        src={banner}
+        src={imageSrc(banner)}
+        data-fallback={bannerOriginal}
         alt=""
         width="1400"
         height="288"
         loading="eager"
       />
     ) : (
-      <div class="absolute inset-0 bg-skeleton" aria-hidden="true" />
+      <div class="absolute inset-0 bg-surface" aria-hidden="true">
+        {
+          poster ? (
+            <img
+              class="size-full scale-110 object-cover opacity-30 blur-xl"
+              src={imageSrc(poster)}
+              alt=""
+              width="600"
+              height="900"
+              loading="eager"
+            />
+          ) : null
+        }
+      </div>
     )
   }
-  <div class="nw-banner-fade absolute inset-x-0 bottom-0 h-2/3" aria-hidden="true" />
-
-  <div class="absolute right-3 top-3 flex items-center gap-1.5 rounded-sm bg-overlay px-2 py-1 text-caption text-on-overlay">
-    <Icon name="solar:star-bold" width="12" height="12" class="text-accent" />
-    <span class="font-semibold">{rating.toFixed(1)}</span>
-    <span class="text-on-overlay/70">{votes}</span>
-  </div>
+  <div class="nw-banner-fade absolute inset-x-0 bottom-0 h-1/2 opacity-70 max-desk:h-2/3 max-desk:opacity-90" aria-hidden="true" />
 </div>

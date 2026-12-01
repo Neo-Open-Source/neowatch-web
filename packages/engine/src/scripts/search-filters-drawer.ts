@@ -22,5 +22,10 @@ bindEach<HTMLElement>("[data-search-overlay]", (overlay) => {
     setOpen(false);
   });
 
-  return undefined;
+  const observer = new MutationObserver(() => {
+    if (overlay.hidden && drawer.dataset.open === "true") setOpen(false);
+  });
+  observer.observe(overlay, { attributes: true, attributeFilter: ["hidden"] });
+
+  return () => observer.disconnect();
 });

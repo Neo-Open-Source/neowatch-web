@@ -32,17 +32,20 @@ const keys = Object.keys(text.sorts) as SortKey[];
     aria-haspopup="menu"
     aria-expanded="false"
   >
-    <Icon name="solar:sort-bold" width="15" height="15" class="shrink-0" />
+    <Icon name="sort-bold" width="15" height="15" class="shrink-0" />
     {text.sorts[current]}
-    <Icon name="solar:alt-arrow-down-bold" width="12" height="12" class="shrink-0" data-chevron />
+    <Icon name="alt-arrow-down-bold" width="12" height="12" class="shrink-0" data-chevron />
   </button>
 
   <div
-    class="fixed inset-auto m-0 w-48 flex-col overflow-hidden rounded-md border border-line bg-panel p-1 shadow-panel [&:popover-open]:flex"
+    class="fixed inset-auto m-0 w-48 flex-col overflow-hidden rounded-md border border-line bg-panel p-1 shadow-panel [&:popover-open]:flex max-lg:!top-auto max-lg:!bottom-4 max-lg:!left-1/2 max-lg:!w-[min(92vw,420px)] max-lg:-translate-x-1/2 max-lg:rounded-md max-lg:border max-lg:p-2 max-lg:pb-3 max-lg:shadow-panel]"
     role="menu"
     popover="manual"
     data-sort-menu
   >
+    <div class="flex h-6 shrink-0 cursor-grab touch-none items-center justify-center lg:hidden" data-sheet-handle>
+      <span class="h-1 w-9 rounded-sm bg-line-strong"></span>
+    </div>
     {
       keys.map((key) => (
         <a
@@ -53,7 +56,7 @@ const keys = Object.keys(text.sorts) as SortKey[];
         >
           {text.sorts[key]}
           {key === current ? (
-            <Icon name="solar:check-bold" width="14" height="14" class="shrink-0 text-accent" />
+            <Icon name="check-bold" width="14" height="14" class="shrink-0 text-accent" />
           ) : null}
         </a>
       ))

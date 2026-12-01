@@ -2,25 +2,34 @@ import { addHistory, addRecent } from "./history";
 import { lockScroll, unlockScroll } from "../client/scroll-lock";
 import { collectRefs, renderInitial, renderItems, renderState, syncSourceMore } from "./render";
 import { moveResultFocus, trapTab } from "./keyboard";
-import { text } from "../text";
-import { SEARCH_PAGE_SIZE, type SearchItem, type SearchResultPage } from "./types";
+import {
+  SEARCH_PAGE_SIZE,
+  type SearchFilters,
+  type SearchItem,
+  type SearchResultPage,
+} from "./types";
 
 const MIN_QUERY_LENGTH = 2;
 const DEBOUNCE_MS = 220;
 const PREVIEW_CHUNK = 4;
 const EXPANDED_TARGET = 30;
 
-export type SearchFn = (params: { q: string; page: number }) => Promise<SearchResultPage>;
+export type SearchFn = (params: {
+  q: string;
+  page: number;
+  filters: SearchFilters;
+}) => Promise<SearchResultPage>;
 
 export function createSearchOverlay(
   search: SearchFn,
   signal: AbortSignal,
-): { open: () => void } | null {
+): { open: () => void; setFilters: (filters: SearchFilters) => void } | null {
   const collected = collectRefs();
   if (!collected) return null;
   const refs = collected;
 
   let query = "";
+  let filters: SearchFilters = {};
   let page = 1;
   let hasMore = false;
   let buffer: SearchItem[] = [];
@@ -55,7 +64,7 @@ export function createSearchOverlay(
     const current = ++requestId;
     let data: SearchResultPage;
     try {
-      data = await search({ q: query, page: target });
+      data = await search({ q: query, page: target, filters });
     } catch {
       if (current === requestId) {
         if (shown > 0) syncMore();
@@ -138,7 +147,7 @@ export function createSearchOverlay(
   }
 
   function rememberOpening(row: HTMLAnchorElement): void {
-    const { key, kind, title, english, original } = row.dataset;
+    const { key, kind, title, english, original, site } = row.dataset;
     if (!key || !kind || !title) return;
     addHistory(query);
     addRecent({
@@ -148,6 +157,8 @@ export function createSearchOverlay(
       titleEnglish: english ?? null,
       titleOriginal: original ?? null,
       poster: row.dataset.poster ?? null,
+      posterOriginal: row.dataset.posterOriginal || undefined,
+      site: site === "neowatch" ? "neowatch" : "neoani",
     });
   }
 
@@ -172,10 +183,9 @@ export function createSearchOverlay(
     refs.field.addEventListener("keydown", (event) => {
       if (event.key !== "Enter") return;
       event.preventDefault();
-      const first = resultRows()[0];
-      if (!first) return;
-      rememberOpening(first);
-      first.click();
+      if (query.length < MIN_QUERY_LENGTH) return;
+      addHistory(query);
+      void showMore();
     });
 
     refs.clear?.addEventListener("click", clearField);
@@ -236,5 +246,11 @@ export function createSearchOverlay(
   renderInitial(refs, pickHistory);
   bindEvents();
 
-  return { open };
+  return {
+    open,
+    setFilters(next) {
+      filters = next;
+      if (query.length >= MIN_QUERY_LENGTH) void runFirst();
+    },
+  };
 }

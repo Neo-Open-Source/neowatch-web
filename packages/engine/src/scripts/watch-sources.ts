@@ -1,72 +1,81 @@
-import { watchSources } from "../data/watch";
 import { bindEach } from "../lib/client/bind";
 
 type Tab = "voice" | "subtitle";
 
-const trackTab = (trackId: string): Tab | null => {
-  for (const source of watchSources) {
-    if (source.tracks.voice.some((item) => item.trackId === trackId)) return "voice";
-    if (source.tracks.subtitle.some((item) => item.trackId === trackId)) return "subtitle";
-  }
-  return null;
-};
-
 bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
+  const mediaId = root.dataset.mediaId ?? "";
   const sourceButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-watch-source]")];
-  const panels = new Map(
-    [...root.querySelectorAll<HTMLElement>("[data-watch-panel]")].map((panel) => [panel.dataset.watchPanel, panel]),
-  );
-  if (sourceButtons.length === 0 || panels.size === 0) return undefined;
+  const trackButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-watch-track]")];
+  const tabButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-watch-tab]")];
+  const lists = [...root.querySelectorAll<HTMLElement>("[data-watch-list]")];
+  if (sourceButtons.length === 0) return undefined;
 
-  let selectedTrack =
-    root.querySelector<HTMLButtonElement>('[data-watch-track][aria-pressed="true"]')?.dataset.watchTrack ?? "";
-  let activeSourceId =
-    sourceButtons.find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.watchSource ?? "";
+  let activeSource =
+    sourceButtons.find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.watchSource ??
+    sourceButtons[0]?.dataset.watchSource ??
+    "";
+  let selectedTrack = trackButtons.find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.watchTrack ?? "";
+  let kind: Tab = "voice";
 
-  const offers = (sourceId: string): boolean =>
-    !!panels.get(sourceId)?.querySelector(`[data-watch-track="${selectedTrack}"]`);
-
-  const visibleSource = (): string => {
-    if (offers(activeSourceId)) return activeSourceId;
-    const other = sourceButtons.find((button) => button.dataset.watchSource !== activeSourceId);
-    return other && offers(other.dataset.watchSource ?? "") ? (other.dataset.watchSource ?? "") : activeSourceId;
+  const urlsFor = (button: HTMLButtonElement | undefined): Record<string, string> => {
+    if (button === undefined) return {};
+    try {
+      return JSON.parse(button.dataset.urls ?? "{}") as Record<string, string>;
+    } catch {
+      return {};
+    }
   };
 
-  const renderTabs = (panel: HTMLElement): void => {
-    const current = trackTab(selectedTrack) ?? "voice";
-    for (const button of panel.querySelectorAll<HTMLButtonElement>("[data-watch-tab]")) {
-      const on = button.dataset.watchTab === current;
+  const trackOpen = (provider: string): void => {
+    document.dispatchEvent(
+      new CustomEvent("nw:player-open", { detail: { provider, mediaId } }),
+    );
+  };
+
+  const setPlayerUrl = (url: string): void => {
+    if (url === "") return;
+    const iframe = root.querySelector<HTMLIFrameElement>("[data-watch-iframe]");
+    if (iframe !== null) iframe.src = url;
+    else root.querySelector<HTMLElement>("[data-watch-player]")?.setAttribute("data-watch-src", url);
+  };
+
+  const renderTabs = (): void => {
+    for (const button of tabButtons) {
+      const on = button.dataset.watchTab === kind;
       button.setAttribute("aria-pressed", String(on));
-      button.classList.toggle("text-ink", on);
+      button.classList.toggle("text-accent", on);
       button.classList.toggle("text-muted", !on);
     }
-    for (const list of panel.querySelectorAll<HTMLElement>("[data-watch-list]")) {
-      list.hidden = list.dataset.watchList !== current;
-    }
+    for (const list of lists) list.hidden = list.dataset.watchList !== kind;
   };
 
+  const currentTrackLabel = root.querySelector<HTMLElement>("[data-watch-current-track]");
+  const currentSourceLabel = root.querySelector<HTMLElement>("[data-watch-current-source]");
+
   const render = (): void => {
-    const shown = visibleSource();
-    activeSourceId = shown;
+    const current = trackButtons.find((button) => button.dataset.watchTrack === selectedTrack);
+    const available = Object.keys(urlsFor(current));
+    if (!available.includes(activeSource) && available.length > 0) {
+      activeSource = available[0] ?? activeSource;
+      setPlayerUrl(urlsFor(current)[activeSource] ?? "");
+    }
     for (const button of sourceButtons) {
-      button.hidden = !offers(button.dataset.watchSource ?? "");
-      button.setAttribute("aria-pressed", String(button.dataset.watchSource === shown));
+      button.hidden = !available.includes(button.dataset.watchSource ?? "");
+      button.setAttribute("aria-pressed", String(button.dataset.watchSource === activeSource));
     }
-    for (const [id, panel] of panels) {
-      panel.hidden = id !== shown;
+    for (const button of trackButtons)
+      button.setAttribute("aria-pressed", String(button.dataset.watchTrack === selectedTrack));
+    if (currentTrackLabel) currentTrackLabel.textContent = current?.textContent.trim() ?? "";
+    if (currentSourceLabel) {
+      const source = sourceButtons.find((button) => button.dataset.watchSource === activeSource);
+      currentSourceLabel.textContent = source?.textContent.trim() ?? "";
     }
-    const panel = panels.get(shown);
-    if (panel) {
-      if (trackTab(selectedTrack)) {
-        for (const button of panel.querySelectorAll<HTMLButtonElement>("[data-watch-track]")) {
-          button.setAttribute("aria-pressed", String(button.dataset.watchTrack === selectedTrack));
-        }
-      }
-      renderTabs(panel);
-    }
+    renderTabs();
   };
 
   render();
+  const initialTrack = trackButtons.find((button) => button.dataset.watchTrack === selectedTrack);
+  if (Object.keys(urlsFor(initialTrack)).length > 0) trackOpen(activeSource);
 
   root.addEventListener(
     "click",
@@ -75,33 +84,33 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
       if (!(target instanceof Element)) return;
 
       const source = target.closest<HTMLButtonElement>("[data-watch-source]");
-      if (source) {
-        activeSourceId = source.dataset.watchSource ?? "";
+      if (source !== null) {
+        activeSource = source.dataset.watchSource ?? "";
+        const current = trackButtons.find((button) => button.dataset.watchTrack === selectedTrack);
+        setPlayerUrl(urlsFor(current)[activeSource] ?? "");
+        trackOpen(activeSource);
         render();
         return;
       }
 
       const track = target.closest<HTMLButtonElement>("[data-watch-track]");
-      if (track) {
+      if (track !== null) {
         selectedTrack = track.dataset.watchTrack ?? "";
+        kind = track.closest<HTMLElement>("[data-watch-list]")?.dataset.watchList === "subtitle" ? "subtitle" : "voice";
+        setPlayerUrl(urlsFor(track)[activeSource] ?? "");
+        trackOpen(activeSource);
         render();
         return;
       }
 
-      const tabButton = target.closest<HTMLButtonElement>("[data-watch-tab]");
-      if (!tabButton) return;
-      const panel = panels.get(activeSourceId);
-      if (!panel) return;
-      for (const button of panel.querySelectorAll<HTMLButtonElement>("[data-watch-tab]")) {
-        const on = button === tabButton;
-        button.setAttribute("aria-pressed", String(on));
-        button.classList.toggle("text-ink", on);
-        button.classList.toggle("text-muted", !on);
-      }
-      for (const list of panel.querySelectorAll<HTMLElement>("[data-watch-list]")) {
-        list.hidden = list.dataset.watchList !== tabButton.dataset.watchTab;
+      const tab = target.closest<HTMLButtonElement>("[data-watch-tab]");
+      if (tab !== null) {
+        kind = tab.dataset.watchTab === "subtitle" ? "subtitle" : "voice";
+        renderTabs();
       }
     },
     { signal },
   );
+
+  return undefined;
 });

@@ -1,0 +1,76 @@
+---
+import { Icon } from "astro-icon/components";
+import { entryStatuses } from "../lib/entry-status";
+import { features } from "../lib/features";
+import { text } from "../lib/text";
+import Button from "./Button.astro";
+
+interface Props {
+  key: string;
+  title: string;
+  poster: string | null;
+  subtitle: string;
+  favorite: boolean;
+}
+
+const { key, title, poster, subtitle, favorite } = Astro.props;
+---
+
+{
+  features.favorites && (
+    <Button
+      variant="icon"
+      class="absolute top-1.5 right-1.5 bg-black/55 text-white hover:bg-accent hover:text-on-accent aria-pressed:text-accent"
+      type="button"
+      data-favorite-button
+      data-key={key}
+      data-title={title}
+      data-poster={poster ?? ""}
+      data-subtitle={subtitle}
+      aria-pressed={favorite ? "true" : "false"}
+      aria-label={text.card.bookmark}
+      title={text.card.bookmark}
+    >
+      <Icon name="bookmark-bold" width="15" height="15" />
+    </Button>
+  )
+}
+
+{
+  features.entries && (
+    <>
+      <Button
+        variant="icon"
+        class="absolute top-10 right-1.5 z-10 bg-black/55 text-white opacity-0 group-hover/card:opacity-100 focus-visible:opacity-100"
+        type="button"
+        data-entry-button
+        aria-expanded="false"
+        aria-label={text.card.addToList}
+        title={text.card.addToList}
+      >
+        <Icon name="add-bold" width="15" height="15" />
+      </Button>
+
+      <div
+        class="fixed inset-auto m-0 w-36 flex-col rounded-md border border-line bg-panel p-1 shadow-panel [&:popover-open]:flex"
+        role="menu"
+        aria-label={text.card.addToList}
+        popover="manual"
+        data-entry-menu
+      >
+        {
+          entryStatuses.map((status) => (
+            <button
+              class="rounded-sm px-2 py-1.5 text-start text-meta text-muted transition-colors hover:bg-surface-hover hover:text-ink"
+              type="button"
+              role="menuitem"
+              data-entry-status={status}
+            >
+              {text.entry[status]}
+            </button>
+          ))
+        }
+      </div>
+    </>
+  )
+}

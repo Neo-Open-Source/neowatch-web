@@ -47,7 +47,7 @@ export function parseDateKey(value: string): Date | null {
 
 export function dateLabel(value: string): string {
   const date = parseDateKey(value);
-  if (!date) return "—";
+  if (!date) return "-";
   return `${pad(date.getDate())} ${monthsShort[date.getMonth()]} ${date.getFullYear()}`;
 }
 

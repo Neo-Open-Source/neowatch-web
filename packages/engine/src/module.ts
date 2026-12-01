@@ -10,12 +10,26 @@ export interface Accent {
   base: string;
   strong: string;
   on: string;
+  textDark: string;
+  textLight: string;
 }
 
 export type HomeBlock =
+  | { type: "updates"; title: string; href: string; limit: number }
   | { type: "recent"; title: string; href: string; limit: number }
   | { type: "popular"; title: string; href: string; limit: number }
   | { type: "collections"; title: string; href: string; limit: number };
+
+export interface FeatureFlags {
+  account: boolean;
+  settings: boolean;
+  favorites: boolean;
+  entries: boolean;
+  watch: boolean;
+  about: boolean;
+  blog: boolean;
+  privacy: boolean;
+}
 
 export interface ModuleConfig {
   id: string;
@@ -28,4 +42,5 @@ export interface ModuleConfig {
   kinds: CatalogKind[];
   nav: NavLink[];
   home: HomeBlock[];
+  features: FeatureFlags;
 }

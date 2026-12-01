@@ -13,9 +13,19 @@ const { sort, query } = Astro.props;
 ---
 
 <div class="relative flex h-11 items-center justify-center gap-2 px-4">
-  <Icon name="solar:widget-bold" width="20" height="20" class="text-accent" />
+  <Icon name="widget-bold" width="20" height="20" class="text-accent" />
   <h1 class="text-heading font-bold">{text.nav.catalog}</h1>
   <div class="absolute top-1/2 right-4 flex -translate-y-1/2 items-center gap-3">
+    <button
+      class="inline-flex h-8 items-center gap-1.5 rounded-sm px-2 text-meta font-medium text-muted transition-colors hover:bg-surface-hover hover:text-ink lg:hidden"
+      type="button"
+      data-catalog-filters-open
+      aria-expanded="false"
+      aria-controls="catalog-filters"
+    >
+      <Icon name="layers-bold" width="16" height="16" />
+      {text.filters.filter}
+    </button>
     <SortButton current={sort} basePath="/catalog" query={query} />
     <ViewToggle />
   </div>

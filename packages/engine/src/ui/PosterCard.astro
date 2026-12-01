@@ -1,9 +1,9 @@
 ---
-import { Icon } from "astro-icon/components";
-import { entryStatuses } from "../lib/entry-status";
 import type { PosterItem } from "../lib/poster-item";
 import { mediaUrl } from "../lib/media-url";
-import { text } from "../lib/text";
+import { imageSrc } from "../lib/image";
+import { formatLabel, text } from "../lib/text";
+import CardActions from "./CardActions.astro";
 import RankBadge from "./RankBadge.astro";
 import RatingBadge from "./RatingBadge.astro";
 
@@ -13,12 +13,28 @@ interface Props {
   showKind?: boolean;
   badge?: string | undefined;
   rank?: number | undefined;
+  showRating?: boolean;
+  showFavorite?: boolean;
+  href?: string | undefined;
 }
 
-const { card, favorite = false, showKind = false, badge, rank } = Astro.props;
-const href = mediaUrl(card.key, card.titleEnglish, card.titleOriginal, card.title);
+const {
+  card,
+  favorite = false,
+  showKind = false,
+  badge,
+  rank,
+  showRating = true,
+  showFavorite = true,
+  href: hrefOverride,
+} = Astro.props;
+const cardRank = rank ?? card.rank;
+const cardBadge = card.badge ?? badge;
+const href = hrefOverride ?? mediaUrl(card.key, card.titleEnglish, card.titleOriginal, card.title);
 const meta = showKind
-  ? `${text.kinds[card.kind]}${card.year ? ` · ${card.year}` : ""}`
+  ? [formatLabel(card.format, text.kinds[card.kind]), card.year ? String(card.year) : ""]
+      .filter(Boolean)
+      .join(" ")
   : card.year
     ? String(card.year)
     : "";
@@ -31,16 +47,17 @@ const meta = showKind
   data-title={card.title}
   data-english={card.titleEnglish ?? ""}
   data-original={card.titleOriginal ?? ""}
-  data-poster={card.poster ?? ""}
+  data-poster={imageSrc(card.poster) ?? ""}
   data-available={String(card.available)}
 >
   <div class="relative overflow-hidden rounded-poster bg-skeleton">
-    <a class="block" href={href}>
+    <a class="block" href={href} data-tos-gate={href.startsWith("/watch/") ? true : undefined}>
       {
         card.poster ? (
           <img
             class="aspect-[5/7] w-full object-cover transition-opacity group-hover/card:opacity-90"
-            src={card.poster}
+            src={imageSrc(card.poster)}
+            data-fallback={card.posterOriginal ?? undefined}
             alt=""
             width="200"
             height="280"
@@ -52,66 +69,29 @@ const meta = showKind
         )
       }
 
-      {(card.rating > 0 || rank !== undefined) && (
+      {(showRating && card.rating > 0 || cardRank !== undefined) && (
         <span class="absolute top-1.5 left-1.5 flex items-center gap-1">
-          {card.rating > 0 && <RatingBadge rating={card.rating} />}
-          {rank !== undefined && <RankBadge rank={rank} />}
+          {showRating && card.rating > 0 && <RatingBadge rating={card.rating} />}
+          {cardRank !== undefined && <RankBadge rank={cardRank} plain={card.plainRank} />}
         </span>
       )}
 
-      {badge && (
+      {cardBadge && (
         <span class="absolute bottom-1.5 left-1.5 rounded-sm bg-black/65 px-1.5 py-0.5 text-caption font-medium text-white">
-          {badge}
+          {cardBadge}
         </span>
       )}
     </a>
 
-    <button
-      class="absolute top-1.5 right-1.5 z-10 grid size-7 place-items-center rounded-sm bg-black/55 text-white transition-colors hover:bg-accent hover:text-on-accent aria-pressed:text-accent"
-      type="button"
-      data-favorite-button
-      data-key={card.key}
-      data-title={card.title}
-      data-poster={card.poster ?? ""}
-      data-subtitle={meta}
-      aria-pressed={favorite ? "true" : "false"}
-      aria-label={text.card.bookmark}
-      title={text.card.bookmark}
-    >
-      <Icon name="solar:bookmark-bold" width="15" height="15" />
-    </button>
-
-    <button
-      class="absolute top-10 right-1.5 z-10 grid size-7 place-items-center rounded-sm bg-black/55 text-white opacity-0 transition-opacity group-hover/card:opacity-100 focus-visible:opacity-100"
-      type="button"
-      data-entry-button
-      aria-expanded="false"
-      aria-label={text.card.addToList}
-      title={text.card.addToList}
-    >
-      <Icon name="solar:add-bold" width="15" height="15" />
-    </button>
-
-    <div
-      class="fixed inset-auto m-0 w-36 flex-col rounded-md border border-line bg-panel p-1 shadow-panel [&:popover-open]:flex"
-      role="menu"
-      aria-label={text.card.addToList}
-      popover="manual"
-      data-entry-menu
-    >
-      {
-        entryStatuses.map((status) => (
-          <button
-            class="rounded-sm px-2 py-1.5 text-start text-meta text-muted transition-colors hover:bg-surface-hover hover:text-ink"
-            type="button"
-            role="menuitem"
-            data-entry-status={status}
-          >
-            {text.entry[status]}
-          </button>
-        ))
-      }
-    </div>
+    {showFavorite && (
+      <CardActions
+        key={card.key}
+        title={card.title}
+        poster={card.poster}
+        subtitle={meta}
+        favorite={favorite}
+      />
+    )}
   </div>
 
   <a

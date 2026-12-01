@@ -1,0 +1,18 @@
+---
+import type { PosterItem } from "../lib/poster-item";
+import Panel from "./Panel.astro";
+import PosterRail from "./PosterRail.astro";
+
+interface Props {
+  title: string;
+  icon: string;
+  cards: PosterItem[];
+  plainMobile?: boolean | undefined;
+}
+
+const { title, icon, cards, plainMobile = false } = Astro.props;
+---
+
+<Panel title={title} icon={icon} class="mt-5" plainMobile={plainMobile}>
+  <PosterRail cards={cards} showKind showRating showFavorite={false} />
+</Panel>

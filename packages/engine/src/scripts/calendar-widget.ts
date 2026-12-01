@@ -13,6 +13,10 @@ bindEach<HTMLElement>("[data-calendar]", (widget, signal) => {
       other.dataset.active = String(on);
       other.setAttribute("aria-pressed", String(on));
     }
+    for (const list of widget.querySelectorAll<HTMLElement>("[data-calendar-list]")) {
+      list.dataset.active = String(list.dataset.calendarList === key);
+    }
+    widget.querySelector<HTMLElement>("[data-calendar-body]")?.scrollTo({ top: 0 });
     match?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
 
     const hidden = picker?.querySelector<HTMLInputElement>("[data-date-value]");

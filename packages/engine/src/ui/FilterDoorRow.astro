@@ -4,7 +4,7 @@ import { text } from "../lib/text";
 
 interface Props {
   label: string;
-  door?: "genres" | undefined;
+  door?: "genres" | "tags" | "country" | undefined;
 }
 
 const { label, door } = Astro.props;
@@ -15,10 +15,11 @@ const { label, door } = Astro.props;
   type="button"
   disabled={!door}
   data-filters-open={door}
+  data-door-label={label}
 >
   <span class="font-medium">{label}</span>
   <span class="inline-flex items-center gap-1 text-caption text-faint">
     {text.filters.any}
-    <Icon name="solar:alt-arrow-right-linear" width="13" height="13" />
+    <Icon name="alt-arrow-right-linear" width="13" height="13" />
   </span>
 </button>

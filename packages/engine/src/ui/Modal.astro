@@ -1,0 +1,44 @@
+---
+import { Icon } from "astro-icon/components";
+import IconButton from "./IconButton.astro";
+
+interface Props {
+  title: string;
+  closeLabel: string;
+  icon?: string | undefined;
+  size?: "sm" | "md" | "lg" | undefined;
+  dataAttrs?: Record<string, string> | undefined;
+  closeAttrs?: Record<string, string> | undefined;
+  scroll?: boolean | undefined;
+}
+
+const { title, closeLabel, icon, size = "md", dataAttrs = {}, closeAttrs = {}, scroll = false } = Astro.props;
+const WIDTH = {
+  sm: "min(92vw,360px)",
+  md: "min(92vw,460px)",
+  lg: "min(94vw,760px)",
+};
+---
+
+<dialog
+  {...dataAttrs}
+  class:list={[
+    "rounded-md border border-line bg-panel p-0 shadow-panel backdrop:bg-scrim-strong",
+    scroll && "max-h-[min(85dvh,calc(100dvh-3rem))] flex-col open:flex",
+  ]}
+  style={`width:${WIDTH[size]}`}
+  data-modal
+>
+  <header class:list={["relative flex h-11 items-center justify-center gap-2 px-10", scroll && "shrink-0 border-b border-line"]}>
+    {icon && <Icon name={icon} width="20" height="20" class="text-accent" />}
+    <span class="truncate text-heading font-bold">{title}</span>
+    <IconButton
+      label={closeLabel}
+      className="absolute top-1/2 right-2 -translate-y-1/2"
+      dataAttrs={{ "data-modal-close": "", ...closeAttrs }}
+    />
+  </header>
+  <div class:list={[scroll ? "min-h-0 overflow-y-auto px-4 py-4" : "px-4 pb-4"]}>
+    <slot />
+  </div>
+</dialog>

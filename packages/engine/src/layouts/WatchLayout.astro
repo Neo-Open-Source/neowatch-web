@@ -1,7 +1,10 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import Analytics from "../ui/Analytics.astro";
 import type { ModuleConfig } from "../module";
 import type { MetaResult } from "../lib/seo/head";
+import Footer from "../ui/Footer.astro";
+import TosToast from "../ui/TosToast.astro";
 import "../styles/app.css";
 
 interface Props {
@@ -11,7 +14,7 @@ interface Props {
 }
 
 const { meta, module, build = "" } = Astro.props;
-const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong:${module.accent.strong};--nw-on-accent:${module.accent.on}`;
+const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong:${module.accent.strong};--nw-on-accent:${module.accent.on};--nw-accent-text-dark:${module.accent.textDark};--nw-accent-text-light:${module.accent.textLight}`;
 ---
 
 <!doctype html>
@@ -19,6 +22,8 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script src="https://graphicslab.io/sdk/v2/rendex-sdk.min.js" async></script>
+    <script src="https://alt.graphicslab.io/sdk/v2/rendex-sdk.min.js" async></script>
     <meta name="theme-color" content="#1e1e20" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#e9e9ee" media="(prefers-color-scheme: light)" />
     <title>{meta.title}</title>
@@ -43,7 +48,16 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
     </script>
     <script is:inline>
       (() => {
-        const stored = localStorage.getItem("nw_theme");
+        const read = (key) => {
+          const prefix = `${key}=`;
+          const item = document.cookie.split("; ").find((part) => part.startsWith(prefix));
+          return item ? decodeURIComponent(item.slice(prefix.length)) : null;
+        };
+        document.documentElement.dataset.watchPanel =
+          read("nw_watch_panel") ?? (window.innerWidth < 1024 ? "hidden" : "shown");
+        document.documentElement.dataset.tos =
+          read("nw-tos-accepted") === "3" ? "accepted" : "pending";
+        const stored = read("nw_theme");
         const light =
           stored === "light" ||
           (stored !== "dark" && matchMedia("(prefers-color-scheme: light)").matches);
@@ -58,8 +72,11 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
     >
       {module.title}
     </a>
-    <main id="main" class="min-h-dvh">
+    <main id="main" class="lg:min-h-dvh">
       <slot />
     </main>
+    <Footer module={module} build={build} className="mt-0" />
+    <TosToast />
+    <Analytics />
   </body>
 </html>

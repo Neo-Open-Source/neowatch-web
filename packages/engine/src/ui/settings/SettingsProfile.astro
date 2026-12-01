@@ -2,54 +2,167 @@
 import { Icon } from "astro-icon/components";
 import type { User } from "../../lib/api/account-types";
 import { text } from "../../lib/text";
+import CropOverlay from "./CropOverlay.astro";
+import Panel from "../Panel.astro";
 
 interface Props {
   user: User | null;
 }
 
 const { user } = Astro.props;
-const initial = user ? (user.displayName || user.username || "?").slice(0, 1).toUpperCase() : "";
+const actionClass = "flex h-9 items-center gap-2 rounded-sm bg-surface px-4 text-ui text-muted transition-colors hover:bg-surface-hover hover:text-ink";
+const fieldClass = "h-9 w-full rounded-sm border border-line bg-bg px-3 text-ui text-ink outline-none placeholder:text-faint focus:border-line-strong";
+const labelClass = "grid gap-1";
+const labelText = "text-caption font-medium text-faint";
 ---
 
-<section class="rounded-md bg-elevated p-4" aria-label={text.settings.profile}>
-  <h2 class="pb-4 text-heading font-semibold text-ink">{text.settings.profile}</h2>
+<div class="flex flex-col gap-4" data-settings-profile>
   {
     user ? (
       <>
-        <div class="flex items-center gap-4">
-          {user.avatar ? (
-            <img class="size-16 rounded-md bg-surface object-cover" src={user.avatar} alt="" width="64" height="64" />
-          ) : (
-            <span class="grid size-16 place-items-center rounded-md bg-surface text-heading font-semibold text-muted">
-              {initial}
-            </span>
-          )}
-          <div class="min-w-0">
-            <p class="truncate text-subtitle font-semibold text-ink">{user.displayName || user.username}</p>
-            <p class="truncate text-ui text-muted">@{user.username}</p>
-          </div>
+        <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Panel title={text.settings.avatar} icon="user-bold">
+            <img
+              class="mx-auto size-24 rounded-md bg-surface object-cover"
+              src={user.avatar || "/default_avatar.jpg"}
+              alt=""
+              width="96"
+              height="96"
+              data-profile-avatar
+            />
+            <div class="mt-3 flex justify-center">
+              <button class={actionClass} type="button" data-edit-open="avatar">
+                <Icon name="add-bold" width="14" height="14" />
+                {text.settings.choose}
+              </button>
+            </div>
+          </Panel>
+
+          <Panel title={text.settings.banner} icon="layers-bold">
+            <img
+              class="h-24 w-full rounded-md bg-surface object-cover"
+              src={user.banner || "/default_banner.png"}
+              alt=""
+              width="600"
+              height="96"
+              data-profile-banner
+            />
+            <div class="mt-3 flex justify-center">
+              <button class={actionClass} type="button" data-edit-open="banner">
+                <Icon name="add-bold" width="14" height="14" />
+                {text.settings.choose}
+              </button>
+            </div>
+          </Panel>
         </div>
 
-        <dl class="mt-5 grid gap-4">
-          <div class="grid gap-1">
-            <dt class="text-caption font-medium text-faint">{text.settings.username}</dt>
-            <dd class="text-ui text-ink">@{user.username}</dd>
+        <Panel title={text.settings.info} icon="pen-bold">
+          <div class="grid gap-4">
+            <label class={labelClass}>
+              <span class={labelText}>{text.settings.nickname}</span>
+              <input class={fieldClass} type="text" value={user.username} data-info-nickname />
+            </label>
+            <label class={labelClass}>
+              <span class={labelText}>{text.settings.gender}</span>
+              <select class={fieldClass} data-info-gender>
+                <option value="">{text.settings.genderUnset}</option>
+                <option value="female">{text.settings.genderFemale}</option>
+                <option value="male">{text.settings.genderMale}</option>
+              </select>
+            </label>
+            <label class={labelClass}>
+              <span class={labelText}>{text.settings.bio}</span>
+              <textarea class="min-h-[88px] w-full resize-y rounded-sm border border-line bg-bg px-3 py-2 text-ui text-ink outline-none focus:border-line-strong" data-info-bio>
+                {user.bio}
+              </textarea>
+            </label>
+            <div class="flex items-center justify-end gap-3">
+              <span class="text-caption text-muted" data-info-saved hidden>
+                {text.settings.saved}
+              </span>
+              <button class="h-9 rounded-sm bg-ink px-4 text-ui font-medium text-bg" type="button" data-info-save>
+                {text.settings.save}
+              </button>
+            </div>
           </div>
-          <div class="grid gap-1">
-            <dt class="text-caption font-medium text-faint">{text.settings.displayName}</dt>
-            <dd class="text-ui text-ink">{user.displayName || "—"}</dd>
+        </Panel>
+
+        <dialog data-edit-dialog="avatar" class="w-[min(92vw,360px)] rounded-md bg-elevated backdrop:bg-scrim">
+          <header class="flex h-9 items-center justify-center gap-2 px-4">
+            <Icon name="user-bold" width="20" height="20" class="text-accent" />
+            <h3 class="text-heading font-bold">{text.settings.changeAvatar}</h3>
+          </header>
+          <div class="flex flex-col items-center gap-3 px-4 pt-0.5 pb-3">
+            <img
+              class="size-40 rounded-md object-cover"
+              src={user?.avatar || "/default_avatar.jpg"}
+              alt=""
+              width="160"
+              height="160"
+              data-edit-preview
+            />
+            <label class={`${actionClass} w-full justify-center`}>
+              <Icon name="add-bold" width="14" height="14" />
+              {text.settings.chooseFile}
+              <input type="file" accept="image/*" class="hidden" data-edit-file />
+            </label>
+            <div class="mt-4 flex items-center justify-between gap-2">
+              <button class="flex h-9 items-center gap-2 rounded-sm px-3 text-ui text-muted transition-colors hover:bg-surface-hover hover:text-ink" type="button" data-edit-close>
+                <Icon name="close-bold" width="14" height="14" />
+                {text.settings.cancel}
+              </button>
+              <button class="flex h-9 items-center gap-2 rounded-sm bg-ink px-3 text-ui font-medium text-bg" type="button" data-edit-save>
+                <Icon name="check-bold" width="14" height="14" />
+                {text.settings.save}
+              </button>
+            </div>
           </div>
-          <div class="grid gap-1">
-            <dt class="text-caption font-medium text-faint">{text.settings.bio}</dt>
-            <dd class="text-ui text-ink">{user.bio || text.settings.bioEmpty}</dd>
+        </dialog>
+
+        <dialog data-edit-dialog="banner" class="w-[min(92vw,400px)] rounded-md bg-elevated backdrop:bg-scrim">
+          <header class="flex h-9 items-center justify-center gap-2 px-4">
+            <Icon name="layers-bold" width="20" height="20" class="text-accent" />
+            <h3 class="text-heading font-bold">{text.settings.changeBanner}</h3>
+          </header>
+          <div class="px-4 pt-0.5 pb-3">
+            <img
+              class="mt-3 h-28 w-full rounded-md bg-surface object-cover"
+              src={user.banner || "/default_banner.png"}
+              alt=""
+              width="600"
+              height="112"
+              data-edit-preview
+            />
+            <label class={`${actionClass} mt-3 w-full justify-center`}>
+              <Icon name="add-bold" width="14" height="14" />
+              {text.settings.chooseFile}
+              <input type="file" accept="image/*" class="hidden" data-edit-file />
+            </label>
+            <div class="mt-4 flex items-center justify-between gap-2">
+              <button class="flex h-9 items-center gap-2 rounded-sm px-3 text-ui text-muted transition-colors hover:bg-surface-hover hover:text-ink" type="button" data-edit-close>
+                <Icon name="close-bold" width="14" height="14" />
+                {text.settings.cancel}
+              </button>
+              <button class="flex h-9 items-center gap-2 rounded-sm bg-ink px-3 text-ui font-medium text-bg" type="button" data-edit-save>
+                <Icon name="check-bold" width="14" height="14" />
+                {text.settings.save}
+              </button>
+            </div>
           </div>
-        </dl>
+        </dialog>
+
+        <CropOverlay kind="avatar" />
+        <CropOverlay kind="banner" />
       </>
     ) : (
-      <div class="flex items-center gap-3 rounded-sm bg-surface p-4 text-ui text-muted">
-        <Icon name="solar:user-bold" width="24" height="24" class="shrink-0" />
+      <div class="flex items-center gap-3 rounded-md bg-elevated p-4 text-ui text-muted">
+        <Icon name="user-bold" width="24" height="24" class="shrink-0" />
         {text.settings.signInRequired}
       </div>
     )
   }
-</section>
+</div>
+
+<script>
+  import "../../scripts/settings-profile.ts";
+</script>

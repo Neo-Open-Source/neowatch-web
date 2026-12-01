@@ -8,10 +8,6 @@ export const entryStatuses = [
 
 export type EntryStatus = (typeof entryStatuses)[number];
 
-export function isEntryStatus(value: string): value is EntryStatus {
-  return (entryStatuses as readonly string[]).includes(value);
-}
-
 export const statusColor: Record<EntryStatus, string> = {
   watching: "text-status-watching",
   completed: "text-status-completed",

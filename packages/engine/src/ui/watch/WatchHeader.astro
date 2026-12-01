@@ -1,5 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
+import { imageSrc } from "../../lib/image";
 import { text } from "../../lib/text";
 import RatingBadge from "../RatingBadge.astro";
 
@@ -15,31 +16,31 @@ interface Props {
 const { title, meta, rating, votes, poster, slug } = Astro.props;
 ---
 
-<header class="flex h-[72px] shrink-0 items-center gap-3 bg-elevated px-4 sm:px-6">
+<header class="flex h-[76px] shrink-0 items-center gap-3 bg-elevated px-4 sm:px-6">
   <a
-    class="grid size-10 shrink-0 place-items-center rounded-sm text-muted transition-colors hover:bg-surface-hover hover:text-ink"
+    class="grid size-9 shrink-0 place-items-center rounded-sm text-muted transition-colors hover:bg-surface-hover hover:text-ink"
     href={`/${slug}`}
     aria-label={text.watch.back}
   >
-    <Icon name="solar:arrow-left-linear" width="22" height="22" />
+    <Icon name="arrow-left-linear" width="20" height="20" />
   </a>
   {
     poster && (
       <img
-        class="aspect-[2/3] h-[54px] shrink-0 rounded-sm bg-skeleton object-cover"
-        src={poster}
+        class="aspect-[2/3] h-[56px] shrink-0 rounded-sm bg-skeleton object-cover"
+        src={imageSrc(poster)}
         alt=""
-        width="36"
-        height="54"
+        width="37"
+        height="56"
       />
     )
   }
   <div class="min-w-0 flex-1">
-    <h1 class="truncate text-heading leading-tight font-semibold text-ink">{title}</h1>
-    <p class="truncate text-ui text-muted">{meta}</p>
+    <h1 class="truncate text-[18px] leading-snug font-semibold text-ink">{title}</h1>
+    <p class="mt-0.5 truncate text-meta text-muted">{meta}</p>
   </div>
   <div class="flex shrink-0 items-center gap-2">
     <RatingBadge rating={rating} />
-    <span class="hidden text-ui text-muted sm:inline">{votes}</span>
+    <span class="hidden text-meta text-muted sm:inline">{votes}</span>
   </div>
 </header>

@@ -30,7 +30,7 @@ export function writeSession(cookies: AstroCookies, session: Session): SessionIn
   const base = { httpOnly: true, sameSite: "lax" as const, path: "/", secure: !import.meta.env.DEV };
   cookies.set(ACCESS_COOKIE, session.accessToken, { ...base, maxAge: session.expiresIn });
   cookies.set(REFRESH_COOKIE, session.refreshToken, { ...base, maxAge: REFRESH_MAX_AGE });
-  cookies.set(USER_COOKIE, btoa(JSON.stringify({ user: session.user, expiresAt })), {
+  cookies.set(USER_COOKIE, encodeUser({ user: session.user, expiresAt }), {
     ...base,
     maxAge: REFRESH_MAX_AGE,
   });
@@ -61,11 +61,17 @@ export async function resolveSession(cookies: AstroCookies, api: Api): Promise<S
   }
 }
 
+function encodeUser(value: { user: User | null; expiresAt: number }): string {
+  const bytes = new TextEncoder().encode(JSON.stringify(value));
+  return btoa(String.fromCharCode(...bytes));
+}
+
 function decodeUser(cookies: AstroCookies): { user: User | null; expiresAt: number } {
   const raw = cookies.get(USER_COOKIE)?.value;
   if (!raw) return { user: null, expiresAt: 0 };
   try {
-    const parsed = JSON.parse(atob(raw)) as { user?: User; expiresAt?: number };
+    const json = new TextDecoder().decode(Uint8Array.from(atob(raw), (char) => char.charCodeAt(0)));
+    const parsed = JSON.parse(json) as { user?: User; expiresAt?: number };
     return { user: parsed.user ?? null, expiresAt: parsed.expiresAt ?? 0 };
   } catch {
     return { user: null, expiresAt: 0 };

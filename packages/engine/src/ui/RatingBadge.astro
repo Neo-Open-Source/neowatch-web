@@ -3,14 +3,18 @@ import { Icon } from "astro-icon/components";
 
 interface Props {
   rating: number;
+  compact?: boolean;
 }
 
-const { rating } = Astro.props;
+const { rating, compact = false } = Astro.props;
 ---
 
 <span
-  class="inline-flex h-[24px] items-center justify-center gap-1 rounded-sm bg-rating px-1.5 text-meta font-semibold text-on-rating shadow-chip"
+  class:list={[
+    "inline-flex select-none items-center justify-center rounded-sm bg-rating font-semibold text-on-rating shadow-chip",
+    compact ? "h-[18px] gap-0.5 px-1 text-micro" : "h-[24px] gap-1 px-1.5 text-meta",
+  ]}
 >
-  <Icon name="solar:star-bold" width="13" height="13" />
+  <Icon name="star-bold" width={compact ? 10 : 13} height={compact ? 10 : 13} />
   {rating.toFixed(1)}
 </span>

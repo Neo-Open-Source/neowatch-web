@@ -1,17 +1,12 @@
 import { dateKey, months, weekdays } from "../lib/dates";
-
-const ICON_PREV =
-  '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>';
-const ICON_NEXT =
-  '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
-const ICON_PREV_YEAR =
-  '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m11 17-5-5 5-5"/><path d="m18 17-5-5 5-5"/></svg>';
-const ICON_NEXT_YEAR =
-  '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m13 17 5-5-5-5"/><path d="m6 17 5-5-5-5"/></svg>';
+import prevYearIcon from "../icons/date-prev-year.svg?raw";
+import prevIcon from "../icons/date-prev.svg?raw";
+import nextIcon from "../icons/date-next.svg?raw";
+import nextYearIcon from "../icons/date-next-year.svg?raw";
 
 const NAV =
-  "grid size-7 place-items-center rounded-sm text-muted transition-colors hover:bg-surface-hover hover:text-ink";
-const MUTED_CELL = "grid h-8 w-8 place-items-center text-caption text-faint/40";
+  "grid size-7 place-items-center rounded-sm text-muted transition-colors hover:bg-surface-hover hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent";
+const MUTED_CELL = "h-8 w-8";
 const CELLS = 42;
 
 export interface DateRange {
@@ -29,12 +24,12 @@ export function monthGridHtml(
   const month = view.getMonth();
   const startShift = (new Date(year, month, 1).getDay() + 6) % 7;
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const prevDays = new Date(year, month, 0).getDate();
+  const viewKey = (date: Date): string => dateKey(date);
+  const canPrev = range === undefined || viewKey(new Date(year, month, 0)) >= range.min;
+  const canNext = range === undefined || viewKey(new Date(year, month + 1, 1)) <= range.max;
 
   const cells: string[] = [];
-  for (let i = startShift - 1; i >= 0; i -= 1) {
-    cells.push(`<span class="${MUTED_CELL}">${prevDays - i}</span>`);
-  }
+  for (let i = 0; i < startShift; i += 1) cells.push(`<span class="${MUTED_CELL}"></span>`);
   for (let day = 1; day <= daysInMonth; day += 1) {
     const value = dateKey(new Date(year, month, day));
     const blocked = range !== undefined && (value < range.min || value > range.max);
@@ -47,17 +42,15 @@ export function monthGridHtml(
       `<button class="grid h-8 w-8 place-items-center rounded-sm text-caption transition-colors ${classes}" type="button" data-date-day="${value}"${blocked ? " disabled" : ""}>${day}</button>`,
     );
   }
-  for (let day = 1; cells.length < CELLS; day += 1) {
-    cells.push(`<span class="${MUTED_CELL}">${day}</span>`);
-  }
+  while (cells.length < CELLS) cells.push(`<span class="${MUTED_CELL}"></span>`);
 
   return `
     <div class="flex items-center justify-between gap-2 pb-3">
-      <button class="${NAV}" type="button" data-date-prev-year aria-label="Предыдущий год">${ICON_PREV_YEAR}</button>
-      <button class="${NAV}" type="button" data-date-prev aria-label="Предыдущий месяц">${ICON_PREV}</button>
+      <button class="${NAV}" type="button" data-date-prev-year aria-label="Предыдущий год"${canPrev ? "" : " disabled"}>${prevYearIcon}</button>
+      <button class="${NAV}" type="button" data-date-prev aria-label="Предыдущий месяц"${canPrev ? "" : " disabled"}>${prevIcon}</button>
       <span class="flex-1 text-center text-ui font-medium text-ink">${months[month]} ${year}</span>
-      <button class="${NAV}" type="button" data-date-next aria-label="Следующий месяц">${ICON_NEXT}</button>
-      <button class="${NAV}" type="button" data-date-next-year aria-label="Следующий год">${ICON_NEXT_YEAR}</button>
+      <button class="${NAV}" type="button" data-date-next aria-label="Следующий месяц"${canNext ? "" : " disabled"}>${nextIcon}</button>
+      <button class="${NAV}" type="button" data-date-next-year aria-label="Следующий год"${canNext ? "" : " disabled"}>${nextYearIcon}</button>
     </div>
     <div class="grid grid-cols-7 gap-0.5 pb-1">
       ${weekdays.map((day) => `<span class="grid h-7 place-items-center text-micro text-faint">${day}</span>`).join("")}

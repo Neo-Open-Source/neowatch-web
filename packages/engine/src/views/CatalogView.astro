@@ -9,9 +9,15 @@ interface Props {
   sort: SortKey;
   cards?: PosterItem[];
   query?: Record<string, string> | undefined;
+  genres?: string[];
+  countries?: string[] | undefined;
+  tags?: string[] | undefined;
+  ageRatings?: string[] | undefined;
+  formats?: string[] | undefined;
+  statuses?: string[] | undefined;
 }
 
-const { sort, cards = [], query } = Astro.props;
+const { sort, cards = [], query, genres = [], countries, tags, ageRatings, formats, statuses } = Astro.props;
 ---
 
 <div class="grid items-start gap-4 py-5 pb-10 lg:grid-cols-[minmax(0,1fr)_280px]" data-catalog>
@@ -22,7 +28,15 @@ const { sort, cards = [], query } = Astro.props;
     </div>
   </section>
 
-  <FilterRail className="max-h-[calc(100dvh-6rem)] rounded-md lg:sticky lg:top-16" />
+  <FilterRail
+    className="max-h-[calc(100dvh-6rem)] rounded-md lg:sticky lg:top-16"
+    genres={genres}
+    countries={countries}
+    tags={tags}
+    ageRatings={ageRatings}
+    formats={formats}
+    statuses={statuses}
+  />
 </div>
 
 <script>

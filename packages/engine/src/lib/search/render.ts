@@ -1,7 +1,7 @@
-import { clearHistory, readHistory, readRecent, removeHistory, type RecentItem } from "./history";
-import { mediaUrl } from "../media-url";
+import { clearHistory, clearRecent, readHistory, readRecent, removeHistory, removeRecent, type RecentItem } from "./history";
+import { mediaHref, type Site } from "./site";
 import { searchSources, type SearchSource } from "./sources";
-import { text } from "../text";
+import { formatLabel, text } from "../text";
 import type { SearchItem, SearchState } from "./types";
 
 const stateMessages: Record<SearchState, string> = {
@@ -23,6 +23,15 @@ export interface OverlayRefs {
   recentTemplate?: HTMLTemplateElement | null;
   sourceTemplate?: HTMLTemplateElement | null;
   skeletonRowTemplate?: HTMLTemplateElement | null;
+  site: Site;
+  apiOrigin: string;
+}
+
+function imageUrl(url: string | null | undefined, refs: OverlayRefs): string | undefined {
+  if (url === null || url === undefined || url === "") return undefined;
+  return url.startsWith("/image/") && refs.apiOrigin !== ""
+    ? `${refs.apiOrigin}${url}`
+    : url;
 }
 
 export function collectRefs(): OverlayRefs | null {
@@ -43,6 +52,8 @@ export function collectRefs(): OverlayRefs | null {
     recentTemplate: overlay.querySelector<HTMLTemplateElement>("[data-search-recent-template]"),
     sourceTemplate: overlay.querySelector<HTMLTemplateElement>("[data-search-source-template]"),
     skeletonRowTemplate: overlay.querySelector<HTMLTemplateElement>("[data-search-skeleton-row-template]"),
+    site: overlay?.dataset.site === "neoani" ? "neoani" : "neowatch",
+    apiOrigin: overlay.dataset.apiOrigin ?? "",
   };
 }
 
@@ -117,20 +128,40 @@ function historySection(refs: OverlayRefs, items: string[], onPick: (value: stri
   return section;
 }
 
-function recentSection(refs: OverlayRefs, items: RecentItem[]): HTMLElement {
+function recentSection(
+  refs: OverlayRefs,
+  items: RecentItem[],
+  onPick: (value: string) => void,
+): HTMLElement {
   const section = document.createElement("section");
-  section.appendChild(sectionHead(text.search.recent));
+  section.appendChild(
+    sectionHead(text.search.recent, {
+      label: text.search.clearHistory,
+      run: () => {
+        clearRecent();
+        renderInitial(refs, onPick);
+      },
+    }),
+  );
 
   const grid = document.createElement("div");
   grid.className = "mt-2 grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-3 px-1";
   for (const item of items) {
-    const node = clone<HTMLAnchorElement>(refs.recentTemplate);
+    const node = clone<HTMLElement>(refs.recentTemplate);
     if (!node) continue;
-    node.href = mediaUrl(item.key, item.titleEnglish, item.titleOriginal, item.title);
+    const link = node.querySelector<HTMLAnchorElement>("[data-result-row]");
+    if (link) link.href = mediaHref(item.site, refs.site, item.key, item.titleEnglish, item.titleOriginal, item.title);
     node.querySelector("[data-recent-title]")?.replaceChildren(item.title);
     const image = node.querySelector("img");
-    if (image && item.poster) image.src = item.poster;
-    else image?.remove();
+    const src = imageUrl(item.poster, refs);
+    if (image && src) {
+      image.src = src;
+      if (item.posterOriginal) image.dataset.fallback = item.posterOriginal;
+    } else image?.remove();
+    node.querySelector("[data-recent-remove]")?.addEventListener("click", () => {
+      removeRecent(item.key);
+      renderInitial(refs, onPick);
+    });
     grid.appendChild(node);
   }
   section.appendChild(grid);
@@ -153,7 +184,7 @@ export function renderInitial(refs: OverlayRefs, onPick: (value: string) => void
   const wrapper = document.createElement("div");
   wrapper.className = "flex flex-col gap-3 pb-2 pt-1";
   if (history.length > 0) wrapper.appendChild(historySection(refs, history, onPick));
-  if (recent.length > 0) wrapper.appendChild(recentSection(refs, recent));
+  if (recent.length > 0) wrapper.appendChild(recentSection(refs, recent, onPick));
   refs.results.replaceChildren(wrapper);
   refs.results.scrollTop = 0;
 }
@@ -162,24 +193,35 @@ export function resultRow(refs: OverlayRefs, item: SearchItem): HTMLAnchorElemen
   const row = clone<HTMLAnchorElement>(refs.resultTemplate);
   if (!row) return null;
 
-  row.href = mediaUrl(item.key, item.titleEnglish, item.titleOriginal, item.title);
+  row.href = mediaHref(item.site, refs.site, item.key, item.titleEnglish, item.titleOriginal, item.title);
+  const posterSrc = imageUrl(item.poster, refs);
   Object.assign(row.dataset, {
     key: item.key,
     kind: item.kind,
     title: item.title,
     english: item.titleEnglish ?? "",
     original: item.titleOriginal ?? "",
-    ...(item.poster ? { poster: item.poster } : {}),
+    site: item.site,
+    ...(posterSrc ? { poster: posterSrc } : {}),
+    posterOriginal: item.posterOriginal ?? "",
   });
 
   row.querySelector("[data-result-title]")?.replaceChildren(item.title);
   row.querySelector("[data-result-meta]")?.replaceChildren(
-    [text.kinds[item.kind as keyof typeof text.kinds], item.year].filter(Boolean).join(" · "),
+    [
+      formatLabel(item.format, text.kinds[item.kind as keyof typeof text.kinds]),
+      item.year,
+    ]
+      .filter(Boolean)
+      .join(" "),
   );
 
   const image = row.querySelector("img");
-  if (image && item.poster) image.src = item.poster;
-  else image?.remove();
+  const src = imageUrl(item.poster, refs);
+  if (image && src) {
+    image.src = src;
+    if (item.posterOriginal) image.dataset.fallback = item.posterOriginal;
+  } else image?.remove();
   return row;
 }
 
@@ -202,11 +244,6 @@ function sourceSection(refs: OverlayRefs, source: SearchSource): HTMLElement | n
 }
 
 export function renderItems(refs: OverlayRefs, items: SearchItem[], append: boolean): void {
-  const live = searchSources.find((source) => source.live);
-  const list = append
-    ? refs.results.querySelector<HTMLElement>("[data-source-list]")
-    : null;
-
   if (!append) {
     refs.results.replaceChildren();
     refs.results.scrollTop = 0;
@@ -216,20 +253,33 @@ export function renderItems(refs: OverlayRefs, items: SearchItem[], append: bool
     }
     const wrapper = document.createElement("div");
     wrapper.className = "flex flex-col gap-4 pb-2 pt-1";
-    for (const source of searchSources) {
+    const orderedSources = [...searchSources].sort((a, b) =>
+      a.id === refs.site ? -1 : b.id === refs.site ? 1 : 0,
+    );
+    for (const source of orderedSources) {
+      if (!items.some((item) => item.site === source.id)) continue;
       const section = sourceSection(refs, source);
       if (section) wrapper.appendChild(section);
     }
     refs.results.appendChild(wrapper);
   }
 
-  const target =
-    list ??
-    (live
-      ? refs.results.querySelector<HTMLElement>(`[data-source="${live.id}"] [data-source-list]`)
-      : null);
-  if (!target) return;
   for (const item of items) {
+    let target = refs.results.querySelector<HTMLElement>(
+      `[data-source="${item.site}"] [data-source-list]`,
+    );
+    if (!target) {
+      const source = searchSources.find((s) => s.id === item.site);
+      const wrapper = refs.results.firstElementChild;
+      if (source && wrapper) {
+        const section = sourceSection(refs, source);
+        if (section) {
+          wrapper.appendChild(section);
+          target = section.querySelector<HTMLElement>("[data-source-list]");
+        }
+      }
+    }
+    if (!target) continue;
     const row = resultRow(refs, item);
     if (row) target.appendChild(row);
   }

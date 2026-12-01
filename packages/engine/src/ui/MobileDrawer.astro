@@ -1,0 +1,115 @@
+---
+import { Icon } from "astro-icon/components";
+import type { ModuleConfig } from "../module";
+import { features } from "../lib/features";
+import { sites } from "../lib/sites";
+import { text } from "../lib/text";
+import IconButton from "./IconButton.astro";
+
+interface Props {
+  module: ModuleConfig;
+  build?: string | undefined;
+}
+
+const { module, build = "" } = Astro.props;
+const current = module.id === "anime" ? "neoani" : "neowatch";
+const disabled = [
+  { label: text.nav.favorites, icon: "heart-bold", enabled: features.favorites },
+  { label: text.nav.notifications, icon: "bell-bold", enabled: features.account },
+  { label: text.nav.profile, icon: "user-bold", enabled: features.account },
+  { label: text.nav.settings, icon: "settings-bold", enabled: features.settings },
+];
+---
+
+<div data-mobile-drawer data-open="false">
+  <div class="mobile-drawer__scrim" data-drawer-scrim></div>
+  <aside
+    class="mobile-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-label={text.nav.menu}
+    data-drawer-panel
+    inert
+  >
+    <header class="flex h-12 shrink-0 items-center justify-between border-b border-line px-3">
+      <h2 class="text-heading font-bold text-ink">{text.nav.menu}</h2>
+      <IconButton label={text.search.close} dataAttrs={{ "data-drawer-close": "" }} />
+    </header>
+
+    <div class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2">
+      <div
+        class="flex h-10 items-center gap-2.5 rounded-sm px-2.5 text-ui text-ink"
+        data-theme-row
+        data-label={text.theme.label}
+        data-system={text.theme.system}
+        data-dark={text.theme.dark}
+        data-light={text.theme.light}
+      >
+        <Icon name="contrast-bold" width="16" height="16" class="shrink-0 text-muted" />
+        <span class="min-w-0 flex-1 truncate" data-theme-label>{text.theme.label}</span>
+        <button
+          class="group/switch relative ml-auto h-6 w-11 shrink-0 rounded-full bg-line-strong transition-colors aria-pressed:bg-accent data-[mode=system]:bg-accent"
+          type="button"
+          aria-label={text.theme.label}
+          aria-pressed="false"
+          data-mode="system"
+          data-theme-switch
+        >
+          <span class="absolute top-1 left-1 size-4 rounded-full bg-white transition-transform duration-150 group-data-[mode=system]/switch:translate-x-2.5 group-aria-pressed/switch:translate-x-5"></span>
+        </button>
+      </div>
+
+      <div class="my-1 h-px bg-line" role="separator"></div>
+
+      <button
+        class="flex h-10 w-full cursor-not-allowed select-none items-center gap-2.5 rounded-sm px-2.5 text-start text-ui text-faint"
+        type="button"
+        disabled
+      >
+        <Icon name="user-bold" width="16" height="16" class="shrink-0" />
+        {text.nav.signIn}
+      </button>
+
+      {
+        disabled.map((row) => (
+          <button
+            class="flex h-10 w-full cursor-not-allowed select-none items-center gap-2.5 rounded-sm px-2.5 text-start text-ui text-faint"
+            type="button"
+            disabled
+          >
+            <Icon name={row.icon} width="16" height="16" class="shrink-0" />
+            {row.label}
+          </button>
+        ))
+      }
+
+      <div class="my-1 h-px bg-line" role="separator"></div>
+
+      <h3 class="py-2 text-center text-caption font-semibold text-faint">{text.sites.switch}</h3>
+      <ul class="pb-2">
+        {
+          sites.map((site) => (
+            <li>
+              <a
+                class:list={[
+                  "flex h-10 items-center gap-2.5 rounded-sm px-2.5 text-ui transition-colors hover:bg-surface-hover",
+                  site.id === current ? "font-semibold text-ink" : "text-muted",
+                ]}
+                href={site.origin}
+                aria-current={site.id === current ? "page" : undefined}
+              >
+                <Icon name={site.id === "neowatch" ? "widget-bold" : "play-bold"} width="16" height="16" class="shrink-0 text-muted" />
+                <span class="min-w-0 flex-1 truncate">{site.title}</span>
+                {site.id === current && <Icon name="check-bold" width="14" height="14" class="shrink-0 text-accent" />}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <footer class="shrink-0 border-t border-line px-3 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] text-center text-caption text-faint">
+      {module.title}{build ? ` · ${text.footer.build} ${build}` : ""}
+    </footer>
+  </aside>
+</div>

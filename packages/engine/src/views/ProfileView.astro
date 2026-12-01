@@ -1,0 +1,54 @@
+---
+import { Icon } from "astro-icon/components";
+import type { ProfileData } from "../data/profile";
+import { text } from "../lib/text";
+import ProfileHeader from "../ui/profile/ProfileHeader.astro";
+import ProfileOverview from "../ui/profile/ProfileOverview.astro";
+import ProfileLists from "../ui/profile/ProfileLists.astro";
+
+type Props = ProfileData & { editable?: boolean };
+
+const { editable = false, ...profile } = Astro.props;
+const listCount = profile.lists.reduce((sum, group) => sum + group.entries.length, 0);
+const tabs = [
+  ["overview", text.profile.overview, "user-bold", null],
+  ["lists", text.profile.lists, "list-bold", listCount],
+] as const;
+---
+
+<div class="flex flex-col gap-4 pb-10" data-profile-view>
+  <ProfileHeader profile={profile} editable={editable} />
+
+  <div class="flex h-11 items-center justify-center gap-1 rounded-md bg-elevated px-2" role="tablist" aria-label={text.profile.overview}>
+    {
+      tabs.map(([id, label, icon, count], index) => (
+        <button
+          class="flex h-8 items-center gap-2 rounded-sm px-3 text-ui font-medium text-muted transition-colors hover:bg-surface-hover hover:text-ink aria-selected:bg-surface-hover aria-selected:text-ink"
+          type="button"
+          role="tab"
+          id={`profile-tab-${id}`}
+          aria-selected={index === 0}
+          aria-controls={`profile-panel-${id}`}
+          data-profile-tab={id}
+        >
+          <Icon name={icon} width="16" height="16" class="shrink-0" />
+          {label}
+          {count !== null && (
+            <span class="rounded-sm bg-surface px-1.5 text-caption text-faint">{count}</span>
+          )}
+        </button>
+      ))
+    }
+  </div>
+
+  <div id="profile-panel-overview" role="tabpanel" aria-labelledby="profile-tab-overview" data-profile-panel="overview">
+    <ProfileOverview profile={profile} />
+  </div>
+  <div id="profile-panel-lists" role="tabpanel" aria-labelledby="profile-tab-lists" data-profile-panel="lists" hidden>
+    <ProfileLists profile={profile} />
+  </div>
+</div>
+
+<script>
+  import "../scripts/profile-tabs.ts";
+</script>

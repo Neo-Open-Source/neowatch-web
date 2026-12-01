@@ -1,0 +1,13 @@
+---
+import { createApi } from "@neowatch/engine/lib/api";
+import { mockUser } from "@neowatch/engine/lib/auth/mock";
+import { resolveSession } from "@neowatch/engine/lib/auth/session";
+import { features } from "@neowatch/engine/lib/features";
+
+export const prerender = false;
+
+if (!features.account) return Astro.redirect("/");
+
+const session = await resolveSession(Astro.cookies, createApi());
+return Astro.redirect(`/user/${session?.user?.username ?? mockUser.username}`, 302);
+---

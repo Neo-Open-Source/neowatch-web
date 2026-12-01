@@ -8,6 +8,8 @@ bindEach<HTMLElement>("[data-expand]", (block) => {
   const more = button.dataset.labelMore ?? "";
   const less = button.dataset.labelLess ?? "";
 
+  const clamp = button.dataset.clamp ?? 'line-clamp-4';
+
   const sync = (): void => {
     const open = button.getAttribute("aria-expanded") === "true";
     button.hidden = open ? false : text.scrollHeight <= text.clientHeight + 1;
@@ -16,8 +18,8 @@ bindEach<HTMLElement>("[data-expand]", (block) => {
 
   button.addEventListener("click", () => {
     const open = button.getAttribute("aria-expanded") === "true";
-    button.setAttribute("aria-expanded", String(!open));
-    text.classList.toggle("line-clamp-4", open);
+    button.setAttribute("aria-expanded", String(open ? "false" : "true"));
+    text.classList.toggle(clamp, open);
     sync();
   });
 
@@ -30,12 +32,20 @@ bindEach<HTMLElement>("[data-expand]", (block) => {
 
 bindEach<HTMLElement>("[data-chips]", (list) => {
   const more = list.querySelector<HTMLButtonElement>("[data-chips-more]");
-  if (!more) return undefined;
-  more.addEventListener("click", () => {
+  const less = list.querySelector<HTMLButtonElement>("[data-chips-less]");
+  if (!more || !less) return undefined;
+
+  const show = (open: boolean): void => {
     for (const item of list.querySelectorAll<HTMLElement>("[data-extra]")) {
-      item.removeAttribute("hidden");
+      item.hidden = !open;
     }
-    more.closest("li")?.remove();
-  });
+    more.closest("li")?.toggleAttribute("hidden", open);
+    less.closest("li")?.toggleAttribute("hidden", !open);
+    more.setAttribute("aria-expanded", String(open));
+  };
+
+  more.addEventListener("click", () => show(true));
+  less.addEventListener("click", () => show(false));
   return undefined;
 });
+

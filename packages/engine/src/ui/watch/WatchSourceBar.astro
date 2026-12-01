@@ -1,0 +1,53 @@
+---
+import { Icon } from "astro-icon/components";
+import { text } from "../../lib/text";
+import WatchEpisodeNav from "./WatchEpisodeNav.astro";
+import type { WatchProviderView, WatchTrackView } from "./WatchSources.astro";
+
+interface Props {
+  providers: WatchProviderView[];
+  tracks: WatchTrackView[];
+  slug: string;
+  season: number | null;
+  episode: number | null;
+  episodeNumbers: number[];
+}
+
+const { providers, tracks, slug, season, episode, episodeNumbers } = Astro.props;
+const voice = tracks.filter((track) => track.kind === "voice");
+const subtitle = tracks.filter((track) => track.kind === "subtitle");
+const initialTrack = voice[0] ?? subtitle[0];
+const initialProvider = providers[0];
+---
+
+<div class="flex items-center gap-2 border-b border-line bg-elevated px-4 py-2 lg:hidden">
+  <WatchEpisodeNav
+    slug={slug}
+    season={season}
+    episode={episode}
+    episodes={episodeNumbers}
+    variant="prev"
+  />
+  <button
+    class="flex h-10 min-w-0 flex-1 items-center justify-between gap-3 rounded-sm bg-surface px-3 text-start transition-colors hover:bg-surface-hover"
+    type="button"
+    aria-controls="watch-sources-panel"
+    data-watch-panel-toggle
+  >
+    <span class="min-w-0 truncate text-ui font-semibold text-ink" data-watch-current-track>
+      {initialTrack?.label ?? ""}
+    </span>
+    <span class="flex shrink-0 items-center gap-1.5 text-meta text-muted">
+      <span>{text.watch.episode} {episode ?? episodeNumbers[0] ?? 1}</span>
+      <span data-watch-current-source>{initialProvider?.label ?? ""}</span>
+      <Icon name="list-bold" width="16" height="16" />
+    </span>
+  </button>
+  <WatchEpisodeNav
+    slug={slug}
+    season={season}
+    episode={episode}
+    episodes={episodeNumbers}
+    variant="next"
+  />
+</div>

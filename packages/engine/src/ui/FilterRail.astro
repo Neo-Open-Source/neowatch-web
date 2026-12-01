@@ -4,49 +4,125 @@ import { text } from "../lib/text";
 import FilterCheckGroup from "./FilterCheckGroup.astro";
 import FilterDoorRow from "./FilterDoorRow.astro";
 import FilterRange from "./FilterRange.astro";
+import IconButton from "./IconButton.astro";
 import GenreDoor from "./GenreDoor.astro";
 
+interface Props {
+  className?: string | undefined;
+  genres?: string[] | undefined;
+  ageRatings?: string[] | undefined;
+  formats?: string[] | undefined;
+  statuses?: string[] | undefined;
+  countries?: string[] | undefined;
+  tags?: string[] | undefined;
+}
+
+const {
+  className,
+  genres = [],
+  ageRatings = [],
+  formats = [],
+  statuses = [],
+  countries = [],
+  tags = [],
+} = Astro.props;
 const doorRows = [
-  { label: text.filters.genres, door: "genres" as const },
-  { label: text.filters.tags },
-  { label: text.filters.country },
+  ...(genres.length > 0 ? [{ label: text.filters.genres, door: "genres" as const }] : []),
+  ...(tags.length > 0 ? [{ label: text.filters.tags, door: "tags" as const }] : []),
+  ...(countries.length > 0 ? [{ label: text.filters.country, door: "country" as const }] : []),
 ];
-const rangeFields = [text.filters.year];
-const checkGroups = [
-  { label: text.filters.age, count: 6 },
-  { label: text.filters.kind, count: 10 },
-  { label: text.filters.statusTitle, count: 4 },
-];
-const { className } = Astro.props;
+const formatLabels: Record<string, string> = text.filters.formatKinds;
+const statusLabels: Record<string, string> = {
+  ongoing: text.detail.ongoing,
+  released: text.detail.released,
+  anons: text.detail.anons,
+};
+const kindOptions = formats.map((value) => ({
+  value,
+  label: formatLabels[value.toLowerCase()] ?? value,
+}));
+const ageOptions = ageRatings.map((value) => ({ value, label: value }));
+const statusOptions = statuses.map((value) => ({
+  value,
+  label: statusLabels[value] ?? value,
+}));
+const selectedGenres = Astro.url.searchParams.getAll("genre");
+const selectedCountries = Astro.url.searchParams.getAll("country");
+const selectedTags = Astro.url.searchParams.getAll("tag");
+const selectedAge = Astro.url.searchParams.getAll("ageRating");
+const selectedStatus = Astro.url.searchParams.getAll("status");
+const selectedFormat = Astro.url.searchParams.get("format") ?? "";
+const yearFrom = Astro.url.searchParams.get("yearFrom") ?? "";
+const yearTo = Astro.url.searchParams.get("yearTo") ?? "";
 ---
 
-<aside class:list={["relative flex flex-col overflow-hidden bg-elevated", className]} data-filters>
+<aside
+  id="catalog-filters"
+  class:list={[
+    "relative flex flex-col overflow-hidden bg-elevated",
+    "max-lg:fixed max-lg:inset-0 max-lg:z-overlay max-lg:translate-y-full max-lg:opacity-0 max-lg:pointer-events-none max-lg:transition-[translate,opacity] max-lg:duration-200 max-lg:ease-(--nw-ease)",
+    "max-lg:data-[mobile-open=true]:translate-y-0 max-lg:data-[mobile-open=true]:opacity-100 max-lg:data-[mobile-open=true]:pointer-events-auto max-lg:data-[mobile-open=true]:!max-h-none max-lg:data-[mobile-open=true]:!rounded-none",
+    className,
+  ]}
+  data-filters
+>
   <div class="flex min-h-0 flex-1 flex-col" data-filters-main>
-    <div class="flex-1 overflow-y-auto px-4 py-2 [scrollbar-width:thin]">
+    <header class="flex h-11 shrink-0 items-center justify-between px-3 lg:hidden">
+      <span class="text-ui font-semibold">{text.filters.filter}</span>
+      <IconButton
+        label={text.search.close}
+        dataAttrs={{ "data-catalog-filters-close": "" }}
+      />
+    </header>
+    <div
+      class="flex-1 overflow-y-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
       {doorRows.map((row) => <FilterDoorRow label={row.label} door={row.door} />)}
-      {rangeFields.map((label) => <FilterRange label={label} />)}
-      {checkGroups.map((group) => <FilterCheckGroup label={group.label} count={group.count} />)}
+      <div data-filter-year data-from={yearFrom} data-to={yearTo}>
+        <FilterRange label={text.filters.year} />
+      </div>
+      {kindOptions.length > 0 && (
+        <FilterCheckGroup label={text.filters.kind} values={kindOptions} selected={selectedFormat} param="format" />
+      )}
+      {ageOptions.length > 0 && (
+        <FilterCheckGroup label={text.filters.age} values={ageOptions} selected={selectedAge[0] ?? ""} param="ageRating" />
+      )}
+      {statusOptions.length > 0 && (
+        <FilterCheckGroup label={text.filters.statusTitle} values={statusOptions} selected={selectedStatus[0] ?? ""} param="status" />
+      )}
     </div>
 
     <footer class="flex shrink-0 gap-2.5 px-4 py-3">
       <button
         class="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-md border border-line text-ui font-medium text-muted transition-colors hover:text-ink"
         type="button"
-        disabled
+        data-filters-reset
       >
-        <Icon name="solar:refresh-bold" width="15" height="15" />
+        <Icon name="refresh-bold" width="15" height="15" />
         {text.filters.reset}
       </button>
       <button
         class="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-md border border-transparent bg-accent text-ui font-semibold text-on-accent transition-opacity hover:opacity-90"
         type="button"
-        disabled
+        data-filters-apply
       >
-        <Icon name="solar:check-bold" width="15" height="15" />
+        <Icon name="check-bold" width="15" height="15" />
         {text.filters.apply}
       </button>
     </footer>
   </div>
 
-  <GenreDoor />
+  {
+    doorRows.map((row) => (
+      <GenreDoor
+        items={row.door === "country" ? countries : row.door === "tags" ? tags : genres}
+        selected={
+          row.door === "country" ? selectedCountries : row.door === "tags" ? selectedTags : selectedGenres
+        }
+        param={row.door === "country" ? "country" : row.door === "tags" ? "tag" : "genre"}
+        title={row.label}
+        door={row.door}
+      />
+    ))
+  }
 </aside>

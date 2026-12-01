@@ -1,0 +1,85 @@
+---
+import { Icon } from "astro-icon/components";
+import type { ProfileData } from "../../data/profile";
+import { text } from "../../lib/text";
+
+interface Props {
+  profile: ProfileData;
+  editable?: boolean;
+}
+
+const { profile, editable = false } = Astro.props;
+const initials = profile.displayName
+  .split(" ")
+  .map((part) => part[0])
+  .join("")
+  .slice(0, 2)
+  .toUpperCase();
+const MediaTag = editable ? "a" : "div";
+---
+
+<section class="overflow-hidden rounded-md bg-elevated">
+  <MediaTag
+    href={editable ? "/settings/info?edit=banner" : undefined}
+    class="group/edit relative block h-[160px] sm:h-[200px]"
+  >
+    {
+      profile.banner && (
+        <img
+          class="absolute inset-0 size-full object-cover opacity-60 transition-opacity group-hover/edit:opacity-40"
+          src={profile.banner}
+          alt=""
+          width="1200"
+          height="300"
+        />
+      )
+    }
+    <div class="nw-banner-fade absolute inset-0" aria-hidden="true"></div>
+    {
+      editable && (
+        <span class="absolute right-3 top-3 flex h-9 items-center gap-2 rounded-sm bg-surface px-3 text-ui font-medium text-ink opacity-0 shadow-card transition-opacity group-hover/edit:opacity-100">
+          <Icon name="pen-bold" width="14" height="14" />
+          {text.profile.edit}
+        </span>
+      )
+    }
+  </MediaTag>
+
+  <div class="relative z-10 -mt-16 flex min-w-0 items-start gap-5 px-4 pb-5 sm:px-6">
+    <MediaTag
+      href={editable ? "/settings/info?edit=avatar" : undefined}
+      class="group/edit relative block shrink-0"
+    >
+      {
+        profile.avatar ? (
+          <img
+            class="size-32 rounded-md bg-surface object-cover transition-opacity group-hover/edit:opacity-40"
+            src={profile.avatar}
+            alt=""
+            width="128"
+            height="128"
+          />
+        ) : (
+          <span
+            class="grid size-32 place-items-center rounded-md bg-surface text-heading font-bold text-ink"
+            aria-hidden="true"
+          >
+            {initials}
+          </span>
+        )
+      }
+      {
+        editable && (
+          <span class="absolute -bottom-2 -right-2 grid size-8 place-items-center rounded-sm bg-surface text-ink opacity-0 shadow-card transition-opacity group-hover/edit:opacity-100">
+            <Icon name="pen-bold" width="14" height="14" />
+          </span>
+        )
+      }
+    </MediaTag>
+    <div class="min-w-0 pt-20">
+      <h1 class="truncate text-heading font-bold text-ink">{profile.displayName}</h1>
+      <p class="truncate text-meta text-muted">@{profile.username}</p>
+      <p class="mt-2 max-w-prose text-meta text-muted">{profile.bio}</p>
+    </div>
+  </div>
+</section>

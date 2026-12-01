@@ -7,5 +7,5 @@ export interface SearchSource {
 
 export const searchSources: SearchSource[] = [
   { id: "neoani", name: "NeoAni", mark: "NA", live: true },
-  { id: "neowatch", name: "NeoWatch", mark: "NW", live: false },
+  { id: "neowatch", name: "NeoWatch", mark: "NW", live: true },
 ];

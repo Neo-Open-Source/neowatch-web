@@ -1,21 +1,44 @@
 ---
+import Panel from "./Panel.astro";
+import { imageSrc } from "../lib/image";
+
 interface Props {
   title: string;
-  items: { badge: string; name: string; meta: string; href: string }[];
+  icon: string;
+  items: {
+    badge: string;
+    name: string;
+    meta: string;
+    href: string;
+    poster?: string | null;
+    posterOriginal?: string | null | undefined;
+  }[];
+  plainMobile?: boolean | undefined;
 }
 
-const { title, items } = Astro.props;
+const { title, icon, items, plainMobile = false } = Astro.props;
 ---
 
-<section class="pt-5">
-  <h2 class="text-heading font-bold text-ink">{title}</h2>
-  <ul class="grid grid-cols-2 gap-x-3 gap-y-4 pt-2.5 sm:grid-cols-4">
+<Panel title={title} icon={icon} class="mt-5" plainMobile={plainMobile}>
+  <ul class="grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-x-3 sm:gap-y-4">
     {
       items.map((item) => (
         <li class="group/card min-w-0">
           <a class="block select-none" href={item.href}>
             <div class="relative overflow-hidden rounded-poster bg-skeleton">
-              <div class="aspect-[5/7] w-full transition-opacity group-hover/card:opacity-90" />
+              {item.poster ? (
+                <img
+                  class="aspect-[5/7] w-full object-cover transition-opacity group-hover/card:opacity-90"
+                  src={imageSrc(item.poster)}
+                  data-fallback={item.posterOriginal ?? undefined}
+                  alt=""
+                  width="200"
+                  height="280"
+                  loading="lazy"
+                />
+              ) : (
+                <div class="aspect-[5/7] w-full" />
+              )}
               <span class="absolute bottom-1.5 left-1.5 max-w-[calc(100%-12px)] truncate rounded-sm bg-overlay px-1.5 py-0.5 text-caption font-medium text-on-overlay">
                 {item.badge}
               </span>
@@ -27,4 +50,4 @@ const { title, items } = Astro.props;
       ))
     }
   </ul>
-</section>
+</Panel>

@@ -1,45 +1,40 @@
 ---
-import { Icon } from "astro-icon/components";
 import { text } from "../../lib/text";
 import WatchControls from "./WatchControls.astro";
 
 interface Props {
-  still?: string | undefined;
+  src?: string | null | undefined;
 }
 
-const { still } = Astro.props;
+const { src } = Astro.props;
 ---
 
 <section
-  class="relative isolate grid h-[100dvh] min-h-[320px] place-items-center overflow-hidden bg-black"
+  class="relative isolate grid aspect-video w-full place-items-center overflow-hidden bg-black lg:aspect-auto lg:h-[100dvh]"
   aria-label={text.watch.player}
+  id="player"
   data-watch-player
 >
   {
-    still && (
-      <img
-        class="absolute inset-0 size-full object-cover opacity-40"
-        src={still}
-        alt=""
+    !src && (
+      <p class="px-6 text-center text-meta text-muted">{text.watch.videoSoon}</p>
+    )
+  }
+  {
+    src && (
+      <iframe
+        class="absolute inset-0 z-10 h-full w-[calc(100%+16px)] border-0 bg-black"
+        data-src={src ?? ""}
         width="1280"
         height="720"
-        fetchpriority="high"
+        title={text.watch.player}
+        allow="autoplay; fullscreen; picture-in-picture"
+        allowfullscreen
+        referrerpolicy="unsafe-url"
+        data-watch-iframe
       />
     )
   }
-  <div class="absolute inset-0 bg-scrim" aria-hidden="true"></div>
-  <div class="relative flex flex-col items-center gap-4 px-4 text-center">
-    <button
-      class="grid size-20 place-items-center rounded-md border border-on-overlay/40 text-on-overlay transition-colors hover:bg-on-overlay/10"
-      type="button"
-      aria-label={text.detail.watch}
-      data-watch-play
-    >
-      <Icon name="solar:play-bold" width="30" height="30" />
-    </button>
-    <p class="max-w-sm text-ui text-on-overlay/80" data-watch-status hidden>
-      {text.watch.videoSoon}
-    </p>
-  </div>
+  <slot />
   <WatchControls />
 </section>

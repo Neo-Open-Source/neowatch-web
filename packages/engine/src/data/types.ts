@@ -7,30 +7,41 @@ export interface DetailRelated {
   name: string;
   meta: string;
   href: string;
+  poster?: string | null;
+  posterOriginal?: string | null | undefined;
 }
 
 export interface DetailCharacter {
   name: string;
   role: string;
   va: string;
+  image?: string | undefined;
+  imageOriginal?: string | null | undefined;
+  vaImage?: string | undefined;
+  vaImageOriginal?: string | null | undefined;
 }
 
 export interface DetailData {
+  id: string;
   title: string;
   titleOriginal: string;
   poster?: string | undefined;
+  posterOriginal?: string | undefined;
   banner?: string | undefined;
+  bannerOriginal?: string | undefined;
   rating: number;
   votes: string;
+  votesCount?: number | undefined;
+  ageRating?: string | undefined;
   entry: { status: EntryStatus; eps: number; score: number } | null;
   progress: { done: number; total: number };
-  voiceLanguage: string;
-  names: { ru: string; en: string; original: string; alternatives: string[] };
+  names: { ru: string; en: string; uk?: string; original: string; alternatives: string[] };
   info: [string, string][];
   tags: string[];
   description: string;
   related: DetailRelated[];
-  similar: DetailRelated[];
+  franchiseCards: PosterItem[];
+  similar: PosterItem[];
   mainChars: DetailCharacter[];
   sideChars: DetailCharacter[];
 }
@@ -39,6 +50,7 @@ export interface EpisodeItem {
   key: string;
   title: string;
   poster: string | null;
+  posterOriginal?: string | null | undefined;
   kind: CatalogKind;
   label: string;
   time: string;
@@ -54,6 +66,8 @@ export interface CollectionSummary {
   kind: CatalogKind;
   total: number;
   covers: string[];
+  coversOriginal?: string[] | undefined;
+  likes?: number | undefined;
 }
 
 export interface HomeData {

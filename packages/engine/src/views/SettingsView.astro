@@ -17,7 +17,7 @@ const active = section === "appearance" || section === "notifications" ? section
 
 <div class="grid gap-4">
   <h1 class="text-heading font-semibold text-ink">{text.settings.title}</h1>
-  <div class="grid items-start gap-4 md:grid-cols-[220px_minmax(0,1fr)]">
+  <div class="grid items-start gap-4 desk:grid-cols-[220px_minmax(0,1fr)]">
     <SettingsNav active={active} />
     <div class="grid min-w-0 gap-4">
       {active === "info" && <SettingsProfile user={user} />}

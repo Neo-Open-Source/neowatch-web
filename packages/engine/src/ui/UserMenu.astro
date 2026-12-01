@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import type { User } from "../lib/api/account-types";
+import { features } from "../lib/features";
 import { text } from "../lib/text";
 
 interface Props {
@@ -8,39 +9,37 @@ interface Props {
 }
 
 const { user } = Astro.props;
-const name = user ? user.displayName || user.username : text.nav.guest;
+const account = features.account ? user : null;
+const name = account ? account.displayName || account.username : text.nav.profile;
+const avatarSrc = account ? account.avatar || "/default_avatar.jpg" : null;
 
-const items = user
+const items = account
   ? [
-      { href: "/settings/info", icon: "solar:user-bold", label: text.nav.profile },
-      { href: "/favorites", icon: "solar:heart-bold", label: text.nav.favorites },
-      { href: "/notifications", icon: "solar:bell-bold", label: text.nav.notifications },
-      { href: "/history", icon: "solar:clock-circle-bold", label: text.home.history },
+      { href: `/user/${account.username}`, icon: "user-bold", label: text.nav.profile },
+      { href: "/favorites", icon: "heart-bold", label: text.nav.favorites },
+      { href: "/notifications", icon: "bell-bold", label: text.nav.notifications },
+      { href: "/history", icon: "clock-circle-bold", label: text.home.history },
     ]
-  : [{ href: "/auth/login", icon: "solar:user-bold", label: text.nav.signIn }];
+  : [];
 ---
 
 <div class="relative shrink-0" data-user-menu>
   <button
-    class="relative z-menu grid size-9 max-lg:size-11 place-items-center rounded-md text-muted transition-colors hover:bg-surface-hover hover:text-ink"
+    class="relative z-menu hidden h-9 items-center gap-1 rounded-md px-1.5 text-muted transition-colors hover:bg-surface-hover hover:text-ink desk:flex"
     type="button"
     data-user-menu-trigger
     aria-haspopup="menu"
     aria-expanded="false"
     aria-label={name}
   >
-    <span class="flex items-center gap-1">
-      {
-        user ? (
-          <span class="grid size-7 place-items-center rounded-md bg-surface text-caption font-semibold">
-            {(user.displayName || user.username || "?").slice(0, 1).toUpperCase()}
-          </span>
-        ) : (
-          <Icon name="solar:user-bold" width="18" height="18" />
-        )
-      }
-      <Icon name="solar:alt-arrow-down-linear" width="11" height="11" class="text-faint" data-chevron />
-    </span>
+    {
+      avatarSrc ? (
+        <img class="size-7 rounded-md bg-surface object-cover" src={avatarSrc} alt="" width="28" height="28" />
+      ) : (
+        <Icon name="user-bold" width="18" height="18" />
+      )
+    }
+    <Icon name="alt-arrow-down-linear" width="11" height="11" class="text-faint" data-chevron />
   </button>
 
   <div
@@ -62,16 +61,44 @@ const items = user
         ))
       }
 
+      {
+        !account && (
+          <button
+            class="flex h-8 w-full cursor-not-allowed select-none items-center gap-2.5 rounded-sm px-2.5 text-ui text-faint"
+            type="button"
+            disabled
+            role="menuitem"
+          >
+            <Icon name="user-bold" width="16" height="16" class="shrink-0" />
+            {text.nav.signIn}
+          </button>
+        )
+      }
+
       <div class="my-1 h-px bg-line" role="separator"></div>
 
-      <a
-        class="flex h-8 w-full select-none items-center gap-2.5 rounded-sm px-2.5 text-ui text-ink transition-colors hover:bg-surface-hover"
-        href="/settings"
-        role="menuitem"
-      >
-        <Icon name="solar:settings-bold" width="16" height="16" class="shrink-0 text-muted" />
-        {text.nav.settings}
-      </a>
+      {
+        features.settings ? (
+          <a
+            class="flex h-8 w-full select-none items-center gap-2.5 rounded-sm px-2.5 text-ui text-ink transition-colors hover:bg-surface-hover"
+            href="/settings"
+            role="menuitem"
+          >
+            <Icon name="settings-bold" width="16" height="16" class="shrink-0 text-muted" />
+            {text.nav.settings}
+          </a>
+        ) : (
+          <button
+            class="flex h-8 w-full cursor-not-allowed select-none items-center gap-2.5 rounded-sm px-2.5 text-ui text-faint"
+            type="button"
+            disabled
+            role="menuitem"
+          >
+            <Icon name="settings-bold" width="16" height="16" class="shrink-0" />
+            {text.nav.settings}
+          </button>
+        )
+      }
 
       <div
         class="flex h-8 items-center gap-2.5 rounded-sm px-2.5 text-ui text-ink"
@@ -82,24 +109,31 @@ const items = user
         data-light={text.theme.light}
         role="menuitem"
       >
-        <Icon name="solar:contrast-bold" width="16" height="16" class="shrink-0 text-muted" />
+        <Icon name="contrast-bold" width="16" height="16" class="shrink-0 text-muted" />
         <span class="min-w-0 flex-1 truncate" data-theme-label>{text.theme.label}</span>
-        <button class="group/switch relative ml-auto h-5 w-9 shrink-0 rounded-full bg-line-strong transition-colors aria-checked:bg-accent aria-[checked=mixed]:bg-accent" type="button" role="switch" aria-checked="mixed" data-theme-switch>
-          <span class="absolute top-0.5 left-0.5 size-4 rounded-full bg-white transition-transform duration-150 group-aria-[checked=mixed]/switch:translate-x-2 group-aria-checked/switch:translate-x-4"></span>
+        <button
+          class="group/switch relative ml-auto h-6 w-11 shrink-0 rounded-full bg-line-strong transition-colors aria-pressed:bg-accent data-[mode=system]:bg-accent"
+          type="button"
+          aria-label={text.theme.label}
+          aria-pressed="false"
+          data-mode="system"
+          data-theme-switch
+        >
+          <span class="absolute top-1 left-1 size-4 rounded-full bg-white transition-transform duration-150 group-data-[mode=system]/switch:translate-x-2.5 group-aria-pressed/switch:translate-x-5"></span>
         </button>
       </div>
 
       {
-        user && (
+        account && (
           <>
             <div class="my-1 h-px bg-line" role="separator"></div>
             <form method="post" action="/auth/logout">
               <button
-                class="flex h-8 w-full select-none items-center gap-2.5 rounded-sm px-2.5 text-ui text-ink transition-colors hover:bg-surface-hover"
+                class="flex h-8 w-full select-none items-center gap-2.5 rounded-sm px-2.5 text-ui text-danger transition-colors hover:bg-surface-hover"
                 type="submit"
                 role="menuitem"
               >
-                <Icon name="solar:logout-bold" width="16" height="16" class="shrink-0 text-muted" />
+                <Icon name="log-out" width="16" height="16" class="shrink-0" />
                 {text.nav.signOut}
               </button>
             </form>

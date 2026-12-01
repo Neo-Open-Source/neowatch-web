@@ -1,0 +1,31 @@
+---
+import { Icon } from "astro-icon/components";
+
+interface Props {
+  label: string;
+  icon?: string | undefined;
+  size?: number | undefined;
+  className?: string | undefined;
+  dataAttrs?: Record<string, string> | undefined;
+}
+
+const {
+  label,
+  icon = "close-bold",
+  size = 16,
+  className = "",
+  dataAttrs = {},
+} = Astro.props;
+---
+
+<button
+  class:list={[
+    "grid size-9 shrink-0 place-items-center rounded-sm text-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-accent",
+    className,
+  ]}
+  type="button"
+  aria-label={label}
+  {...dataAttrs}
+>
+  <Icon name={icon} width={size} height={size} />
+</button>

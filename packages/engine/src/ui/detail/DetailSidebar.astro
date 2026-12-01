@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import { entryStatuses } from "../../lib/entry-status";
+import { features } from "../../lib/features";
 import { text, type EntryStatus } from "../../lib/text";
 import SidebarPoster from "./SidebarPoster.astro";
 import SidebarActions from "./SidebarActions.astro";
@@ -12,49 +13,106 @@ import CommentsDialog from "./CommentsDialog.astro";
 
 interface Props {
   title: string;
+  titleOriginal?: string | null | undefined;
   slug: string;
   poster?: string | undefined;
+  posterOriginal?: string | undefined;
+  rating: number;
   totalEpisodes?: number | undefined;
   entry: { status: EntryStatus; eps: number; score: number } | null;
   info: [string, string][];
-  names: { ru: string; en: string; original: string; alternatives: string[] };
+  names: { ru: string; en: string; uk?: string; original: string; alternatives: string[] };
 }
 
-const { title, slug, poster, totalEpisodes, entry, info, names } = Astro.props;
+const {
+  title,
+  titleOriginal,
+  slug,
+  poster,
+  posterOriginal,
+  rating,
+  totalEpisodes,
+  entry,
+  info,
+  names,
+} = Astro.props;
 
 const statuses = entryStatuses.map((key) => ({ key, label: text.entry[key] }));
+const cjk = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/;
+const alternatives = names.alternatives.filter(
+  (name) => name && name !== title && name !== titleOriginal && !cjk.test(name),
+);
 ---
 
 <aside
-  class="relative z-10 min-w-0"
+  class="relative z-10 min-w-0 max-desk:px-4"
   data-detail-entry
   data-total={totalEpisodes ?? 0}
   data-entry-status={entry?.status ?? ""}
   data-entry-eps={entry?.eps ?? 0}
   data-entry-score={entry?.score ?? 0}
 >
-  <SidebarPoster title={title} poster={poster} />
+  <SidebarPoster
+    title={title}
+    poster={poster}
+    posterOriginal={posterOriginal}
+    rating={rating}
+  />
+
+  <header class="px-1 pt-3 pb-1 text-center desk:hidden">
+    <h1 class="text-heading font-bold text-ink">{title}</h1>
+    {titleOriginal && <p class="pt-1 text-meta text-muted">{titleOriginal}</p>}
+  </header>
+
+  {
+    alternatives.length > 0 && (
+      <button
+        class="flex w-full items-center justify-between gap-3 px-1 pt-1 text-start text-ui text-muted desk:hidden"
+        type="button"
+        data-names-button
+      >
+        <span>{text.detail.altNames}</span>
+        <span class="inline-flex shrink-0 items-center gap-1 text-accent">
+          {text.detail.moreNames}
+          <Icon name="alt-arrow-right-linear" width="14" height="14" />
+        </span>
+      </button>
+    )
+  }
 
   <div class="mt-3 rounded-md bg-elevated shadow-card">
-    <SidebarActions />
-    <a
-      class="flex h-9 w-full items-center justify-center gap-2 px-2 text-ui font-semibold text-accent transition-colors hover:bg-surface-hover"
-      href={`/watch/${slug}`}
-      data-watch-button
-    >
-      <Icon name="solar:play-bold" width="15" height="15" class="shrink-0" />
-      <span>{text.detail.watch}</span>
-      <span class="text-faint" aria-hidden="true">·</span>
-      <span class="text-ui font-medium text-muted" data-watch-progress></span>
-    </a>
+    {features.account && <SidebarActions />}
+    {
+      features.watch && (
+        <a
+          class="flex h-9 w-full items-center justify-center gap-2 rounded-t-sm text-ui font-semibold text-accent transition-colors hover:bg-surface-hover"
+          href={`/watch/${slug}#player`}
+          data-watch-button
+          data-tos-gate
+        >
+          <Icon name="play-bold" width="15" height="15" class="shrink-0" />
+          <span>{text.detail.watch}</span>
+          <span class="text-ui font-medium" data-watch-progress></span>
+        </a>
+      )
+    }
     <SidebarPlans statuses={statuses} />
   </div>
 
-  <SidebarInfo info={info} names={names} />
+  <div class="hidden desk:block">
+    <SidebarInfo info={info} />
+  </div>
 
   <SidebarNames names={names} />
-  <EntryDialog title={title} totalEpisodes={totalEpisodes} statuses={statuses} />
-  <CommentsDialog />
+
+  {
+    features.account && (
+      <>
+        <EntryDialog title={title} totalEpisodes={totalEpisodes} statuses={statuses} />
+        <CommentsDialog />
+      </>
+    )
+  }
 </aside>
 
 <script>

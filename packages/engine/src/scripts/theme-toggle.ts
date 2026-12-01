@@ -18,7 +18,8 @@ bindEach<HTMLElement>("[data-theme-row]", (row) => {
   const sync = (): void => {
     const mode = themeMode();
     label.textContent = `${row.dataset.label}: ${names[mode]}`;
-    sw.setAttribute("aria-checked", mode === "system" ? "mixed" : String(mode === "dark"));
+    sw.dataset.mode = mode;
+    sw.setAttribute("aria-pressed", String(mode === "dark"));
     applyTheme();
   };
 

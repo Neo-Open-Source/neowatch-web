@@ -1,0 +1,246 @@
+---
+import { TOS_ACCEPTED_KEY, TOS_VERSION } from "../lib/tos";
+
+const gtmId = import.meta.env.PUBLIC_GTM_ID as string | undefined;
+const ymIdRaw = import.meta.env.PUBLIC_YM_ID as string | undefined;
+const ymId = ymIdRaw && /^\d+$/.test(ymIdRaw) ? Number.parseInt(ymIdRaw, 10) : undefined;
+const module = import.meta.env.PUBLIC_SITE_ID as string | undefined;
+const debug = import.meta.env.DEV || import.meta.env.PUBLIC_ANALYTICS_DEBUG === "1";
+---
+
+{
+  (gtmId || ymId) && (
+    <>
+      <script
+        is:inline
+        define:vars={{
+          gtmId,
+          ymId,
+          site: module ?? "app",
+          debug,
+          tosKey: TOS_ACCEPTED_KEY,
+          tosVersion: TOS_VERSION,
+        }}
+      >
+        (() => {
+          const accepted = () => {
+            const prefix = `${tosKey}=`;
+            const item = document.cookie.split("; ").find((part) => part.startsWith(prefix));
+            return item ? decodeURIComponent(item.slice(prefix.length)) === tosVersion : false;
+          };
+
+          const queue = [];
+          let vendors = false;
+
+          const log = (name, params) => {
+            if (!debug) return;
+            (window.nwAnalytics = window.nwAnalytics || []).push({ name, ...params, at: Date.now() });
+            console.debug("[analytics]", name, params);
+          };
+
+          const send = (name, params) => {
+            const payload = { site, ...params };
+            log(name, payload);
+            if (!vendors) {
+              queue.push([name, payload]);
+              return;
+            }
+            if (gtmId) window.dataLayer.push({ event: name, ...payload });
+            if (ymId) window.ym(ymId, "reachGoal", name, payload);
+          };
+
+          const loadVendors = () => {
+            if (vendors || !accepted()) return;
+            vendors = true;
+
+            if (gtmId) {
+              window.dataLayer = window.dataLayer || [];
+              const script = document.createElement("script");
+              script.async = true;
+              script.src = `https://www.googletagmanager.com/gtm.js?id=${gtmId}`;
+              document.head.appendChild(script);
+            }
+
+            if (ymId) {
+              window.ym =
+                window.ym ||
+                function () {
+                  (window.ym.a = window.ym.a || []).push(arguments);
+                };
+              const tag = document.createElement("script");
+              tag.async = true;
+              tag.src = "https://mc.yandex.com/metrika/tag.js";
+              document.head.appendChild(tag);
+              window.ym(ymId, "init", {
+                clickmap: true,
+                trackLinks: true,
+                accurateTrackBounce: true,
+                webvisor: true,
+                trackHash: true,
+              });
+            }
+
+            while (queue.length > 0) {
+              const [name, payload] = queue.shift();
+              send(name, payload);
+            }
+          };
+
+          const pageView = (navigation) => {
+            const unique = !sessionStorage.getItem("nw-session-start");
+            if (unique) sessionStorage.setItem("nw-session-start", String(Date.now()));
+            send("page_view", {
+              page: location.pathname,
+              title: document.title,
+              unique_session: unique,
+              via: navigation === "restore" ? "back" : navigation ? "spa" : "load",
+              network: (navigator.connection || {}).effectiveType || "unknown",
+            });
+            if (ymId && vendors) window.ym(ymId, "hit", location.href, {
+              title: document.title,
+              referral: document.referrer || undefined,
+            });
+          };
+
+          if (accepted()) loadVendors();
+          document.addEventListener("nw:tos-accepted", loadVendors);
+
+          pageView(null);
+          document.addEventListener("astro:page-load", (event) => {
+            pageView(event.detail ? event.detail.navigationType : null);
+          });
+
+          document.addEventListener("nw:player-open", (event) => {
+            send("player_open", event.detail ?? {});
+          });
+
+          const selectors = [
+            "[data-metric]",
+            "[data-watch-button]",
+            "[data-search-open]",
+            "[data-filters-open]",
+            "[data-filters-apply]",
+            "[data-filters-reset]",
+            "[data-sort-button]",
+            "[data-user-menu-trigger]",
+            "[data-site-trigger]",
+            "[data-favorite-button]",
+            "[data-entry-status]",
+            "[data-watch-episode]",
+            "[data-watch-source]",
+            "[data-watch-track]",
+            "[data-watch-panel-toggle]",
+            "[data-watch-episode-prev]",
+            "[data-watch-episode-next]",
+            "[data-carousel-prev]",
+            "[data-carousel-next]",
+            "[data-nav-item]",
+          ];
+
+          const nameFor = (dataset) =>
+            dataset.metric ||
+            ("watchButton" in dataset && "watch") ||
+            ("searchOpen" in dataset && "search") ||
+            ("filtersOpen" in dataset && "filter") ||
+            ("filtersApply" in dataset && "apply") ||
+            ("filtersReset" in dataset && "reset") ||
+            ("sortButton" in dataset && "sort") ||
+            ("userMenuTrigger" in dataset && "profile") ||
+            ("siteTrigger" in dataset && "site") ||
+            ("favoriteButton" in dataset && "favorite") ||
+            ("entryStatus" in dataset && "entry") ||
+            ("watchEpisode" in dataset && "episode") ||
+            ("watchSource" in dataset && "source") ||
+            ("watchTrack" in dataset && "track") ||
+            ("watchPanelToggle" in dataset && "panel") ||
+            ("watchEpisodePrev" in dataset && "episode_prev") ||
+            ("watchEpisodeNext" in dataset && "episode_next") ||
+            ("carouselPrev" in dataset && "carousel_prev") ||
+            ("carouselNext" in dataset && "carousel_next") ||
+            ("navItem" in dataset && "nav");
+
+          document.addEventListener(
+            "click",
+            (event) => {
+              if (!(event.target instanceof Element)) return;
+              const target = event.target.closest(selectors.join(","));
+              if (target === null) return;
+              const control = nameFor(target.dataset);
+              if (!control) return;
+              const detail = {};
+              if (target.dataset.watchEpisode) detail.episode = target.dataset.watchEpisode;
+              if (target.dataset.watchSource) detail.source = target.dataset.watchSource;
+              if (target.dataset.watchTrack) detail.track = target.dataset.watchTrack;
+              if (target.dataset.navItem) detail.nav = target.dataset.navItem;
+              const label = (target.textContent || "").trim().slice(0, 40);
+              if (label) detail.label = label;
+              send("interaction", { control, page: location.pathname, ...detail });
+            },
+            true,
+          );
+
+          const perf = {};
+          const sendPerf = () => {
+            if (Object.keys(perf).length === 0) return;
+            send("web_vitals", { ...perf });
+          };
+
+          const observe = (type, cb) => {
+            try {
+              const observer = new PerformanceObserver((list) => {
+                for (const entry of list.getEntries()) cb(entry);
+              });
+              observer.observe({ type, buffered: true });
+            } catch {
+              // PerformanceObserver unsupported for this type
+            }
+          };
+
+          observe("largest-contentful-paint", (entry) => {
+            perf.lcp = Math.round(entry.startTime);
+          });
+          observe("paint", (entry) => {
+            if (entry.name === "first-contentful-paint") perf.fcp = Math.round(entry.startTime);
+          });
+          observe("layout-shift", (entry) => {
+            if (!entry.hadRecentInput) perf.cls = Math.round((perf.cls || 0) + entry.value * 1000) / 1000;
+          });
+          observe("event", (entry) => {
+            const value = Math.round(entry.duration);
+            if (value > 0 && (perf.inp === undefined || value > perf.inp)) perf.inp = value;
+          });
+          window.addEventListener("pageshow", (event) => {
+            if (event.persisted) perf.bfcache = true;
+          });
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "hidden") sendPerf();
+          });
+
+          window.addEventListener(
+            "error",
+            (event) => {
+              send("js_error", { message: String(event.message).slice(0, 200), file: event.filename ? event.filename.split("/").pop() : "" });
+            },
+            { capture: true },
+          );
+          window.addEventListener("unhandledrejection", (event) => {
+            send("js_error", { message: String(event.reason).slice(0, 200), kind: "rejection" });
+          });
+        })();
+      </script>
+      {
+        gtmId && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
+              height="0"
+              width="0"
+              style="display:none;visibility:hidden"
+              title="Google Tag Manager"
+            />
+          </noscript>
+        )
+      }
+    </>
+  )
+}

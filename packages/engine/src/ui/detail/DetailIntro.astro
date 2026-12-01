@@ -1,0 +1,94 @@
+---
+import AgeBadge from "../AgeBadge.astro";
+import { text } from "../../lib/text";
+
+interface Props {
+  description: string | null | undefined;
+  tags: string[];
+  ageRating: string | undefined;
+}
+
+const { description, tags, ageRating } = Astro.props;
+const VISIBLE_CHIPS = 8;
+const hiddenCount = Math.max(0, tags.length - VISIBLE_CHIPS);
+---
+
+<section class="pt-4 max-desk:pt-3">
+  {
+    description ? (
+      <div data-expand>
+        <p class="line-clamp-4 text-sm leading-relaxed text-muted" data-description>
+          {description}
+        </p>
+        <button
+          class="pt-1 text-ui font-medium text-accent-strong transition-colors hover:text-accent"
+          type="button"
+          data-read-more
+          data-label-more={text.detail.readMore}
+          data-label-less={text.detail.readLess}
+          aria-expanded="false"
+          hidden
+        >
+          {text.detail.readMore}
+        </button>
+      </div>
+    ) : (
+      <p class="text-sm text-faint">{text.detail.noDescription}</p>
+    )
+  }
+
+  {
+    tags.length > 0 && (
+      <ul class="flex flex-wrap items-center gap-1.5 pt-3 lg:gap-2" data-chips>
+        {ageRating && (
+          <li>
+            <AgeBadge label={ageRating} />
+          </li>
+        )}
+        {tags.slice(0, 3).map((tag, index) => (
+          <li data-extra={index + 1 > VISIBLE_CHIPS ? "" : undefined} hidden={index + 1 > VISIBLE_CHIPS}>
+            <a
+              class="block select-none rounded-sm bg-surface-hover px-2.5 py-1 text-caption font-medium text-ink transition-colors hover:bg-line-strong lg:px-3 lg:py-1.5 lg:text-meta"
+              href={`/catalog?genre=${encodeURIComponent(tag)}`}
+            >
+              {tag}
+            </a>
+          </li>
+        ))}
+        {tags.slice(3).map((tag, index) => (
+          <li data-extra={index + 4 > VISIBLE_CHIPS ? "" : undefined} hidden={index + 4 > VISIBLE_CHIPS}>
+            <a
+              class="block select-none rounded-sm bg-surface-hover px-2.5 py-1 text-caption font-medium text-muted transition-colors hover:bg-line-strong hover:text-ink lg:px-3 lg:py-1.5 lg:text-meta"
+              href={`/catalog?tag=${encodeURIComponent(tag)}`}
+            >
+              #{tag}
+            </a>
+          </li>
+        ))}
+        {hiddenCount > 0 && (
+          <>
+            <li data-chips-more-item>
+              <button
+                class="rounded-sm px-2.5 py-1 text-caption text-faint transition-colors hover:text-ink lg:px-3 lg:py-1.5 lg:text-meta"
+                type="button"
+                data-chips-more
+                aria-expanded="false"
+              >
+                {text.detail.moreTags} {hiddenCount}
+              </button>
+            </li>
+            <li data-chips-less-item hidden>
+              <button
+                class="rounded-sm px-2.5 py-1 text-caption text-faint transition-colors hover:text-ink lg:px-3 lg:py-1.5 lg:text-meta"
+                type="button"
+                data-chips-less
+              >
+                {text.detail.lessTags}
+              </button>
+            </li>
+          </>
+        )}
+      </ul>
+    )
+  }
+</section>

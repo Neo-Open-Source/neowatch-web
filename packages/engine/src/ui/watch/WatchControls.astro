@@ -4,28 +4,32 @@ import { text } from "../../lib/text";
 ---
 
 <div
-  class="absolute top-3 right-3 flex items-center gap-0.5 rounded-md border border-line bg-elevated p-1 shadow-panel sm:top-4 sm:right-4"
+  class="absolute top-3 right-3 z-overlay hidden items-center gap-0 rounded-sm bg-elevated p-0.5 shadow-chip lg:flex sm:top-4 sm:right-4 sm:z-30"
 >
   <button
-    class="grid size-9 place-items-center rounded-sm text-muted transition-colors hover:bg-surface-hover hover:text-ink"
+    class="grid size-8 place-items-center rounded-sm text-faint transition-colors hover:bg-surface-hover hover:text-ink"
     type="button"
     aria-label={text.watch.align}
+    title={text.watch.align}
     data-watch-align
   >
-    <Icon name="solar:double-alt-arrow-up-linear" width="18" height="18" />
+    <Icon name="double-alt-arrow-up-linear" width="15" height="15" />
   </button>
   <button
-    class="grid size-9 place-items-center rounded-sm text-muted transition-colors hover:bg-surface-hover hover:text-ink"
+    class="group grid size-8 place-items-center rounded-sm text-faint transition-colors hover:bg-surface-hover hover:text-ink"
     type="button"
     aria-label={text.watch.hidePanel}
+    title={text.watch.hidePanel}
     aria-pressed="true"
+    aria-controls="watch-sources-panel"
     data-watch-panel-toggle
   >
+    <Icon name="list-bold" width="16" height="16" class="lg:hidden" />
     <span
       data-watch-panel-chevron
-      class="transition-[rotate] duration-[var(--nw-duration-base)] ease-[var(--nw-ease)] data-[panel=hidden]:rotate-180"
+      class="hidden transition-transform duration-[var(--nw-duration-base)] ease-[var(--nw-ease)] group-data-[panel=hidden]:rotate-180 lg:block"
     >
-      <Icon name="solar:alt-arrow-right-linear" width="20" height="20" />
+      <Icon name="alt-arrow-right-linear" width="16" height="16" />
     </span>
   </button>
 </div>

@@ -1,8 +1,10 @@
 ---
+import type { PosterItem } from "@neowatch/engine/lib/poster-item";
 import Page from "@neowatch/engine/layouts/Page.astro";
 import CatalogView from "@neowatch/engine/views/CatalogView.astro";
 import { buildId } from "@neowatch/engine/lib/config";
 import { requestContext } from "@neowatch/engine/lib/context";
+import { safeApi } from "@neowatch/engine/lib/api/safe";
 import { buildMeta } from "@neowatch/engine/lib/seo/head";
 import { text } from "@neowatch/engine/lib/text";
 import { module } from "@neowatch/module";
@@ -19,16 +21,82 @@ for (const [key, value] of Astro.url.searchParams) {
 }
 
 const path = sort === "popular" ? "/catalog" : `/catalog?sort=${sort}`;
-const { site } = await requestContext(Astro);
+const { site, api } = await requestContext(Astro);
+const feeds = {
+  popular: "popular",
+  top_rating: "top250",
+  created_at: "fresh",
+} as const;
+const queryText = Astro.url.searchParams.get("q") ?? "";
+const yearFromValue = Number.parseInt(Astro.url.searchParams.get("yearFrom") ?? "", 10);
+const yearToValue = Number.parseInt(Astro.url.searchParams.get("yearTo") ?? "", 10);
+const feedSite = module.id === "anime" ? "neoani" : "neowatch";
+const filters = {
+  site: feedSite,
+  ...(Number.isFinite(yearFromValue) ? { yearFrom: yearFromValue } : {}),
+  ...(Number.isFinite(yearToValue) ? { yearTo: yearToValue } : {}),
+  ...(Astro.url.searchParams.get("genre") ? { genres: Astro.url.searchParams.getAll("genre") } : {}),
+  ...(Astro.url.searchParams.get("tag") ? { tags: Astro.url.searchParams.getAll("tag") } : {}),
+  ...(Astro.url.searchParams.get("country") ? { countries: Astro.url.searchParams.getAll("country") } : {}),
+  ...(Astro.url.searchParams.get("kind") ? { kind: Astro.url.searchParams.get("kind") ?? undefined } : {}),
+  ...(Astro.url.searchParams.get("ageRating") ? { ageRating: Astro.url.searchParams.get("ageRating") ?? undefined } : {}),
+  ...(Astro.url.searchParams.get("status") ? { status: Astro.url.searchParams.get("status") ?? undefined } : {}),
+  ...(Astro.url.searchParams.get("format") ? { format: Astro.url.searchParams.get("format") ?? undefined } : {}),
+};
+const hasFilters = [
+  "q",
+  "yearFrom",
+  "yearTo",
+  "genre",
+  "kind",
+  "ageRating",
+  "status",
+  "format",
+].some((key) => Astro.url.searchParams.has(key));
+const searchPage =
+  queryText || hasFilters ? await api.catalog.search(queryText, 1, filters).catch(() => null) : null;
+const listed: PosterItem[] =
+  queryText || hasFilters
+    ? (searchPage?.items.map((item) => ({
+        key: item.key,
+        kind: item.kind,
+        format: item.format,
+        title: item.title,
+        titleEnglish: null,
+        titleOriginal: null,
+        year: item.year,
+        poster: item.poster,
+        rating: item.rating ?? 0,
+        genresRu: item.genres,
+        ageRating: null,
+        description: null,
+        available: true,
+      })) ?? [])
+    : await safeApi(api.catalog.lists(feeds[sort], 60, feedSite), []);
+const facets = await api.catalog.facets(feedSite).catch(() => null);
+const genreOptions =
+  facets?.genres.slice().sort((a, b) => a.localeCompare(b, "ru")) ??
+  [...new Set(listed.flatMap((card) => card.genresRu))].sort((a, b) => a.localeCompare(b, "ru"));
+const cards = listed.map((card) => ({ ...card, badge: undefined }));
 const meta = buildMeta({
   site,
   siteName: module.brand,
   path,
   title: text.sorts[sort],
-  description: `${text.sorts[sort]} — ${module.description}`,
+  description: `${text.sorts[sort]}: ${module.description}`,
 });
 ---
 
 <Page meta={meta} module={module} build={buildId()}>
-  <CatalogView sort={sort} query={query} />
+  <CatalogView
+    sort={sort}
+    cards={cards}
+    query={query}
+    genres={genreOptions}
+    tags={facets?.tags}
+    countries={facets?.countries}
+    ageRatings={facets?.ageRatings}
+    formats={facets?.formats}
+    statuses={facets?.statuses}
+  />
 </Page>

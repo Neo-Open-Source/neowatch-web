@@ -15,6 +15,7 @@ bindEach<HTMLElement>("[data-user-menu]", (root, signal) => {
 
   trigger.addEventListener("click", () => setOpen(trigger.getAttribute("aria-expanded") !== "true"));
 
+
   if (canHover.matches) {
     root.addEventListener("mouseenter", () => setOpen(true));
     root.addEventListener("mouseleave", () => setOpen(false));

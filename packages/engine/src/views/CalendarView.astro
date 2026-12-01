@@ -1,37 +1,39 @@
 ---
 import { Icon } from "astro-icon/components";
+import type { EpisodeItem } from "../data/types";
+import { dateKey, groupByDay } from "../lib/dates";
 import { text } from "../lib/text";
-import { dateKey } from "../lib/dates";
 import DayStrip from "../ui/DayStrip.astro";
-import SkeletonRow from "../ui/SkeletonRow.astro";
+import EpisodeCard from "../ui/EpisodeCard.astro";
 import SortButton, { type SortKey } from "../ui/SortButton.astro";
 
 interface Props {
   sort: SortKey;
+  episodes: EpisodeItem[] | null;
 }
 
-const { sort } = Astro.props;
-
+const { sort, episodes } = Astro.props;
+const groups = groupByDay(episodes);
 const weekdayFmt = new Intl.DateTimeFormat("ru-RU", { weekday: "short" });
 const monthFmt = new Intl.DateTimeFormat("ru-RU", { month: "short" });
 const capital = (value: string): string => value.charAt(0).toUpperCase() + value.slice(1);
-
+const byKey = new Map(groups.map((day) => [day.date, day]));
 const now = new Date();
 const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-const todayKey = dateKey(today);
-const start = new Date(today);
-start.setDate(today.getDate() - 7);
-
 const days = Array.from({ length: 14 }, (_, index) => {
-  const date = new Date(start.getFullYear(), start.getMonth(), start.getDate() + index);
+  const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + index);
+  const key = dateKey(date);
   return {
-    key: dateKey(date),
+    key,
     weekday: capital(weekdayFmt.format(date).replace(".", "")),
     day: String(date.getDate()),
-    month: date.getDate() === 1 ? capital(monthFmt.format(date).replace(".", "")) : undefined,
-    today: date.getTime() === today.getTime(),
+    month: index === 0 || date.getDate() === 1 ? capital(monthFmt.format(date).replace(".", "")) : undefined,
+    count: byKey.get(key)?.items.length ?? 0,
   };
 });
+const firstKey =
+  days.find((day) => day.count > 0)?.key ?? days[0]?.key ?? dateKey(new Date());
+const lastKey = days[days.length - 1]?.key ?? firstKey;
 ---
 
 <div class="py-3 pb-6">
@@ -45,8 +47,8 @@ const days = Array.from({ length: 14 }, (_, index) => {
           data-date-picker
           data-date-id="calendar-jump"
           data-date-hide-clear
-          data-date-min={days[0]?.key}
-          data-date-max={days[days.length - 1]?.key}
+          data-date-min={firstKey}
+          data-date-max={lastKey}
         >
           <button
             class="flex h-8 w-[172px] items-center gap-1.5 rounded-sm bg-surface px-2.5 text-ui font-medium text-ink transition-colors hover:bg-surface-hover aria-expanded:bg-surface-hover"
@@ -56,17 +58,17 @@ const days = Array.from({ length: 14 }, (_, index) => {
             aria-label={text.calendar.pickDate}
             data-date-trigger
           >
-            <Icon name="solar:calendar-bold" width="16" height="16" class="text-accent" />
+            <Icon name="calendar-bold" width="16" height="16" class="text-accent" />
             <span class="flex-1 text-start" data-date-label />
             <Icon
-              name="solar:alt-arrow-down-linear"
+              name="alt-arrow-down-bold"
               width="13"
               height="13"
               class="text-faint"
               data-chevron
             />
           </button>
-          <input type="hidden" value={todayKey} data-date-value />
+          <input type="hidden" value={firstKey} data-date-value />
           <div
             class="fixed inset-auto m-0 w-[288px] flex-col overflow-hidden rounded-md border border-line bg-panel p-3 shadow-panel backdrop:bg-transparent [&:popover-open]:flex"
             popover="manual"
@@ -78,15 +80,34 @@ const days = Array.from({ length: 14 }, (_, index) => {
       </div>
     </div>
 
-    <div class="px-4 pb-4" data-calendar data-today={todayKey}>
-      <DayStrip days={days} activeKey={todayKey} />
+    <div class="px-4 pb-4" data-calendar data-today={firstKey}>
+      <DayStrip days={days} activeKey={firstKey} />
 
-      <ul
-        class="mt-4 grid grid-cols-1 gap-x-6 border-t border-line sm:grid-cols-2 xl:grid-cols-3"
-        data-calendar-list
-      >
-        {Array.from({ length: 6 }, () => <SkeletonRow />)}
-      </ul>
+      {
+        episodes ? (
+          days.map((day, index) => (
+            <ul
+              class="mt-4 grid grid-cols-[repeat(auto-fill,minmax(165px,1fr))] gap-x-3 gap-y-5 border-t border-line pt-3 data-[active=false]:hidden"
+              data-calendar-list={day.key}
+              data-active={index === 0 ? "true" : "false"}
+            >
+              {(byKey.get(day.key)?.items ?? []).map((episode) => <EpisodeCard episode={episode} />)}
+            </ul>
+          ))
+        ) : (
+          <ul class="mt-4 grid grid-cols-[repeat(auto-fill,minmax(165px,1fr))] gap-x-3 gap-y-5 border-t border-line pt-3">
+            {Array.from({ length: 12 }, () => (
+              <li class="min-w-0">
+                <div class="relative aspect-[5/7] overflow-hidden rounded-poster bg-skeleton">
+                  <span class="absolute bottom-1.5 left-1.5 h-[22px] w-16 animate-pulse rounded-sm bg-skeleton-strong" />
+                </div>
+                <div class="mt-2 h-3 w-4/5 animate-pulse rounded-sm bg-skeleton-strong" />
+                <div class="mt-1.5 h-2.5 w-1/2 animate-pulse rounded-sm bg-skeleton-strong" />
+              </li>
+            ))}
+          </ul>
+        )
+      }
     </div>
   </section>
 </div>

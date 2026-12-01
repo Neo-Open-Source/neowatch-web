@@ -8,15 +8,32 @@ interface Props {
   favorites?: Set<string>;
   showKind?: boolean;
   badge?: string;
+  showRating?: boolean;
+  showFavorite?: boolean;
 }
 
-const { cards, favorites = new Set<string>(), showKind = false, badge } = Astro.props;
+const {
+  cards,
+  favorites = new Set<string>(),
+  showKind = false,
+  badge,
+  showRating = true,
+  showFavorite = true,
+} = Astro.props;
 ---
 
 <Carousel>
   {
     cards.map((card) => (
-      <PosterCard card={card} favorite={favorites.has(card.key)} showKind={showKind} badge={badge} />
+      <PosterCard
+        card={card}
+        favorite={favorites.has(card.key)}
+        showKind={showKind}
+        badge={badge}
+        showRating={showRating}
+        showFavorite={showFavorite}
+        href={card.href}
+      />
     ))
   }
 </Carousel>

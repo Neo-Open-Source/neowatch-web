@@ -15,6 +15,7 @@ export interface Card {
   year: number | null;
   releaseDate: string | null;
   poster: string | null;
+  posterOriginal?: string | null | undefined;
   description: string | null;
   rating: number;
   votes: number;

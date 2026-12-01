@@ -1,33 +1,74 @@
 ---
+import { Icon } from "astro-icon/components";
+import IconButton from "../ui/IconButton.astro";
+import type { PosterItem } from "../lib/poster-item";
 import { text } from "../lib/text";
-import Section from "../ui/Section.astro";
-import SkeletonCard from "../ui/SkeletonCard.astro";
+import CatalogGrid from "../ui/CatalogGrid.astro";
 
 interface Props {
   slug: string;
+  description: string;
+  cards: PosterItem[] | null;
 }
 
-const { slug } = Astro.props;
+const { slug, description, cards } = Astro.props;
 ---
 
 <div class="py-5 pb-10">
-  <nav class="flex items-center gap-2 text-xs text-faint" aria-label={text.nav.breadcrumbs}>
+  <nav class="flex items-center gap-2 px-1 pb-3 text-xs text-faint" aria-label={text.nav.breadcrumbs}>
     <a class="transition-colors hover:text-ink" href="/collections">{text.nav.collections}</a>
     <span aria-hidden="true">/</span>
     <span class="truncate text-muted">{slug}</span>
   </nav>
 
-  <header class="mt-4 flex flex-col gap-2">
-    <h1 class="h-7 w-72 animate-pulse rounded-sm bg-surface-hover" />
-    <div class="h-3 w-full max-w-2xl animate-pulse rounded-sm bg-surface" />
-    <div class="h-3 w-2/3 max-w-xl animate-pulse rounded-sm bg-surface" />
-  </header>
+  <section class="overflow-hidden rounded-md bg-elevated">
+    <div class="relative flex h-11 items-center justify-center gap-2 px-4">
+      <Icon name="bookmark-square-bold" width="20" height="20" class="text-accent" />
+      <h1 class="truncate text-heading font-bold">{slug}</h1>
+      {
+        description && (
+          <button
+            class="absolute top-1/2 right-3 grid size-8 -translate-y-1/2 place-items-center rounded-sm text-faint transition-colors hover:bg-surface-hover hover:text-ink"
+            type="button"
+            data-collection-about
+            aria-haspopup="dialog"
+            aria-label={text.detail.collectionAbout}
+          >
+            <Icon name="info-circle-bold" width="18" height="18" />
+          </button>
+        )
+      }
+    </div>
 
-  <div class="mt-8">
-    <Section title={text.nav.catalog}>
-      <ol class="grid grid-cols-[repeat(auto-fill,minmax(135px,1fr))] gap-x-3 gap-y-5 pt-3">
-        {Array.from({ length: 24 }, () => <SkeletonCard />)}
-      </ol>
-    </Section>
-  </div>
+    <div class="px-4 pb-4">
+      <CatalogGrid cards={cards ?? []} />
+    </div>
+  </section>
 </div>
+
+{
+  description && (
+    <dialog
+      class="w-[min(92vw,460px)] rounded-md bg-elevated p-0 shadow-panel backdrop:bg-scrim-strong"
+      data-collection-about-dialog
+    >
+      <IconButton
+        label={text.search.close}
+        size={14}
+        className="absolute top-2 right-2 z-10"
+        dataAttrs={{ "data-collection-about-close": "" }}
+      />
+      <div class="flex h-11 items-center justify-center gap-2">
+        <Icon name="info-circle-bold" width="18" height="18" class="text-accent" />
+        <h2 class="text-ui font-semibold text-ink">{text.detail.collectionAbout}</h2>
+      </div>
+      <p class="max-h-[60vh] overflow-y-auto px-5 py-4 text-pretty text-meta leading-[1.6] text-muted">
+        {description}
+      </p>
+    </dialog>
+  )
+}
+
+<script>
+  import "../scripts/collection-about.ts";
+</script>

@@ -1,26 +1,69 @@
 ---
 import Page from "@neowatch/engine/layouts/Page.astro";
 import CollectionDetailView from "@neowatch/engine/views/CollectionDetailView.astro";
+import type { PosterItem } from "@neowatch/engine/lib/poster-item";
+import { toPosterItem } from "@neowatch/engine/lib/api/catalog";
 import { buildId } from "@neowatch/engine/lib/config";
 import { requestContext } from "@neowatch/engine/lib/context";
 import { buildMeta } from "@neowatch/engine/lib/seo/head";
 import { module } from "@neowatch/module";
 
-export function getStaticPaths(): { params: { slug: string } }[] {
-  return [];
-}
+export const prerender = false;
 
-const { site } = await requestContext(Astro);
+const { site, api } = await requestContext(Astro);
 const slug = Astro.params.slug ?? "";
+const id = Number.parseInt(slug, 10);
+const isMovies = module.id === "movies";
+const moviePage = isMovies ? await api.catalog.movieCollection(slug) : null;
+const page = !isMovies && Number.isFinite(id) ? await api.catalog.collection(id) : null;
+const collection = isMovies
+  ? moviePage
+    ? {
+        title: moviePage.collection.titles.ru,
+        description: moviePage.collection.descriptions.ru,
+        covers: moviePage.collection.covers,
+        likes: 0,
+      }
+    : null
+  : (page?.collection ?? null);
+
+const resolved = new Map(
+  (page?.items ?? []).map((item) => [item.externalIds.yani, item]),
+);
+const cards: PosterItem[] = isMovies
+  ? (moviePage?.items ?? [])
+  : (page?.entries ?? []).map((entry) => {
+  const item = resolved.get(entry.yaniId);
+  if (item) return toPosterItem(item);
+  return {
+    key: String(entry.yaniId),
+    id: entry.yaniId,
+    kind: module.kinds[0] ?? "movie",
+    format: entry.format,
+    title: entry.title,
+    titleOriginal: null,
+    titleEnglish: null,
+    year: entry.year,
+    poster: entry.poster,
+    posterOriginal: entry.posterOriginal,
+    rating: entry.rating ?? 0,
+    genresRu: [],
+    ageRating: null,
+    description: null,
+    href: `/catalog?q=${encodeURIComponent(entry.title)}`,
+    available: false,
+  };
+});
+
 const meta = buildMeta({
   site,
   siteName: module.brand,
   path: `/collections/${slug}`,
-  title: module.title,
-  description: module.description,
+  title: collection?.title ?? module.title,
+  description: collection?.description ?? module.description,
 });
 ---
 
 <Page meta={meta} module={module} build={buildId()}>
-  <CollectionDetailView slug={slug} />
+  <CollectionDetailView slug={collection?.title ?? slug} description={collection?.description ?? ""} cards={cards} />
 </Page>

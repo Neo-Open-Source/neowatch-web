@@ -20,7 +20,7 @@ const current = statuses.find((item) => item.key === value)?.label ?? text.detai
     data-status-trigger
   >
     <span data-status-label>{current}</span>
-    <Icon name="solar:alt-arrow-down-bold" class="shrink-0 text-faint" width="16" height="16" data-chevron />
+    <Icon name="alt-arrow-down-bold" class="shrink-0 text-faint" width="16" height="16" data-chevron />
   </button>
 
   <ul
@@ -38,7 +38,7 @@ const current = statuses.find((item) => item.key === value)?.label ?? text.detai
         data-status-option=""
       >
         {text.detail.choose}
-        <span class="hidden" data-check><Icon name="solar:check-bold" width="14" height="14" /></span>
+        <span class="hidden" data-check><Icon name="check-bold" width="14" height="14" /></span>
       </button>
     </li>
     {
@@ -53,7 +53,7 @@ const current = statuses.find((item) => item.key === value)?.label ?? text.detai
           >
             {label}
             <span class="hidden text-accent" data-check>
-              <Icon name="solar:check-bold" width="14" height="14" />
+              <Icon name="check-bold" width="14" height="14" />
             </span>
           </button>
         </li>

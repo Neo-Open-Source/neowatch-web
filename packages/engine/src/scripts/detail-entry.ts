@@ -65,7 +65,7 @@ bindEach<HTMLElement>("[data-detail-entry]", (scope, signal) => {
     button.classList.toggle("text-danger", on);
   };
 
-  if (!menu || !plansButton || !buttonLabel || !watchProgress || !iconAdd || !iconBookmark || !dialog)
+  if (!menu || !plansButton || !buttonLabel || !watchProgress || !iconAdd || !iconBookmark)
     return undefined;
 
   const planLabel = buttonLabel.textContent ?? "";
@@ -82,7 +82,8 @@ bindEach<HTMLElement>("[data-detail-entry]", (scope, signal) => {
       : planLabel;
     for (const color of Object.values(statusColor)) buttonLabel.classList.remove(color);
     if (has && entry.status) buttonLabel.classList.add(statusColor[entry.status]);
-    watchProgress.textContent = `${entry.eps} / ${total}`;
+    watchProgress.classList.toggle("hidden", total === 0);
+    watchProgress.textContent = total > 0 ? `${entry.eps} / ${total}` : "";
     removeMenuButton?.classList.toggle("hidden", !has);
     removeMenuButton?.classList.toggle("flex", has);
     for (const item of menu.querySelectorAll<HTMLElement>("[data-status]")) {
@@ -254,13 +255,13 @@ bindEach<HTMLElement>("[data-detail-entry]", (scope, signal) => {
     entry.favorite = draftFavorite;
     renderEntry();
     setLikePressed(likeButton);
-    dialog.close();
+    dialog?.close();
   });
   q("entry-remove")?.addEventListener("click", () => {
     clearEntry();
-    dialog.close();
+    dialog?.close();
   });
-  q("entry-close")?.addEventListener("click", () => dialog.close());
+  q("entry-close")?.addEventListener("click", () => dialog?.close());
   notesInput?.addEventListener("input", () => {
     notesInput.dataset.filled = String(notesInput.value.length > 0);
   });

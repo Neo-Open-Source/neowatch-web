@@ -3,17 +3,24 @@ import { text } from "../lib/text";
 
 interface Props {
   rank: number;
+  plain?: boolean | undefined;
 }
 
-const { rank } = Astro.props;
+const { rank, plain = false } = Astro.props;
 const medal =
-  rank === 1 ? "bg-gold" : rank === 2 ? "bg-silver" : rank === 3 ? "bg-bronze" : null;
+  !plain && rank === 1
+    ? "bg-gold"
+    : !plain && rank === 2
+      ? "bg-silver"
+      : !plain && rank === 3
+        ? "bg-bronze"
+        : null;
 ---
 
 <span
   class:list={[
-    "inline-flex h-[24px] items-center justify-center rounded-sm px-1.5 text-meta font-semibold",
-    medal ? `${medal} text-on-medal` : "bg-scrim text-white",
+    "inline-flex h-[24px] select-none items-center justify-center rounded-sm px-1.5 text-meta font-semibold",
+    plain ? "bg-surface-hover text-muted" : medal ? `${medal} text-on-medal` : "bg-scrim text-white",
   ]}
 >
   <span class="sr-only">{text.card.rank}: {rank}</span>

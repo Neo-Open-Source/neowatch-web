@@ -14,7 +14,7 @@ const { count = 24, backdrop = false } = Astro.props;
     Array.from({ length: count }, () =>
       backdrop ? (
         <li>
-          <div class="overflow-hidden rounded-poster bg-bg">
+          <div class="overflow-hidden rounded-poster bg-black/25">
             <div class="relative aspect-video w-full animate-pulse bg-skeleton">
               <span class="absolute bottom-2 left-2 h-3 w-16 rounded-sm bg-skeleton-strong" />
               <span class="absolute bottom-2 right-2 h-3 w-20 rounded-sm bg-skeleton-strong" />

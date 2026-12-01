@@ -1,0 +1,28 @@
+---
+interface Props extends astroHTML.JSX.ButtonHTMLAttributes {
+  variant?: "icon" | "ghost" | "text" | "primary";
+  tone?: "default" | "danger" | "warning";
+}
+
+const { variant = "ghost", tone = "default", class: className, ...rest } = Astro.props;
+
+const base =
+  "inline-flex items-center justify-center rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+const variants = {
+  icon: "size-7 shrink-0",
+  ghost: "h-8 gap-2 px-2.5 text-ui font-medium hover:bg-surface-hover",
+  text: "gap-1.5 px-1.5 py-1 text-caption font-medium",
+  primary: "h-8 gap-2 px-3 text-ui font-semibold bg-accent text-on-accent hover:bg-surface-hover",
+};
+
+const tones = {
+  default: "text-muted hover:text-ink",
+  danger: "text-danger hover:text-ink",
+  warning: "text-gold hover:text-ink",
+};
+---
+
+<button class:list={[base, variants[variant], tones[tone], className]} {...rest}>
+  <slot />
+</button>

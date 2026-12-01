@@ -1,10 +1,12 @@
+import { readShared, removeShared, writeShared } from "./shared-state";
+
 const KEY = "nw_theme";
 const osLight = matchMedia("(prefers-color-scheme: light)");
 
 export type ThemeMode = "system" | "light" | "dark";
 
 export function themeMode(): ThemeMode {
-  const stored = localStorage.getItem(KEY);
+  const stored = readShared(KEY);
   if (stored === "light" || stored === "dark") return stored;
   return "system";
 }
@@ -16,8 +18,8 @@ export function applyTheme(): void {
 }
 
 export function setThemeMode(mode: ThemeMode): void {
-  if (mode === "system") localStorage.removeItem(KEY);
-  else localStorage.setItem(KEY, mode);
+  if (mode === "system") removeShared(KEY);
+  else writeShared(KEY, mode);
   applyTheme();
 }
 

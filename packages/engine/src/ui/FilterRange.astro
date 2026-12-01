@@ -8,9 +8,27 @@ const { label } = Astro.props;
 
 <div class="py-2.5">
   <p class="pb-2 text-meta font-semibold text-muted">{label}</p>
-  <div class="flex items-center gap-2" aria-hidden="true">
-    <span class="h-8 flex-1 animate-pulse rounded-sm border border-line bg-skeleton" />
-    <span class="text-meta text-faint">—</span>
-    <span class="h-8 flex-1 animate-pulse rounded-sm border border-line bg-skeleton" />
+  <div class="flex items-center gap-2">
+    <input
+      class="h-8 w-full rounded-sm border border-line bg-field px-2 text-meta text-ink focus:border-line-strong focus-visible:outline-2 focus-visible:outline-accent"
+      type="number"
+      min="1900"
+      max="2100"
+      placeholder="1900"
+      name="yearFrom"
+      aria-label={`${label} от`}
+      data-filter-year-from
+    />
+    <span class="text-meta text-faint">-</span>
+    <input
+      class="h-8 w-full rounded-sm border border-line bg-field px-2 text-meta text-ink focus:border-line-strong focus-visible:outline-2 focus-visible:outline-accent"
+      type="number"
+      min="1900"
+      max="2100"
+      placeholder="2026"
+      name="yearTo"
+      aria-label={`${label} до`}
+      data-filter-year-to
+    />
   </div>
 </div>

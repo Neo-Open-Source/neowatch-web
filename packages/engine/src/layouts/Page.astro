@@ -1,8 +1,12 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import Analytics from "../ui/Analytics.astro";
 import AppHeader from "../ui/AppHeader.astro";
 import Footer from "../ui/Footer.astro";
 import SearchOverlay from "../ui/SearchOverlay.astro";
+import MobileNav from "../ui/MobileNav.astro";
+import MobileDrawer from "../ui/MobileDrawer.astro";
+import TosToast from "../ui/TosToast.astro";
 import ToTop from "../ui/ToTop.astro";
 import type { ModuleConfig } from "../module";
 import type { MetaResult } from "../lib/seo/head";
@@ -18,7 +22,7 @@ interface Props {
 }
 
 const { meta, module, build = "", jsonLd = [], toTop = true } = Astro.props;
-const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong:${module.accent.strong};--nw-on-accent:${module.accent.on}`;
+const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong:${module.accent.strong};--nw-on-accent:${module.accent.on};--nw-accent-text-dark:${module.accent.textDark};--nw-accent-text-light:${module.accent.textLight}`;
 ---
 
 <!doctype html>
@@ -26,6 +30,8 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script src="https://graphicslab.io/sdk/v2/rendex-sdk.min.js" async></script>
+    <script src="https://alt.graphicslab.io/sdk/v2/rendex-sdk.min.js" async></script>
     <meta name="theme-color" content="#1e1e20" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#e9e9ee" media="(prefers-color-scheme: light)" />
     <title>{meta.title}</title>
@@ -51,7 +57,9 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
     </script>
     <script is:inline>
       (() => {
-        const stored = localStorage.getItem("nw_theme");
+        const prefix = "nw_theme=";
+        const item = document.cookie.split("; ").find((part) => part.startsWith(prefix));
+        const stored = item ? decodeURIComponent(item.slice(prefix.length)) : null;
         const light =
           stored === "light" ||
           (stored !== "dark" && matchMedia("(prefers-color-scheme: light)").matches);
@@ -59,7 +67,7 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
       })();
     </script>
   </head>
-  <body class="flex min-h-dvh flex-col">
+  <body class="app-shell flex min-h-dvh flex-col">
     <a
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-overlay focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent"
       href="#main"
@@ -67,19 +75,29 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
       {text.nav.skipToContent}
     </a>
     <AppHeader module={module} />
-    <main id="main" class="flex-1">
+    <main id="main" class="app-main flex-1">
       <div class="mx-auto w-full max-w-page px-4 py-3">
         <slot />
       </div>
+      <Footer module={module} build={build} />
     </main>
-    <Footer module={module} build={build} />
     {toTop && <ToTop />}
-    <SearchOverlay placeholder={module.searchPlaceholder} />
+    <SearchOverlay
+      placeholder={module.searchPlaceholder}
+      site={module.id === "anime" ? "neoani" : "neowatch"}
+    />
+    <TosToast />
+    <Analytics />
+    <MobileNav path={Astro.url.pathname} />
+    <MobileDrawer module={module} build={build} />
     <script>
       import "../scripts/user-menu.ts";
       import "../scripts/carousel.ts";
+      import "../scripts/image-fallback.ts";
       import "../scripts/card-actions.ts";
       import "../scripts/catalog-filters.ts";
+      import "../scripts/mobile-drawer.ts";
+      import "../scripts/site-switcher.ts";
       import "../scripts/theme-toggle.ts";
       import "../scripts/calendar-widget.ts";
       import "../scripts/search-overlay.ts";

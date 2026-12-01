@@ -1,0 +1,27 @@
+---
+import { text } from "../../lib/text";
+
+interface Props {
+  title: string;
+  titleOriginal?: string | null | undefined;
+  alternatives?: string[] | undefined;
+}
+
+const { title, titleOriginal, alternatives = [] } = Astro.props;
+const cjk = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/;
+const alt = alternatives.filter(
+  (name) => name && name !== title && name !== titleOriginal && !cjk.test(name),
+);
+---
+
+<header class="detail-title min-w-0">
+  <h1 class="text-heading font-bold text-ink">{title}</h1>
+  {titleOriginal && <p class="pt-0.5 text-meta text-muted">{titleOriginal}</p>}
+  {
+    alt.length > 0 && (
+      <p class="detail-title__alt pt-1 text-caption leading-snug text-faint">
+        {text.detail.altNames}: {alt.join(" · ")}
+      </p>
+    )
+  }
+</header>

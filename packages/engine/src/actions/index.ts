@@ -1,14 +1,10 @@
 import { defineAction } from "astro:actions";
-import { z } from "astro:schema";
-import { createApi, proxiedImage } from "../lib/api";
-import { normalizeCard } from "../lib/api/normalize";
+import { z } from "astro/zod";
+import { module } from "@neowatch/module";
+import { createApi } from "../lib/api";
 import { resolveSession } from "../lib/auth/session";
-import { gql } from "../lib/graphql/client";
-import { SEARCH_QUERY } from "../lib/graphql/documents";
-import type { SearchData } from "../lib/graphql/types";
-import { catalogKinds } from "../lib/kinds";
+import { features } from "../lib/features";
 import { entryStatuses } from "../lib/entry-status";
-import { SEARCH_PAGE_SIZE } from "../lib/search/types";
 
 export const server = {
   catalog: {
@@ -21,6 +17,7 @@ export const server = {
         subtitle: z.string().optional(),
       }),
       handler: async (input, context) => {
+        if (!features.favorites) return { signedIn: false, favorite: false };
         const session = await resolveSession(context.cookies, createApi());
         if (!session) return { signedIn: false, favorite: false };
 
@@ -50,6 +47,7 @@ export const server = {
         status: z.enum(entryStatuses),
       }),
       handler: async (input, context) => {
+        if (!features.entries) return { signedIn: false, status: null };
         const session = await resolveSession(context.cookies, createApi());
         if (!session) return { signedIn: false, status: null };
 
@@ -68,34 +66,32 @@ export const server = {
       accept: "json",
       input: z.object({
         q: z.string().min(2).max(120),
-        kind: z.enum(catalogKinds).optional(),
         page: z.number().int().min(1).max(50).optional(),
+        filters: z
+          .object({
+            yearFrom: z.number().optional(),
+            yearTo: z.number().optional(),
+            genres: z.array(z.string()).optional(),
+            countries: z.array(z.string()).optional(),
+            tags: z.array(z.string()).optional(),
+            ageRating: z.string().optional(),
+            status: z.string().optional(),
+            format: z.string().optional(),
+          })
+          .optional(),
       }),
       handler: async (input) => {
         const api = createApi();
         const page = input.page ?? 1;
-        const limit = SEARCH_PAGE_SIZE;
-        const variables = { q: input.q, kind: input.kind, page, limit };
-
-        const result = await gql<SearchData>(SEARCH_QUERY, variables).then((data) => ({
-          items: data.search.items,
-          hasMore: data.search.totalPages > page,
-          totalResults: data.search.totalResults,
-        }));
-
+        const result = await api.catalog.search(input.q, page, {
+          ...input.filters,
+          site: module.id === "anime" ? "neoani" : "neowatch",
+        });
         return {
-          page,
+          page: result.page,
           hasMore: result.hasMore,
           totalResults: result.totalResults,
-          items: result.items.map((card) => ({
-            key: card.key,
-            kind: card.kind,
-            title: card.title,
-            titleEnglish: card.titleEnglish,
-            titleOriginal: card.titleOriginal,
-            year: card.year,
-            poster: proxiedImage(api.origin, card.poster),
-          })),
+          items: result.items,
         };
       },
     }),

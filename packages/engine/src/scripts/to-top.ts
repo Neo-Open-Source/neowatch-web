@@ -5,7 +5,9 @@ const SHOW_AFTER = 600;
 
 bindEach<HTMLButtonElement>("[data-to-top]", (button, signal) => {
   const sync = (): void => {
-    const open = window.scrollY > SHOW_AFTER;
+    const atBottom =
+      window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 100;
+    const open = window.scrollY > SHOW_AFTER && !atBottom;
     button.dataset.open = String(open);
     button.inert = !open;
   };

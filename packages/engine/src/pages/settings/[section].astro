@@ -5,12 +5,15 @@ import { createApi } from "@neowatch/engine/lib/api";
 import { resolveSession } from "@neowatch/engine/lib/auth/session";
 import { buildId, siteOrigin } from "@neowatch/engine/lib/config";
 import { buildMeta } from "@neowatch/engine/lib/seo/head";
+import { features } from "@neowatch/engine/lib/features";
 import { text } from "@neowatch/engine/lib/text";
 import { module } from "@neowatch/module";
 
 export function getStaticPaths() {
   return ["info", "appearance", "notifications"].map((section) => ({ params: { section } }));
 }
+
+if (!features.settings) return Astro.redirect("/");
 
 const session = await resolveSession(Astro.cookies, createApi());
 const section = Astro.params.section ?? "info";
