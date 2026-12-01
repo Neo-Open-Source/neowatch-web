@@ -10,7 +10,7 @@ const { src } = Astro.props;
 ---
 
 <section
-  class="relative isolate grid aspect-video w-full place-items-center overflow-hidden bg-black lg:aspect-auto lg:h-[100dvh]"
+  class="relative isolate grid aspect-video w-full place-items-center overflow-hidden bg-black"
   aria-label={text.watch.player}
   id="player"
   data-watch-player
@@ -23,7 +23,7 @@ const { src } = Astro.props;
   {
     src && (
       <iframe
-        class="absolute inset-0 z-10 h-full w-[calc(100%+16px)] border-0 bg-black"
+        class="absolute -left-2 inset-y-0 z-10 w-[calc(100%+16px)] border-0 bg-black"
         data-src={src ?? ""}
         width="1280"
         height="720"

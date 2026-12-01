@@ -3,7 +3,6 @@ import { scrollBehavior } from "../lib/client/scroll";
 
 bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
   const episodeList = root.querySelector<HTMLElement>("[data-watch-episodes]");
-  const episodeButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-watch-episode]")];
   const prev = root.querySelector<HTMLButtonElement>("[data-watch-episode-prev]");
   const next = root.querySelector<HTMLButtonElement>("[data-watch-episode-next]");
   if (!episodeList) return undefined;
@@ -25,13 +24,15 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
     });
   };
 
-  const selectEpisode = (episode: HTMLButtonElement): void => {
-    for (const button of episodeButtons) {
-      button.setAttribute("aria-pressed", String(button === episode));
-    }
-    episode.scrollIntoView({ block: "nearest", inline: "nearest", behavior: scrollBehavior() });
+  const centerCurrent = (): void => {
+    const current = episodeList.querySelector<HTMLElement>("[aria-current]");
+    if (!current) return;
+    const list = episodeList.getBoundingClientRect();
+    const card = current.getBoundingClientRect();
+    episodeList.scrollLeft += card.left - list.left - (list.width - card.width) / 2;
   };
 
+  centerCurrent();
   updateArrows();
   prev?.addEventListener("click", () => scrollEpisodes(-1), { signal });
   next?.addEventListener("click", () => scrollEpisodes(1), { signal });
@@ -48,16 +49,5 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
       episodeList.scrollLeft += delta;
     },
     { signal, passive: false },
-  );
-
-  root.addEventListener(
-    "click",
-    (event) => {
-      const target = event.target;
-      if (!(target instanceof Element)) return;
-      const episode = target.closest<HTMLButtonElement>("[data-watch-episode]");
-      if (episode && !episode.disabled) selectEpisode(episode);
-    },
-    { signal },
   );
 });

@@ -30,14 +30,14 @@ const button =
 
 {
   variant === "overlay" ? (
-    <div class="absolute bottom-3 right-3 z-30 hidden items-center gap-1 rounded-sm bg-elevated p-0.5 shadow-chip lg:flex">
+    <div class="absolute right-3 bottom-3 z-30 hidden items-center gap-0.5 rounded-md bg-black/55 p-1 ring-1 ring-white/10 backdrop-blur-md lg:flex">
       {prev !== null && (
-        <a class="grid size-8 place-items-center rounded-sm text-faint transition-colors hover:bg-surface-hover hover:text-ink" href={href(prev)} aria-label={`${text.watch.episode} ${prev}`}>
+        <a class="grid size-8 place-items-center rounded-sm text-white/70 transition-colors hover:bg-white/12 hover:text-white" href={href(prev)} aria-label={`${text.watch.episode} ${prev}`}>
           <Icon name="alt-arrow-left-bold" width="15" height="15" />
         </a>
       )}
       {next !== null && (
-        <a class="grid size-8 place-items-center rounded-sm text-faint transition-colors hover:bg-surface-hover hover:text-ink" href={href(next)} aria-label={`${text.watch.episode} ${next}`}>
+        <a class="grid size-8 place-items-center rounded-sm text-white/70 transition-colors hover:bg-white/12 hover:text-white" href={href(next)} aria-label={`${text.watch.episode} ${next}`}>
           <Icon name="alt-arrow-right-bold" width="15" height="15" />
         </a>
       )}

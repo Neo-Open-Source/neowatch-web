@@ -33,7 +33,7 @@ const episodeNumbers = episodes.map((episode) => episode.number);
   <WatchHeader title={title} meta={meta} rating={rating} votes={votes} poster={poster} slug={slug} />
 
   <div
-    class="relative grid grid-cols-1 lg:h-[100dvh] lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px] lg:data-[panel=hidden]:grid-cols-[minmax(0,1fr)_0px] xl:data-[panel=hidden]:grid-cols-[minmax(0,1fr)_0px] lg:overflow-hidden lg:transition-[grid-template-columns] lg:duration-[var(--nw-duration-base)] lg:ease-[var(--nw-ease)]"
+    class="relative grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px] lg:data-[panel=hidden]:grid-cols-[minmax(0,1fr)_0px] xl:data-[panel=hidden]:grid-cols-[minmax(0,1fr)_0px] lg:transition-[grid-template-columns] lg:duration-[var(--nw-duration-base)] lg:ease-[var(--nw-ease)]"
     data-watch-body
     data-panel="shown"
   >
@@ -58,7 +58,11 @@ const episodeNumbers = episodes.map((episode) => episode.number);
     episodeNumbers={episodeNumbers}
   />
 
-  {episodes.length > 0 && <WatchEpisodes episodes={episodes} />}
+  {
+    episodes.length > 0 && (
+      <WatchEpisodes episodes={episodes} slug={slug} season={season} current={episode} />
+    )
+  }
 </div>
 
 <script>

@@ -6,6 +6,7 @@ export type SiteLink = {
   id: Site;
   title: string;
   origin: string;
+  initial: string;
   mark?: string | undefined;
   badge?: string | undefined;
 };
@@ -27,6 +28,12 @@ export function siteOrigin(site: Site): string {
 }
 
 export const sites: readonly SiteLink[] = [
-  { id: "neoani", title: text.sites.neoani, origin: siteOrigin("neoani"), badge: text.sites.new },
-  { id: "neowatch", title: text.sites.neowatch, origin: siteOrigin("neowatch") },
+  {
+    id: "neoani",
+    title: text.sites.neoani,
+    origin: siteOrigin("neoani"),
+    initial: "A",
+    badge: text.sites.new,
+  },
+  { id: "neowatch", title: text.sites.neowatch, origin: siteOrigin("neowatch"), initial: "W" },
 ];

@@ -1,13 +1,16 @@
 ---
 import { Icon } from "astro-icon/components";
 import { text } from "../../lib/text";
+
+const button =
+  "grid size-8 place-items-center rounded-sm text-white/70 transition-colors hover:bg-white/12 hover:text-white";
 ---
 
 <div
-  class="absolute top-3 right-3 z-overlay hidden items-center gap-0 rounded-sm bg-elevated p-0.5 shadow-chip lg:flex sm:top-4 sm:right-4 sm:z-30"
+  class="absolute top-3 right-3 z-overlay hidden items-center gap-0.5 rounded-md bg-black/55 p-1 ring-1 ring-white/10 backdrop-blur-md lg:flex"
 >
   <button
-    class="grid size-8 place-items-center rounded-sm text-faint transition-colors hover:bg-surface-hover hover:text-ink"
+    class={button}
     type="button"
     aria-label={text.watch.align}
     title={text.watch.align}
@@ -16,7 +19,7 @@ import { text } from "../../lib/text";
     <Icon name="double-alt-arrow-up-linear" width="15" height="15" />
   </button>
   <button
-    class="group grid size-8 place-items-center rounded-sm text-faint transition-colors hover:bg-surface-hover hover:text-ink"
+    class:list={[button, "group"]}
     type="button"
     aria-label={text.watch.hidePanel}
     title={text.watch.hidePanel}

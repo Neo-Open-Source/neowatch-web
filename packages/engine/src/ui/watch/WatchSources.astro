@@ -28,21 +28,21 @@ const initialTrack = voice[0]?.id ?? subtitle[0]?.id ?? "";
 
 <aside
   id="watch-sources-panel"
-  class="fixed inset-x-0 bottom-0 z-overlay hidden max-h-[80dvh] flex-col overflow-hidden rounded-t-xl border border-line bg-panel shadow-panel lg:static lg:z-auto lg:flex lg:h-[100dvh] lg:max-h-none lg:w-[340px] lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:bg-elevated lg:shadow-none xl:w-[380px]"
+  class="fixed inset-x-0 bottom-0 z-overlay hidden max-h-[80dvh] flex-col overflow-hidden rounded-t-xl border border-line bg-panel shadow-panel lg:static lg:z-auto lg:flex lg:max-h-none lg:min-h-0 lg:w-[340px] lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:bg-elevated lg:shadow-none lg:[contain:size] xl:w-[380px]"
   aria-label={text.watch.sources}
   data-watch-sidebar
 >
   <div class="flex min-h-0 w-full flex-col lg:h-full lg:w-[340px] xl:w-[380px]" data-watch-sidebar-inner>
-    <div class="relative flex h-12 shrink-0 items-center justify-center gap-2 px-10 lg:hidden">
+    <div class="relative flex h-12 shrink-0 items-center justify-center gap-2 border-b border-line px-4 lg:justify-start">
       <Icon name="list-bold" width="20" height="20" class="shrink-0 text-accent" />
       <span class="truncate text-heading font-bold">{text.watch.sources}</span>
       <IconButton
         label={text.search.close}
-        className="absolute top-1/2 right-2 -translate-y-1/2"
+        className="absolute top-1/2 right-2 -translate-y-1/2 lg:hidden"
         dataAttrs={{ "data-watch-close": "" }}
       />
     </div>
-    <div class="flex gap-1.5 overflow-x-auto px-4 pt-1 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div class="flex gap-1.5 overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {
         providers.map((provider, index) => (
           <button
@@ -87,13 +87,19 @@ const initialTrack = voice[0]?.id ?? subtitle[0]?.id ?? "";
             {items.map((item) => (
               <li>
                 <button
-                  class="flex h-11 w-full items-center justify-between gap-3 rounded-sm px-3 text-start text-subtitle text-muted transition-colors hover:bg-surface-hover hover:text-ink aria-pressed:bg-surface-hover aria-pressed:font-semibold aria-pressed:text-ink"
+                  class="group flex h-11 w-full items-center justify-between gap-3 rounded-sm px-3 text-start text-subtitle text-muted transition-colors hover:bg-surface-hover hover:text-ink aria-pressed:bg-surface-hover aria-pressed:font-semibold aria-pressed:text-ink"
                   type="button"
                   aria-pressed={item.id === initialTrack}
                   data-watch-track={item.id}
                   data-urls={JSON.stringify(item.urls)}
                 >
                   <span class="min-w-0 truncate">{item.label}</span>
+                  <Icon
+                    name="check-bold"
+                    width="14"
+                    height="14"
+                    class="hidden shrink-0 text-accent-text group-aria-pressed:block"
+                  />
                 </button>
               </li>
             ))}

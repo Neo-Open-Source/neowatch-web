@@ -62,6 +62,7 @@ export const text = {
     notifications: "Уведомления",
   },
   sites: {
+    title: "Сайты",
     switch: "Переключить сайт",
     neoani: "NeoAni",
     neowatch: "NeoWatch",

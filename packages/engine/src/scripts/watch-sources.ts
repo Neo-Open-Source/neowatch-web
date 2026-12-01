@@ -41,10 +41,7 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
 
   const renderTabs = (): void => {
     for (const button of tabButtons) {
-      const on = button.dataset.watchTab === kind;
-      button.setAttribute("aria-pressed", String(on));
-      button.classList.toggle("text-accent", on);
-      button.classList.toggle("text-muted", !on);
+      button.setAttribute("aria-pressed", String(button.dataset.watchTab === kind));
     }
     for (const list of lists) list.hidden = list.dataset.watchList !== kind;
   };

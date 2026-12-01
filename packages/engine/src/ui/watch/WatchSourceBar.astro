@@ -20,7 +20,7 @@ const initialTrack = voice[0] ?? subtitle[0];
 const initialProvider = providers[0];
 ---
 
-<div class="flex items-center gap-2 border-b border-line bg-elevated px-4 py-2 lg:hidden">
+<div class="flex items-center gap-2 border-b border-line bg-elevated px-3 py-2 lg:hidden">
   <WatchEpisodeNav
     slug={slug}
     season={season}
@@ -29,19 +29,22 @@ const initialProvider = providers[0];
     variant="prev"
   />
   <button
-    class="flex h-10 min-w-0 flex-1 items-center justify-between gap-3 rounded-sm bg-surface px-3 text-start transition-colors hover:bg-surface-hover"
+    class="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-sm bg-surface px-3 py-1 text-start transition-colors hover:bg-surface-hover"
     type="button"
     aria-controls="watch-sources-panel"
     data-watch-panel-toggle
   >
-    <span class="min-w-0 truncate text-ui font-semibold text-ink" data-watch-current-track>
-      {initialTrack?.label ?? ""}
+    <span class="min-w-0 flex-1">
+      <span class="block truncate text-ui font-semibold text-ink" data-watch-current-track>
+        {initialTrack?.label ?? ""}
+      </span>
+      <span class="mt-0.5 flex items-center gap-1 text-caption text-muted">
+        <span class="truncate">{`${text.watch.episode} ${episode ?? episodeNumbers[0] ?? 1}`}</span>
+        <span class="text-faint">·</span>
+        <span class="truncate" data-watch-current-source>{initialProvider?.label ?? ""}</span>
+      </span>
     </span>
-    <span class="flex shrink-0 items-center gap-1.5 text-meta text-muted">
-      <span>{text.watch.episode} {episode ?? episodeNumbers[0] ?? 1}</span>
-      <span data-watch-current-source>{initialProvider?.label ?? ""}</span>
-      <Icon name="list-bold" width="16" height="16" />
-    </span>
+    <Icon name="list-bold" width="16" height="16" class="shrink-0 text-faint" />
   </button>
   <WatchEpisodeNav
     slug={slug}

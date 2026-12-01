@@ -15,12 +15,33 @@ export interface WatchEpisodeView {
 
 interface Props {
   episodes: WatchEpisodeView[];
+  slug: string;
+  season: number | null;
+  current?: number | null | undefined;
 }
 
-const { episodes } = Astro.props;
+const { episodes, slug, season, current } = Astro.props;
+const active = current ?? episodes[0]?.number ?? null;
+
+const href = (number: number): string => {
+  const params = new URLSearchParams();
+  if (season !== null) params.set("season", String(season));
+  params.set("episode", String(number));
+  return `/watch/${slug}?${params.toString()}#player`;
+};
+
+const card = "group block w-[220px] text-start";
+const thumb =
+  "relative grid aspect-video w-full place-items-center overflow-hidden rounded-poster bg-surface text-muted ring-1 ring-inset ring-transparent transition-[background-color,box-shadow] group-hover:bg-surface-hover group-focus-visible:ring-accent group-aria-[current=page]:ring-2 group-aria-[current=page]:ring-accent";
+const label =
+  "mt-2 block truncate text-ui text-muted transition-colors group-aria-[current=page]:font-semibold group-aria-[current=page]:text-accent-text";
 ---
 
 <section class="bg-bg px-4 py-5 sm:px-6" aria-label={text.watch.episodes}>
+  <div class="mb-3 flex items-baseline justify-between gap-3">
+    <h2 class="text-heading font-bold text-ink">{text.watch.episodes}</h2>
+    <span class="text-meta text-muted">{episodes.length}</span>
+  </div>
   <div class="group/carousel relative -mx-4 sm:-mx-6">
     <CarouselArrow side="prev" offset={arrowOffset} data-watch-episode-prev hidden />
     <ul
@@ -30,15 +51,16 @@ const { episodes } = Astro.props;
       {
         episodes.map((episode) => (
           <li class="shrink-0">
-            <button
-              class="group w-[220px] text-start disabled:cursor-not-allowed"
-              type="button"
-              disabled={!episode.available}
+            <a
+              class:list={[card, !episode.available && "pointer-events-none opacity-35"]}
+              href={episode.available ? href(episode.number) : undefined}
+              tabindex={episode.available ? undefined : -1}
+              aria-disabled={episode.available ? undefined : "true"}
+              aria-current={episode.number === active ? "page" : undefined}
               aria-label={`${text.watch.episode} ${episode.number}${episode.available ? "" : `, ${text.watch.unavailable}`}`}
-              aria-pressed={episode.number === 1}
               data-watch-episode={episode.number}
             >
-              <span class="grid aspect-video w-full place-items-center overflow-hidden rounded-poster bg-surface text-muted transition-colors group-enabled:group-hover:bg-surface-hover group-aria-pressed:bg-surface-hover group-aria-pressed:text-ink group-disabled:opacity-35">
+              <span class={thumb}>
                 {episode.image ? (
                   <img
                     class="size-full object-cover"
@@ -50,13 +72,18 @@ const { episodes } = Astro.props;
                     loading="lazy"
                   />
                 ) : (
-                  episode.available && <Icon name="play-bold" width="24" height="24" />
+                  <Icon
+                    name="play-bold"
+                    width="24"
+                    height="24"
+                    class="text-faint transition-colors group-hover:text-ink group-aria-[current=page]:text-accent"
+                  />
                 )}
               </span>
-              <span class="block pt-2 text-ui text-muted group-aria-pressed:font-semibold group-aria-pressed:text-ink">
+              <span class={label}>
                 {text.watch.episode} {episode.number}
               </span>
-            </button>
+            </a>
           </li>
         ))
       }
