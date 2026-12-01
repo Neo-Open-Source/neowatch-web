@@ -11,7 +11,7 @@ export default defineConfig({
   output: "static",
   trailingSlash: "never",
   adapter: cloudflare({ imageService: "passthrough" }),
-  integrations: [icon(), neowatch()],
+  integrations: [icon({ iconDir: "../engine/src/icons" }), neowatch()],
   devToolbar: { enabled: false },
   session: false,
   vite: {
