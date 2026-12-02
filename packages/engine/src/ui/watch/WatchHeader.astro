@@ -28,11 +28,11 @@ const { title, meta, rating, votes, poster, slug } = Astro.props;
     poster && (
       <img
         class="aspect-[2/3] h-[56px] shrink-0 rounded-sm bg-skeleton object-cover"
-        src={imageSrc(poster)}
+        src={imageSrc(poster, "detail")}
         alt=""
         width="37"
         height="56"
-      />
+      decoding="async" />
     )
   }
   <div class="min-w-0 flex-1">

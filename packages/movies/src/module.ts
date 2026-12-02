@@ -31,6 +31,7 @@ export const module: ModuleConfig = {
     favorites: false,
     entries: false,
     watch: true,
+    watchProgress: false,
     about: false,
     blog: false,
     privacy: false,

@@ -27,6 +27,7 @@ export interface FeatureFlags {
   favorites: boolean;
   entries: boolean;
   watch: boolean;
+  watchProgress: boolean;
   about: boolean;
   blog: boolean;
   privacy: boolean;

@@ -7,7 +7,6 @@ import { buildMeta } from "@neowatch/engine/lib/seo/head";
 import { text } from "@neowatch/engine/lib/text";
 import { module } from "@neowatch/module";
 import { episodeNumbers as collectEpisodes, playersForSeason } from "@neowatch/engine/lib/episodes";
-import { canonicalTrack } from "@neowatch/engine/lib/tracks";
 
 export const prerender = false;
 
@@ -35,7 +34,7 @@ const season = Number.isFinite(seasonParam)
   : matchingSeasons.length > 0
     ? Math.min(...matchingSeasons)
     : playerSeasons.length > 0
-      ? playerSeasons[playerSeasons.length - 1]
+      ? Math.min(...playerSeasons)
       : null;
 const seasonPlayers = playersForSeason(media?.players ?? [], season ?? null);
 const episodePlayers = Number.isFinite(episodeParam)
@@ -72,7 +71,8 @@ const playedEpisodes = collectEpisodes(seasonPlayers);
 const imageByEpisode = new Map(
   (media?.episodeImages ?? []).flatMap((image) =>
     image.episode === null ||
-    (playedEpisodes.length > 0 && !playedEpisodes.includes(image.episode))
+    (playedEpisodes.length > 0 && !playedEpisodes.includes(image.episode)) ||
+    (season !== null && (image.season ?? 0) !== 0 && image.season !== season)
       ? []
       : [[image.episode, image] as const],
   ),
@@ -85,11 +85,19 @@ const fallbackEpisodes = media?.kind === "movie" ? [] : [1, 2, 3, 4, 5, 6, 7, 8]
 const episodes = (knownEpisodes.length > 0 ? knownEpisodes : fallbackEpisodes).map(
   (number) => ({
     number,
-    image: imageByEpisode.get(number)?.url ?? media?.poster ?? null,
-    original: imageByEpisode.get(number)?.original ?? media?.posterOriginal ?? null,
+    image: imageByEpisode.get(number)?.url ?? media?.banner ?? media?.poster ?? null,
+    original: imageByEpisode.get(number)?.original ?? media?.bannerOriginal ?? media?.posterOriginal ?? null,
     available: true,
   }),
 );
+const seasons = [...playerSeasons].sort((a, b) => a - b);
+const firstEpisode: Record<number, number> = {};
+for (const value of seasons) {
+  const numbers = (media?.players ?? [])
+    .filter((player) => player.season === value && player.episode !== null && player.episode > 0)
+    .map((player) => player.episode as number);
+  firstEpisode[value] = numbers.length > 0 ? Math.min(...numbers) : 1;
+}
 
 const statusLabels: Record<string, string> = {
   ongoing: text.detail.ongoing,
@@ -133,6 +141,8 @@ const meta = buildMeta({
         poster={media.poster ?? undefined}
         slug={slug}
         season={season ?? null}
+        seasons={seasons}
+        firstEpisode={firstEpisode}
         episode={Number.isFinite(episodeParam) ? episodeParam : null}
         providers={providerList}
         tracks={trackList}
