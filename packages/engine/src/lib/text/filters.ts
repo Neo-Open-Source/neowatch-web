@@ -1,0 +1,32 @@
+import { formatLabels } from "./formats";
+
+export const filters = {
+  filter: "Фильтры",
+  any: "Любые",
+  kind: "Тип",
+  formats: Object.values(formatLabels),
+  formatKinds: {
+    tv: "ТВ сериал",
+    movie: "Фильм",
+    ona: "ONA",
+    ova: "OVA",
+    special: "Спешл",
+    short_tv: "Короткий сериал",
+    short_movie: "Короткий фильм",
+  },
+  genres: "Жанры",
+  tags: "Теги",
+  country: "Страна",
+  year: "Год релиза",
+  age: "Возрастной рейтинг",
+  statusTitle: "Статус тайтла",
+  choose: "Выбрать",
+  searchGenres: "Фильтр по жанрам",
+  searchTitle: "Поиск по названию",
+  viewGrid: "Сетка",
+  viewList: "Список",
+  reset: "Сбросить",
+  apply: "Применить",
+  back: "Назад к фильтрам",
+  resetSmall: "сбросить",
+} as const;

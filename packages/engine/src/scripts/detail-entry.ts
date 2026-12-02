@@ -1,20 +1,15 @@
+import { attachStatusSelect } from "../lib/detail/status-select";
 import { bindEach } from "../lib/client/bind";
-import { attachPopover } from "../lib/client/popover";
 import { lockScroll, unlockScroll } from "../lib/client/scroll-lock";
-import { text, type EntryStatus } from "../lib/text";
-import { statusColor } from "../lib/entry-status";
+import {
+  type Entry,
+  type PlanButtonRefs,
+  clearEntry,
+  paintPlanButton,
+  readEntry,
+} from "../lib/detail/entry";
+import type { EntryStatus } from "../lib/text";
 import "./detail/steppers";
-
-interface Entry {
-  status: EntryStatus | null;
-  eps: number;
-  score: number;
-  rewatch: number;
-  started: string;
-  finished: string;
-  notes: string;
-  favorite: boolean;
-}
 
 bindEach<HTMLElement>("[data-detail-entry]", (scope, signal) => {
   const q = <T extends HTMLElement>(name: string): T | null =>
@@ -23,31 +18,19 @@ bindEach<HTMLElement>("[data-detail-entry]", (scope, signal) => {
     document.getElementById(id) as T | null;
 
   const total = Number(scope.dataset.total ?? 0);
-  const status = scope.dataset.entryStatus ?? "";
-
-  const entry: Entry = {
-    status: status ? (status as EntryStatus) : null,
-    eps: Number(scope.dataset.entryEps ?? 0),
-    score: Number(scope.dataset.entryScore ?? 0),
-    rewatch: 0,
-    started: "",
-    finished: "",
-    notes: "",
-    favorite: false,
-  };
+  const entry: Entry = readEntry(scope);
 
   const menu = q<HTMLElement>("plans-menu");
   const plansButton = q<HTMLButtonElement>("plans-button");
   const buttonLabel = q<HTMLElement>("plans-label");
-  const watchProgress = q<HTMLElement>("watch-progress");
   const iconAdd = q<HTMLElement>("icon-add");
   const iconBookmark = q<HTMLElement>("icon-bookmark");
   const removeMenuButton = q<HTMLButtonElement>("entry-remove-menu");
+
   const dialog = q<HTMLDialogElement>("entry-dialog");
   const namesDialog = q<HTMLDialogElement>("names-dialog");
   const commentsDialog = q<HTMLDialogElement>("comments-dialog");
 
-  const statusSelect = scope.querySelector<HTMLElement>("[data-status-select]");
   const scoreInput = byId<HTMLInputElement>("entry-score-input");
   const epsInput = byId<HTMLInputElement>("entry-eps-input");
   const rewatchInput = byId<HTMLInputElement>("entry-rewatch-input");
@@ -58,6 +41,32 @@ bindEach<HTMLElement>("[data-detail-entry]", (scope, signal) => {
   const favoriteButton = q<HTMLButtonElement>("entry-favorite");
   let draftFavorite = false;
 
+  if (!menu || !plansButton || !buttonLabel || !iconAdd || !iconBookmark) return undefined;
+
+  const refs: PlanButtonRefs = {
+    menu,
+    label: buttonLabel,
+    iconAdd,
+    iconBookmark,
+    remove: removeMenuButton,
+    progress: q<HTMLElement>("watch-progress"),
+    total,
+    baseLabel: buttonLabel.textContent ?? "",
+  };
+  const renderEntry = (): void => paintPlanButton(refs, entry);
+
+  const statusRoot = scope.querySelector<HTMLElement>("[data-status-select]");
+  const statusSelect = statusRoot
+    ? attachStatusSelect({
+        root: statusRoot,
+        signal,
+        get: () => entry.status,
+        set: (status) => {
+          entry.status = status;
+        },
+      })
+    : null;
+
   const setLikePressed = (button: HTMLButtonElement | null): void => {
     if (!button) return;
     const on = button === favoriteButton ? draftFavorite : entry.favorite;
@@ -65,95 +74,8 @@ bindEach<HTMLElement>("[data-detail-entry]", (scope, signal) => {
     button.classList.toggle("text-danger", on);
   };
 
-  if (!menu || !plansButton || !buttonLabel || !watchProgress || !iconAdd || !iconBookmark)
-    return undefined;
-
-  const planLabel = buttonLabel.textContent ?? "";
-  let menuOpen = false;
-
-  const renderEntry = (): void => {
-    const has = entry.status !== null;
-    iconAdd.classList.toggle("hidden", has);
-    iconBookmark.classList.toggle("hidden", !has);
-    for (const color of Object.values(statusColor)) iconBookmark.classList.remove(color);
-    if (entry.status) iconBookmark.classList.add(statusColor[entry.status]);
-    buttonLabel.textContent = has
-      ? (menu.querySelector<HTMLElement>(`[data-status="${entry.status}"]`)?.textContent?.trim() ?? "")
-      : planLabel;
-    for (const color of Object.values(statusColor)) buttonLabel.classList.remove(color);
-    if (has && entry.status) buttonLabel.classList.add(statusColor[entry.status]);
-    watchProgress.classList.toggle("hidden", total === 0);
-    watchProgress.textContent = total > 0 ? `${entry.eps} / ${total}` : "";
-    removeMenuButton?.classList.toggle("hidden", !has);
-    removeMenuButton?.classList.toggle("flex", has);
-    for (const item of menu.querySelectorAll<HTMLElement>("[data-status]")) {
-      item.classList.toggle("text-ink", item.dataset.status === entry.status);
-    }
-  };
-
-  const statusTrigger = statusSelect?.querySelector<HTMLButtonElement>("[data-status-trigger]");
-  const statusLabel = statusSelect?.querySelector<HTMLElement>("[data-status-label]");
-  const statusList = statusSelect?.querySelector<HTMLElement>("[data-status-list]");
-  const statusOptions = statusList
-    ? [...statusList.querySelectorAll<HTMLButtonElement>("[data-status-option]")]
-    : [];
-
-  const syncStatus = (): void => {
-    if (!statusSelect || !statusLabel) return;
-    const active = statusOptions.find(
-      (option) => (option.dataset.statusOption || null) === entry.status,
-    );
-    statusLabel.textContent =
-      active?.textContent?.replace(/\s+/g, " ").trim() ?? text.detail.choose;
-    for (const option of statusOptions) {
-      const isActive = (option.dataset.statusOption || null) === entry.status;
-      option.setAttribute("aria-selected", String(isActive));
-      option.classList.toggle("text-ink", isActive);
-      option.querySelector<HTMLElement>("[data-check]")?.classList.toggle("hidden", !isActive);
-    }
-    statusSelect.dataset.value = entry.status ?? "";
-  };
-
-  const syncStatusWidth = (): void => {
-    if (!statusTrigger || !statusList) return;
-    statusList.style.setProperty(
-      "--nw-select-w",
-      `${Math.round(statusTrigger.getBoundingClientRect().width)}px`,
-    );
-  };
-
-  const statusPopover =
-    statusTrigger && statusList
-      ? attachPopover({
-          trigger: statusTrigger,
-          panel: statusList,
-          signal,
-          items: () => statusOptions,
-          beforeOpen: syncStatusWidth,
-        })
-      : null;
-
-  window.addEventListener(
-    "resize",
-    () => {
-      if (statusPopover?.isOpen()) {
-        syncStatusWidth();
-        statusPopover.reposition();
-      }
-    },
-    { signal },
-  );
-
-  for (const option of statusOptions) {
-    option.addEventListener("click", () => {
-      entry.status = (option.dataset.statusOption || null) as EntryStatus | null;
-      syncStatus();
-      statusPopover?.close();
-    });
-  }
-
   const syncControls = (): void => {
-    if (statusSelect) syncStatus();
+    statusSelect?.sync();
     if (scoreInput) scoreInput.value = String(entry.score);
     if (epsInput) epsInput.value = String(entry.eps);
     if (rewatchInput) rewatchInput.value = String(entry.rewatch);
@@ -167,6 +89,7 @@ bindEach<HTMLElement>("[data-detail-entry]", (scope, signal) => {
     setLikePressed(favoriteButton);
   };
 
+  let menuOpen = false;
   const setMenuOpen = (next: boolean): void => {
     menuOpen = next;
     menu.dataset.open = String(next);
@@ -182,13 +105,6 @@ bindEach<HTMLElement>("[data-detail-entry]", (scope, signal) => {
     lockScroll();
     target.showModal();
     target.scrollTop = 0;
-  };
-
-  const clearEntry = (): void => {
-    entry.status = null;
-    entry.eps = 0;
-    entry.score = 0;
-    renderEntry();
   };
 
   for (const target of [dialog, namesDialog, commentsDialog]) {
@@ -217,7 +133,8 @@ bindEach<HTMLElement>("[data-detail-entry]", (scope, signal) => {
     openDialog(dialog);
   });
   removeMenuButton?.addEventListener("click", () => {
-    clearEntry();
+    clearEntry(entry);
+    renderEntry();
     setMenuOpen(false);
   });
 
@@ -244,7 +161,7 @@ bindEach<HTMLElement>("[data-detail-entry]", (scope, signal) => {
   });
 
   q("entry-save")?.addEventListener("click", () => {
-    entry.status = (statusSelect?.dataset.value || null) as EntryStatus | null;
+    entry.status = (statusRoot?.dataset.value || null) as EntryStatus | null;
     entry.score = Math.min(10, Math.max(0, Number(scoreInput?.value) || 0));
     entry.eps = Math.max(0, Number(epsInput?.value) || 0);
     if (total) entry.eps = Math.min(entry.eps, total);
@@ -258,7 +175,8 @@ bindEach<HTMLElement>("[data-detail-entry]", (scope, signal) => {
     dialog?.close();
   });
   q("entry-remove")?.addEventListener("click", () => {
-    clearEntry();
+    clearEntry(entry);
+    renderEntry();
     dialog?.close();
   });
   q("entry-close")?.addEventListener("click", () => dialog?.close());

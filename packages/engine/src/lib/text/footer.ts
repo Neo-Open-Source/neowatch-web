@@ -1,0 +1,15 @@
+export const footer = {
+  ecosystem: "Наши ресурсы",
+  community: "Сообщество",
+  legal: "Информация",
+  about: "О нас",
+  tos: "Пользовательское соглашение",
+  blog: "Блог",
+  api: "API",
+  id: "Neo ID",
+  telegram: "Telegram",
+  source: "Исходный код",
+  privacy: "Политика конфиденциальности",
+  copyright: "Neo-Open-Source",
+  build: "build",
+} as const;

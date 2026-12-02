@@ -1,0 +1,16 @@
+export const watch = {
+  back: "Назад",
+  player: "Плеер",
+  dubbing: "Озвучка",
+  subtitles: "Субтитры",
+  episode: "Серия",
+  episodes: "Серии",
+  season: "Сезон",
+  seasons: "Сезоны",
+  unavailable: "Серия пока недоступна",
+  videoSoon: "Видео появится после подключения источника",
+  align: "Выровнять по верху",
+  hidePanel: "Скрыть панель",
+  showPanel: "Показать панель",
+  sources: "Источники",
+} as const;

@@ -4,11 +4,10 @@ import DetailView from "@neowatch/engine/views/DetailView.astro";
 import type { DetailData } from "@neowatch/engine/data/types";
 import { buildId } from "@neowatch/engine/lib/config";
 import { requestContext } from "@neowatch/engine/lib/context";
-import { formatLabel, text } from "@neowatch/engine/lib/text";
-import type { PosterItem } from "@neowatch/engine/lib/poster-item";
+import { buildDetailData } from "@neowatch/engine/lib/detail/data";
 import { mediaId } from "@neowatch/engine/lib/media-url";
-import { episodeNumbers, playersForSeason } from "@neowatch/engine/lib/episodes";
 import { buildMeta } from "@neowatch/engine/lib/seo/head";
+import { text } from "@neowatch/engine/lib/text";
 import { module } from "@neowatch/module";
 
 export const prerender = false;
@@ -18,158 +17,25 @@ const slug = Astro.params.slug ?? "";
 const id = mediaId(slug);
 const media = id ? await api.catalog.media(id).catch(() => null) : null;
 
-const statusLabels: Record<string, string> = {
-  ongoing: text.detail.ongoing,
-  released: text.detail.released,
-  anons: text.detail.anons,
-};
-const allPlayers = media?.players ?? [];
-const seasonParam = Number.parseInt(Astro.url.searchParams.get("season") ?? "", 10);
-const seasons = [...new Set(allPlayers.flatMap((player) => (player.season === null ? [] : [player.season])))];
-const season = Number.isFinite(seasonParam)
-  ? seasonParam
-  : seasons.length > 0
-    ? seasons[seasons.length - 1]
-    : null;
-const seasonPlayers = playersForSeason(allPlayers, season ?? null);
-const episodes = episodeNumbers(seasonPlayers);
-const totalEpisodes = episodes.length > 0 ? episodes[episodes.length - 1] ?? 0 : 0;
-const episodeMinutes =
-  media?.runtime && totalEpisodes > 0 ? Math.round(media.runtime / totalEpisodes / 60) : null;
-const originalTitle =
-  media?.originalTitle ??
-  media?.aliases.find((alias) => /[^\u0000-\u007f]/.test(alias) && !/[а-яё]/i.test(alias)) ??
-  "";
-const type = media ? formatLabel(media.format, text.kinds[media.kind as keyof typeof text.kinds]) : "";
-const currentYear = new Date().getFullYear();
 const franchiseEntries = media?.franchise?.entries.slice(0, 12) ?? [];
-const yaniIds = franchiseEntries
-  .map((entry) => entry.externalIds.yani)
-  .filter((id): id is number => id !== null);
-const franchiseItems = await api.catalog.externals(
+const franchise = await api.catalog.externals(
   "yani",
-  yaniIds,
+  franchiseEntries.flatMap((entry) => (entry.externalIds.yani === null ? [] : [entry.externalIds.yani])),
   franchiseEntries.map((entry) => entry.title),
 );
-const franchiseByYani = new Map(
-  franchiseItems.map((item) => [item.externalIds.yani, item]),
-);
-const franchiseByTitle = new Map(
-  franchiseItems.map((item) => [item.title.toLowerCase(), item]),
-);
-const franchiseCards: PosterItem[] = franchiseEntries.flatMap((entry) => {
-  const source =
-    (entry.externalIds.yani === null ? undefined : franchiseByYani.get(entry.externalIds.yani)) ??
-    franchiseByTitle.get(entry.title.toLowerCase());
-  const year = source?.year ?? entry.year;
-  if (year !== null && year > currentYear) return [];
-  const poster = source?.poster ?? entry.poster;
-  if (poster === null) return [];
-  const yaniId = entry.externalIds.yani;
-  return [
-    {
-      key: source ? String(source.id) : String(yaniId ?? 0),
-      id: source?.id ?? 0,
-      kind: source?.kind ?? "anime",
-      format: source?.format ?? null,
-      title: entry.title,
-      titleEnglish: null,
-      titleOriginal: null,
-      year,
-      poster,
-      posterOriginal: source?.posterOriginal ?? entry.posterOriginal ?? undefined,
-      rating: source?.rating ?? 0,
-      genresRu: [],
-      ageRating: null,
-      description: null,
-      badge: entry.relation ?? undefined,
-      rank: entry.position,
-      plainRank: true,
-      href: source ? undefined : `/catalog?q=${encodeURIComponent(entry.title)}`,
-      available: true,
-    },
-  ];
-});
-const similarItems = id ? await api.catalog.similar(id).catch(() => []) : [];
-const similar: PosterItem[] = similarItems.map((item) => ({
-  key: String(item.id),
-  id: item.id,
-  kind: item.kind,
-  format: item.format,
-  title: item.title,
-  titleEnglish: null,
-  titleOriginal: null,
-  year: item.year,
-  poster: item.poster,
-  posterOriginal: item.posterOriginal,
-  rating: item.rating ?? 0,
-  genresRu: item.genres,
-  ageRating: null,
-  description: null,
-  available: true,
-}));
+const similar = id ? await api.catalog.similar(id).catch(() => []) : [];
 
-const detail: DetailData | null = media
-  ? {
-      id: id ?? "",
-      title: media.title,
-      titleOriginal: originalTitle,
-      poster: media.poster ?? undefined,
-      posterOriginal: media.posterOriginal ?? undefined,
-      banner: media.banner ?? undefined,
-      bannerOriginal: media.bannerOriginal ?? undefined,
-      rating: media.rating ?? 0,
-      votes: new Intl.NumberFormat("ru-RU").format(media.votes ?? 0),
-      votesCount: media.votes ?? 0,
-      ageRating: media.ageRating ?? undefined,
-      entry: null,
-      progress: { done: 0, total: totalEpisodes },
-      names: {
-        ru: media.title,
-        en: media.titleEn ?? media.aliases[0] ?? "",
-        uk: media.titleUk ?? "",
-        original: originalTitle,
-        alternatives: media.aliases.filter(
-          (alias) => alias !== media.titleEn && alias !== media.titleUk,
-        ),
-      },
-      info: [
-        [text.filters.kind, type],
-        [text.detail.year, media.year ? String(media.year) : ""],
-        [text.detail.status, statusLabels[media.status] ?? media.status],
-        [text.detail.ageRatingLabel, media.ageRating ?? ""],
-        [text.detail.episodeDuration, episodeMinutes ? `${episodeMinutes} мин` : ""],
-        [text.detail.episodesCount, totalEpisodes ? String(totalEpisodes) : ""],
-      ].filter((pair): pair is [string, string] => pair[1] !== ""),
-      tags: media.genres,
-      description: media.description ?? "",
-      related: [],
-      franchiseCards,
-      similar,
-      mainChars: media.characters
-        .filter((character) => character.role === "main")
-        .map((character) => ({
-          name: character.russian ?? character.name,
-          role: text.detail.roleMain,
-          va: character.seiyuu ?? "",
-          image: character.image,
-          imageOriginal: character.imageOriginal ?? undefined,
-          vaImage: character.vaImage ?? undefined,
-          vaImageOriginal: character.vaImageOriginal ?? undefined,
-        })),
-      sideChars: media.characters
-        .filter((character) => character.role === "support")
-        .map((character) => ({
-          name: character.russian ?? character.name,
-          role: text.detail.roleSupport,
-          va: character.seiyuu ?? "",
-          image: character.image,
-          imageOriginal: character.imageOriginal ?? undefined,
-          vaImage: character.vaImage ?? undefined,
-          vaImageOriginal: character.vaImageOriginal ?? undefined,
-        })),
-    }
-  : null;
+const detail: DetailData | null =
+  media && id
+    ? buildDetailData({
+        id,
+        media,
+        seasonParam: Number.parseInt(Astro.url.searchParams.get("season") ?? "", 10),
+        similar,
+        franchise,
+        now: Date.now(),
+      })
+    : null;
 
 if (!detail) Astro.response.status = 404;
 

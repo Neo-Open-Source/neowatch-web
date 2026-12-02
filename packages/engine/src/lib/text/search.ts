@@ -1,0 +1,18 @@
+export const search = {
+  placeholder: "Фильмы, сериалы, аниме, дорамы",
+  startTyping: "Начните вводить название",
+  loading: "Ищем…",
+  empty: "Ничего не найдено",
+  error: "Не удалось выполнить поиск",
+  clear: "Очистить",
+  close: "Закрыть",
+  all: "Все",
+  hintSelect: "открыть",
+  hintNavigate: "навигация",
+  hintClose: "закрыть",
+  history: "История поиска",
+  clearHistory: "Очистить",
+  removeHistory: "Удалить из истории",
+  removeRecent: "Удалить из последних",
+  recent: "Последние открытия",
+} as const;

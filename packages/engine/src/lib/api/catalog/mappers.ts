@@ -1,0 +1,39 @@
+import type { PosterItem } from "../../poster-item";
+import { text } from "../../text";
+import type { FeedItem } from "./types";
+
+export function badgeFor(item: FeedItem): string | undefined {
+  const addedFirst = item.addedFrom ?? null;
+  const addedLast = item.addedTo ?? null;
+  const first = addedFirst ?? item.firstEpisode ?? null;
+  const last = addedLast ?? item.lastEpisode ?? null;
+  if (last === null) return undefined;
+  if (first !== null && first < last) return `${text.calendar.episodes} ${first}-${last}`;
+  return `${text.calendar.episode} ${last}`;
+}
+
+export function toPosterItem(item: FeedItem): PosterItem {
+  return {
+    key: String(item.id),
+    id: item.id,
+    kind: item.kind,
+    format: item.format,
+    title: item.title,
+    titleOriginal: item.originalTitle,
+    titleEnglish: null,
+    year: item.year,
+    poster: item.poster,
+    posterOriginal: item.posterOriginal,
+    rating: item.rating ?? 0,
+    genresRu: item.genres,
+    ageRating: item.ageRating,
+    description: item.description,
+    badge: badgeFor(item),
+    addedAt: item.addedAt,
+    lastEpisode: item.lastEpisode,
+    firstEpisode: item.firstEpisode,
+    addedFrom: item.addedFrom,
+    addedTo: item.addedTo,
+    available: true,
+  };
+}
