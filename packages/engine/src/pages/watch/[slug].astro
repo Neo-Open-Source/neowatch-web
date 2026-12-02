@@ -48,9 +48,11 @@ const orderedPlayers = [...selectedPlayers].sort(
 );
 const providers = new Map<string, string>();
 for (const player of orderedPlayers) {
-  const label = cleanLabel(player.translation.trim() || "Озвучка");
-  const kind = isSubtitle(label) ? "subtitle" : "voice";
   const providerId = (player.provider || "YummyTV").replace(/^Плеер\s+/i, "");
+  const raw = player.translation.trim();
+  const label =
+    raw === "" || /^(озвучка|дубляж)$/i.test(raw) ? providerId : cleanLabel(raw);
+  const kind = isSubtitle(label) ? "subtitle" : "voice";
   const key = `${kind}:${label.toLocaleLowerCase("ru")}`;
   let track = tracks.get(key);
   if (track === undefined) {

@@ -24,16 +24,19 @@ const { providers, tracks } = Astro.props;
 const voice = tracks.filter((track) => track.kind === "voice");
 const subtitle = tracks.filter((track) => track.kind === "subtitle");
 const initialTrack = voice[0]?.id ?? subtitle[0]?.id ?? "";
+const groups = ([["voice", voice], ["subtitle", subtitle]] as const).filter(([, items]) => items.length > 0);
+const initialKind = groups[0]?.[0] ?? "voice";
+const showTabs = groups.length > 1;
 ---
 
 <aside
   id="watch-sources-panel"
-  class="fixed inset-x-0 bottom-0 z-overlay hidden max-h-[80dvh] flex-col overflow-hidden rounded-t-xl border border-line bg-panel shadow-panel lg:static lg:z-auto lg:flex lg:max-h-none lg:min-h-0 lg:w-[340px] lg:rounded-none lg:border-y-0 lg:border-r-0 lg:border-l lg:bg-elevated lg:shadow-none lg:[contain:size] xl:w-[380px]"
+  class="fixed inset-x-0 bottom-0 z-overlay hidden max-h-[80dvh] flex-col overflow-hidden rounded-t-xl border border-line bg-panel shadow-panel lg:static lg:z-auto lg:flex lg:max-h-none lg:min-h-0 lg:w-[340px] lg:rounded-none lg:border-0 lg:bg-elevated lg:shadow-none lg:[contain:size] xl:w-[380px]"
   aria-label={text.watch.sources}
   data-watch-sidebar
 >
   <div class="flex min-h-0 w-full flex-col lg:h-full lg:w-[340px] xl:w-[380px]" data-watch-sidebar-inner>
-    <div class="relative flex h-12 shrink-0 items-center justify-center gap-2 border-b border-line px-4">
+    <div class="relative flex h-11 shrink-0 items-center justify-center gap-2 px-4">
       <Icon name="list-bold" width="20" height="20" class="shrink-0 text-accent" />
       <span class="truncate text-heading font-bold">{text.watch.sources}</span>
       <IconButton
@@ -57,7 +60,7 @@ const initialTrack = voice[0]?.id ?? subtitle[0]?.id ?? "";
       }
     </div>
     <div class="flex min-h-0 flex-1 flex-col">
-      <div class="flex items-center gap-4 border-b border-line px-3" role="group" aria-label={text.watch.sources}>
+      <div class="flex items-center gap-4 px-3" role="group" aria-label={text.watch.sources} hidden={!showTabs}>
         <button
           class="relative h-10 text-ui font-medium text-muted transition-colors hover:text-ink aria-pressed:text-accent aria-pressed:after:absolute aria-pressed:after:inset-x-0 aria-pressed:after:bottom-0 aria-pressed:after:h-0.5 aria-pressed:after:bg-accent"
           type="button"
@@ -82,7 +85,7 @@ const initialTrack = voice[0]?.id ?? subtitle[0]?.id ?? "";
           <ul
             class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             data-watch-list={tab}
-            hidden={tab !== "voice"}
+            hidden={showTabs && tab !== initialKind}
           >
             {items.map((item) => (
               <li>

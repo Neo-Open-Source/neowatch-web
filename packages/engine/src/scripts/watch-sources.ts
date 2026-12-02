@@ -15,7 +15,8 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
     sourceButtons[0]?.dataset.watchSource ??
     "";
   let selectedTrack = trackButtons.find((button) => button.getAttribute("aria-pressed") === "true")?.dataset.watchTrack ?? "";
-  let kind: Tab = "voice";
+  let kind: Tab =
+    lists.find((list) => !list.hidden)?.dataset.watchList === "subtitle" ? "subtitle" : "voice";
 
   const urlsFor = (button: HTMLButtonElement | undefined): Record<string, string> => {
     if (button === undefined) return {};
