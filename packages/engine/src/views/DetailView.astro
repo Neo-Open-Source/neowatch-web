@@ -78,6 +78,7 @@ const charactersOnly = props.section === "characters";
                   side={props.sideChars}
                   allHref={`${mediaUrl(props.id, props.title)}?section=characters#characters`}
                   plainMobile
+                  island
                 />
               )}
               {props.similar.length > 0 && <DetailSimilarRail title={text.detail.similar} icon="layers-bold" cards={props.similar} plainMobile />}
