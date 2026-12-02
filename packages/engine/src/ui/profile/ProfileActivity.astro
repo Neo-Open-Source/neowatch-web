@@ -20,7 +20,7 @@ const { profile } = Astro.props;
             alt=""
             width="50"
             height="70"
-          />
+          decoding="async" />
         ) : (
           <span class="grid h-full w-full place-items-center rounded-l-md rounded-r-none bg-surface text-meta font-semibold text-muted">
             {item.title.slice(0, 1)}

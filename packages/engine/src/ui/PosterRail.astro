@@ -24,7 +24,7 @@ const {
 
 <Carousel>
   {
-    cards.map((card) => (
+    cards.map((card, index) => (
       <PosterCard
         card={card}
         favorite={favorites.has(card.key)}
@@ -33,6 +33,7 @@ const {
         showRating={showRating}
         showFavorite={showFavorite}
         href={card.href}
+        priority={index < 3}
       />
     ))
   }

@@ -29,14 +29,14 @@ const meta = [
       card.poster ? (
         <img
           class="aspect-[5/7] w-full object-cover"
-          src={imageSrc(card.poster)}
+          src={imageSrc(card.poster, "card")}
           data-fallback={card.posterOriginal ?? undefined}
           alt=""
           width="150"
           height="210"
           loading="lazy"
           data-card-poster
-        />
+        decoding="async" />
       ) : (
         <div class="aspect-[5/7] w-full" />
       )

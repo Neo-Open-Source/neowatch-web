@@ -34,7 +34,7 @@ const items = account
   >
     {
       avatarSrc ? (
-        <img class="size-7 rounded-md bg-surface object-cover" src={avatarSrc} alt="" width="28" height="28" />
+        <img class="size-7 rounded-md bg-surface object-cover" src={avatarSrc} alt="" width="28" height="28" decoding="async" />
       ) : (
         <Icon name="user-bold" width="18" height="18" />
       )

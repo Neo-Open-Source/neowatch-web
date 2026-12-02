@@ -17,12 +17,12 @@ const { title, poster, posterOriginal, rating } = Astro.props;
     poster ? (
       <img
         class="aspect-[5/7] w-full object-cover"
-        src={imageSrc(poster)}
+        src={imageSrc(poster, "detail")}
         data-fallback={posterOriginal}
         alt={title}
         width="260"
         height="364"
-      />
+      decoding="async" />
     ) : (
       <div class="aspect-[5/7] w-full" />
     )

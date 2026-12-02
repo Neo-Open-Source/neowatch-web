@@ -15,12 +15,14 @@ const { banner, bannerOriginal, poster } = Astro.props;
     banner ? (
       <img
         class="absolute inset-0 h-full w-full object-cover"
-        src={imageSrc(banner)}
+        src={imageSrc(banner, "full")}
         data-fallback={bannerOriginal}
         alt=""
         width="1400"
         height="288"
         loading="eager"
+        decoding="async"
+        fetchpriority="high"
       />
     ) : (
       <div class="absolute inset-0 bg-surface" aria-hidden="true">
@@ -28,11 +30,12 @@ const { banner, bannerOriginal, poster } = Astro.props;
           poster ? (
             <img
               class="size-full scale-110 object-cover opacity-30 blur-xl"
-              src={imageSrc(poster)}
+              src={imageSrc(poster, "detail")}
               alt=""
               width="600"
               height="900"
               loading="eager"
+              decoding="async"
             />
           ) : null
         }

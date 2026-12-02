@@ -26,13 +26,13 @@ const { items, limit = 8 } = Astro.props;
             {item.poster ? (
               <img
                 class="aspect-[var(--nw-poster-ratio)] w-[88px] shrink-0 rounded-poster object-cover sm:w-[104px]"
-                src={imageSrc(item.poster)}
+                src={imageSrc(item.poster, "thumb")}
                 data-fallback={item.posterOriginal ?? undefined}
                 alt=""
                 width="104"
                 height="146"
                 loading="lazy"
-              />
+              decoding="async" />
             ) : (
               <span class="aspect-[var(--nw-poster-ratio)] w-[88px] shrink-0 rounded-poster bg-skeleton sm:w-[104px]" />
             )}

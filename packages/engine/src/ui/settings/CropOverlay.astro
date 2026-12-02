@@ -20,7 +20,7 @@ const zoomClass = "grid size-10 place-items-center rounded-sm bg-elevated text-i
   <div class="flex min-h-0 flex-1 items-center justify-center p-4" data-crop-scrim>
     <div class="relative touch-none select-none" style={areaStyle} data-crop-area>
       <div class="absolute inset-0 overflow-hidden rounded-md bg-surface">
-        <img class="pointer-events-none absolute max-w-none" alt="" draggable="false" data-crop-img />
+        <img class="pointer-events-none absolute max-w-none" alt="" draggable="false" data-crop-img decoding="async" />
         <span
           class="pointer-events-none absolute rounded-md [box-shadow:0_0_0_9999px_var(--nw-scrim)]"
           data-crop-dim

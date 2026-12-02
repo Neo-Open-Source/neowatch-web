@@ -27,13 +27,13 @@ const { collection } = Astro.props;
               index === 1 && "z-10",
               index === 2 && "-ml-5 rotate-6",
             ]}
-            src={imageSrc(cover)}
+            src={imageSrc(cover, "thumb")}
             data-fallback={collection.coversOriginal?.[index]}
             alt=""
             width="44"
             height="56"
             loading="lazy"
-          />
+          decoding="async" />
         ))}
       </span>
     </a>

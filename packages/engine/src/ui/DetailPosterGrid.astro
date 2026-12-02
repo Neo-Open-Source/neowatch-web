@@ -29,13 +29,13 @@ const { title, icon, items, plainMobile = false } = Astro.props;
               {item.poster ? (
                 <img
                   class="aspect-[5/7] w-full object-cover transition-opacity group-hover/card:opacity-90"
-                  src={imageSrc(item.poster)}
+                  src={imageSrc(item.poster, "card")}
                   data-fallback={item.posterOriginal ?? undefined}
                   alt=""
                   width="200"
                   height="280"
                   loading="lazy"
-                />
+                decoding="async" />
               ) : (
                 <div class="aspect-[5/7] w-full" />
               )}

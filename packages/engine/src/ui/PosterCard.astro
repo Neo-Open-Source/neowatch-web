@@ -16,6 +16,7 @@ interface Props {
   showRating?: boolean;
   showFavorite?: boolean;
   href?: string | undefined;
+  priority?: boolean;
 }
 
 const {
@@ -27,6 +28,7 @@ const {
   showRating = true,
   showFavorite = true,
   href: hrefOverride,
+  priority = false,
 } = Astro.props;
 const cardRank = rank ?? card.rank;
 const cardBadge = card.badge ?? badge;
@@ -56,14 +58,15 @@ const meta = showKind
         card.poster ? (
           <img
             class="aspect-[5/7] w-full object-cover transition-opacity group-hover/card:opacity-90"
-            src={imageSrc(card.poster)}
+            src={imageSrc(card.poster, "card")}
             data-fallback={card.posterOriginal ?? undefined}
             alt=""
             width="200"
             height="280"
-            loading="lazy"
+            loading={priority ? "eager" : "lazy"}
+            fetchpriority={priority ? "high" : undefined}
             data-card-poster
-          />
+          decoding="async" />
         ) : (
           <div class="aspect-[5/7] w-full" />
         )
