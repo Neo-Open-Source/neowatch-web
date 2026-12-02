@@ -15,43 +15,62 @@ if (active === undefined) throw new Error("SiteSwitcher: current site is not con
 
 <div class="relative shrink-0" data-site-switcher>
   <button
-    class="inline-flex h-9 items-center gap-2 rounded-md px-2.5 text-muted transition-colors hover:bg-surface-hover hover:text-ink aria-expanded:bg-surface-hover aria-expanded:text-ink"
+    class="group inline-flex h-[var(--nw-header-height)] items-center gap-2 rounded-sm px-1.5 transition-colors hover:bg-surface-hover aria-expanded:bg-surface-hover"
     type="button"
     data-site-trigger
     aria-haspopup="menu"
     aria-expanded="false"
     aria-label={`${text.sites.switch}: ${active.title}`}
   >
-    <span class="size-2 shrink-0 rounded-full" style={`background:${active.color}`} />
-    <span class="text-ui font-semibold">{active.title}</span>
+    <span class="hidden size-[18px] shrink-0 place-items-center rounded-[4px] bg-accent text-[10px] leading-none font-bold text-on-accent sm:grid">
+      {active.initial}
+    </span>
+    <span class="text-heading font-bold">{active.title}</span>
     <Icon
       name="alt-arrow-down-linear"
-      width="12"
-      height="12"
-      class="shrink-0 text-faint transition-transform duration-[var(--nw-duration-base)] ease-[var(--nw-ease)]"
+      width="11"
+      height="11"
+      class="shrink-0 text-muted transition-transform duration-[var(--nw-duration-base)] ease-[var(--nw-ease)] group-aria-expanded:rotate-180"
       data-chevron
     />
   </button>
 
   <div
-    class="fixed inset-auto m-0 w-48 flex-col gap-0.5 overflow-hidden rounded-md border border-line bg-panel p-1 shadow-panel [&:popover-open]:flex"
+    class="fixed inset-auto m-0 w-56 flex-col overflow-hidden rounded-md border border-line bg-panel p-1.5 shadow-panel [&:popover-open]:flex"
     role="menu"
     popover="manual"
     data-site-menu
-    aria-label={text.sites.switch}
   >
+    <p class="px-2 pt-0.5 pb-1.5 text-micro font-semibold tracking-wide text-faint uppercase">
+      {text.sites.title}
+    </p>
     {
       sites.map((site) => (
         <a
-          class="flex h-9 items-center gap-2.5 rounded-sm px-2 text-ui text-muted transition-colors hover:bg-surface-hover hover:text-ink"
-          class:list={[site.id === current && "text-ink"]}
+          class="group flex min-h-11 items-center gap-2.5 rounded-sm px-2 py-1.5 text-ui text-muted transition-colors hover:bg-surface-hover hover:text-ink aria-[current=page]:bg-surface-hover aria-[current=page]:font-semibold aria-[current=page]:text-ink"
           href={site.origin}
           role="menuitem"
           aria-current={site.id === current ? "page" : undefined}
         >
-          <span class="size-2 shrink-0 rounded-full" style={`background:${site.color}`} />
+          {site.mark ? (
+            <img src={site.mark} alt="" width="28" height="28" class="size-7 rounded-sm object-cover" />
+          ) : (
+            <span class="grid size-7 shrink-0 place-items-center rounded-sm bg-surface text-caption leading-none font-bold text-muted group-aria-[current=page]:bg-accent group-aria-[current=page]:text-on-accent">
+              {site.initial}
+            </span>
+          )}
           <span class="flex-1 truncate">{site.title}</span>
-          {site.id === current && <Icon name="check-bold" width="14" height="14" class="shrink-0" />}
+          {site.badge ? (
+            <span class="shrink-0 rounded-sm bg-accent/15 px-1.5 py-0.5 text-micro leading-none font-bold tracking-wide text-accent-text uppercase">
+              {site.badge}
+            </span>
+          ) : null}
+          <Icon
+            name="check-bold"
+            width="14"
+            height="14"
+            class="hidden shrink-0 text-accent-text group-aria-[current=page]:block"
+          />
         </a>
       ))
     }

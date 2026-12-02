@@ -3,7 +3,6 @@ import { Icon } from "astro-icon/components";
 import { imageSrc } from "../../lib/image";
 import { text } from "../../lib/text";
 import CarouselArrow from "../CarouselArrow.astro";
-import WatchSeasons from "./WatchSeasons.astro";
 
 const arrowOffset = "-translate-y-[calc(50%+11px)]";
 
@@ -18,12 +17,10 @@ interface Props {
   episodes: WatchEpisodeView[];
   slug: string;
   season: number | null;
-  seasons: number[];
-  firstEpisode: Record<number, number>;
   current?: number | null | undefined;
 }
 
-const { episodes, slug, season, seasons, firstEpisode, current } = Astro.props;
+const { episodes, slug, season, current } = Astro.props;
 const active = current ?? episodes[0]?.number ?? null;
 
 const href = (number: number): string => {
@@ -41,12 +38,9 @@ const label =
 ---
 
 <section class="bg-bg px-4 py-5 sm:px-6" aria-label={text.watch.episodes}>
-  <div class="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-    <div class="flex items-baseline gap-2">
-      <h2 class="text-heading font-bold text-ink">{text.watch.episodes}</h2>
-      <span class="text-meta text-muted">{episodes.length}</span>
-    </div>
-    <WatchSeasons {slug} {seasons} firstEpisode={firstEpisode} current={season} />
+  <div class="mb-3 flex items-baseline justify-between gap-3">
+    <h2 class="text-heading font-bold text-ink">{text.watch.episodes}</h2>
+    <span class="text-meta text-muted">{episodes.length}</span>
   </div>
   <div class="group/carousel relative -mx-4 sm:-mx-6">
     <CarouselArrow side="prev" offset={arrowOffset} data-watch-episode-prev hidden />

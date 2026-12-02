@@ -22,31 +22,14 @@ interface Props {
   backHref?: string | undefined;
   backLabel?: string | undefined;
   plainMobile?: boolean | undefined;
-  island?: boolean | undefined;
 }
 
-const {
-  main,
-  side,
-  limit = 6,
-  allHref,
-  backHref,
-  backLabel,
-  plainMobile = false,
-  island = false,
-} = Astro.props;
+const { main, side, limit = 6, allHref, backHref, backLabel, plainMobile = false } = Astro.props;
 const characters = [...main, ...side].slice(0, limit);
 const hiddenCount = main.length + side.length - characters.length;
 ---
 
-<Panel
-  title={text.detail.characters}
-  icon="user-bold"
-  id="characters"
-  class="mt-5"
-  plainMobile={plainMobile}
-  island={island}
->
+<Panel title={text.detail.characters} icon="user-bold" id="characters" class="mt-5" plainMobile={plainMobile}>
   {
     backHref && (
       <a

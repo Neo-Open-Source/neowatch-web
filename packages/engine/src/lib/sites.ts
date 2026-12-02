@@ -6,7 +6,9 @@ export type SiteLink = {
   id: Site;
   title: string;
   origin: string;
-  color: string;
+  initial: string;
+  mark?: string | undefined;
+  badge?: string | undefined;
 };
 
 const DEV_ORIGIN: Record<Site, string> = {
@@ -30,12 +32,8 @@ export const sites: readonly SiteLink[] = [
     id: "neoani",
     title: text.sites.neoani,
     origin: siteOrigin("neoani"),
-    color: "#f2603c",
+    initial: "A",
+    badge: text.sites.new,
   },
-  {
-    id: "neowatch",
-    title: text.sites.neowatch,
-    origin: siteOrigin("neowatch"),
-    color: "#5b8dff",
-  },
+  { id: "neowatch", title: text.sites.neowatch, origin: siteOrigin("neowatch"), initial: "W" },
 ];
