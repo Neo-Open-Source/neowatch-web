@@ -244,6 +244,8 @@ export const text = {
     subtitles: "Субтитры",
     episode: "Серия",
     episodes: "Серии",
+    season: "Сезон",
+    seasons: "Сезоны",
     unavailable: "Серия пока недоступна",
     videoSoon: "Видео появится после подключения источника",
     align: "Выровнять по верху",

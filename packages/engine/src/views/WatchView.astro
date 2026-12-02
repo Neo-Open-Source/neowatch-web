@@ -17,6 +17,8 @@ interface Props {
   poster?: string | undefined;
   slug: string;
   season: number | null;
+  seasons: number[];
+  firstEpisode: Record<number, number>;
   episode: number | null;
   providers: WatchProviderView[];
   tracks: WatchTrackView[];
@@ -24,7 +26,7 @@ interface Props {
   episodes: WatchEpisodeView[];
 }
 
-const { title, meta, rating, votes, poster, slug, season, episode, providers, tracks, initialSrc, episodes } = Astro.props;
+const { title, meta, rating, votes, poster, slug, season, seasons, firstEpisode, episode, providers, tracks, initialSrc, episodes } = Astro.props;
 const episodeNumbers = episodes.map((episode) => episode.number);
 ---
 
@@ -60,7 +62,14 @@ const episodeNumbers = episodes.map((episode) => episode.number);
 
   {
     episodes.length > 0 && (
-      <WatchEpisodes episodes={episodes} slug={slug} season={season} current={episode} />
+      <WatchEpisodes
+        episodes={episodes}
+        slug={slug}
+        {season}
+        {seasons}
+        {firstEpisode}
+        current={episode}
+      />
     )
   }
 </div>

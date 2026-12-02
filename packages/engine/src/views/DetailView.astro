@@ -18,7 +18,9 @@ const charactersOnly = props.section === "characters";
 ---
 
 <div class="detail-page pb-10">
-  <div class="mx-auto max-w-6xl px-4 max-desk:-mx-4 max-desk:px-0">
+  <div
+    class="mx-auto max-w-6xl px-4 max-desk:-mx-4 max-desk:px-0 desk:w-[calc(100%-2rem)] desk:max-w-[1100px] desk:overflow-hidden desk:rounded-md desk:border desk:border-line"
+  >
     <DetailBanner
       banner={props.banner}
       bannerOriginal={props.bannerOriginal}
@@ -78,6 +80,7 @@ const charactersOnly = props.section === "characters";
                   side={props.sideChars}
                   allHref={`${mediaUrl(props.id, props.title)}?section=characters#characters`}
                   plainMobile
+                  island
                 />
               )}
               {props.similar.length > 0 && <DetailSimilarRail title={text.detail.similar} icon="layers-bold" cards={props.similar} plainMobile />}

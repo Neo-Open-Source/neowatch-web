@@ -8,10 +8,12 @@ interface Props {
   class?: string;
   id?: string | undefined;
   plainMobile?: boolean | undefined;
+  island?: boolean | undefined;
   tone?: "light" | undefined;
 }
 
-const { title, icon, href, class: className = "", id, plainMobile = false, tone } = Astro.props;
+const { title, icon, href, class: className = "", id, plainMobile = false, island = false, tone } =
+  Astro.props;
 ---
 
 <section
@@ -19,12 +21,18 @@ const { title, icon, href, class: className = "", id, plainMobile = false, tone 
   class:list={[
     "overflow-hidden rounded-md bg-elevated",
     plainMobile && "max-desk:overflow-visible max-desk:rounded-none max-desk:bg-transparent",
+    island && "desk:overflow-visible desk:rounded-none desk:bg-transparent",
     tone === "light" &&
       "max-desk:-mx-4 max-desk:w-[calc(100%+2rem)] max-desk:overflow-visible max-desk:rounded-none max-desk:bg-elevated max-desk:pt-2 max-desk:pb-0",
     className,
   ]}
 >
-  <header class="relative flex h-8 items-center justify-center gap-1.5 px-4 max-desk:h-6">
+  <header
+    class:list={[
+      "relative flex h-8 items-center justify-center gap-1.5 px-4 max-desk:h-6",
+      island && "desk:h-9 desk:gap-2 desk:rounded-md desk:bg-elevated",
+    ]}
+  >
     {icon && <Icon name={icon} width="16" height="16" class="shrink-0 text-accent" />}
     {
       href ? (
@@ -43,7 +51,9 @@ const { title, icon, href, class: className = "", id, plainMobile = false, tone 
           />
         </a>
       ) : (
-        <h2 class="truncate text-ui font-semibold">{title}</h2>
+        <h2 class:list={["truncate text-ui font-semibold", island && "desk:text-heading desk:font-bold"]}>
+          {title}
+        </h2>
       )
     }
   </header>
@@ -51,6 +61,7 @@ const { title, icon, href, class: className = "", id, plainMobile = false, tone 
     class:list={[
       "px-4 pt-1.5 pb-2.5",
       plainMobile && "max-desk:px-0 max-desk:pb-2",
+      island && "desk:pt-3",
     ]}
   >
     <slot />

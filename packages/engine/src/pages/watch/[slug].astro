@@ -37,6 +37,14 @@ const season = Number.isFinite(seasonParam)
     : playerSeasons.length > 0
       ? playerSeasons[playerSeasons.length - 1]
       : null;
+const seasons = [...playerSeasons].sort((a, b) => a - b);
+const firstEpisode: Record<number, number> = {};
+for (const value of seasons) {
+  const numbers = (media?.players ?? [])
+    .filter((player) => player.season === value && player.episode !== null && player.episode > 0)
+    .map((player) => player.episode as number);
+  firstEpisode[value] = numbers.length > 0 ? Math.min(...numbers) : 1;
+}
 const seasonPlayers = playersForSeason(media?.players ?? [], season ?? null);
 const episodePlayers = Number.isFinite(episodeParam)
   ? seasonPlayers.filter((player) => player.episode === episodeParam)
@@ -85,8 +93,8 @@ const fallbackEpisodes = media?.kind === "movie" ? [] : [1, 2, 3, 4, 5, 6, 7, 8]
 const episodes = (knownEpisodes.length > 0 ? knownEpisodes : fallbackEpisodes).map(
   (number) => ({
     number,
-    image: imageByEpisode.get(number)?.url ?? media?.poster ?? null,
-    original: imageByEpisode.get(number)?.original ?? media?.posterOriginal ?? null,
+    image: imageByEpisode.get(number)?.url ?? media?.banner ?? null,
+    original: imageByEpisode.get(number)?.original ?? media?.bannerOriginal ?? null,
     available: true,
   }),
 );
@@ -133,6 +141,8 @@ const meta = buildMeta({
         poster={media.poster ?? undefined}
         slug={slug}
         season={season ?? null}
+        {seasons}
+        {firstEpisode}
         episode={Number.isFinite(episodeParam) ? episodeParam : null}
         providers={providerList}
         tracks={trackList}
