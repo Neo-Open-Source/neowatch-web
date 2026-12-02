@@ -43,21 +43,40 @@ const filters = {
   ...(Astro.url.searchParams.get("status") ? { status: Astro.url.searchParams.get("status") ?? undefined } : {}),
   ...(Astro.url.searchParams.get("format") ? { format: Astro.url.searchParams.get("format") ?? undefined } : {}),
 };
-const hasFilters = [
-  "q",
-  "yearFrom",
-  "yearTo",
-  "genre",
-  "kind",
-  "ageRating",
-  "status",
-  "format",
-].some((key) => Astro.url.searchParams.has(key));
+const feedSorts = new Set(["popular", "top_rating", "created_at"]);
+const needsSearch =
+  queryText !== "" ||
+  Astro.url.searchParams.has("tag") ||
+  Astro.url.searchParams.has("country") ||
+  Astro.url.searchParams.has("status");
+
+const feedFilters = {
+  kind: Astro.url.searchParams.get("kind"),
+  yearFrom: Number.parseInt(Astro.url.searchParams.get("yearFrom") ?? "", 10),
+  yearTo: Number.parseInt(Astro.url.searchParams.get("yearTo") ?? "", 10),
+  genres: Astro.url.searchParams.getAll("genre"),
+  ageRating: Astro.url.searchParams.get("ageRating"),
+  status: Astro.url.searchParams.get("status"),
+  format: Astro.url.searchParams.get("format"),
+};
+const matchesFeed = (card: PosterItem): boolean => {
+  if (feedFilters.kind && card.kind !== feedFilters.kind) return false;
+  if (Number.isFinite(feedFilters.yearFrom) && (card.year ?? 0) < feedFilters.yearFrom) return false;
+  if (Number.isFinite(feedFilters.yearTo) && (card.year ?? 0) > feedFilters.yearTo) return false;
+  if (feedFilters.genres.length > 0 && !feedFilters.genres.some((g) => card.genresRu.includes(g)))
+    return false;
+  if (feedFilters.ageRating && card.ageRating !== feedFilters.ageRating) return false;
+  if (feedFilters.format && card.format !== feedFilters.format) return false;
+  return true;
+};
+
 const searchPage =
-  queryText || hasFilters ? await api.catalog.search(queryText, 1, filters).catch(() => null) : null;
+  needsSearch || !feedSorts.has(sort)
+    ? await api.catalog.search(queryText, 1, filters).catch(() => null)
+    : null;
 const listed: PosterItem[] =
-  queryText || hasFilters
-    ? (searchPage?.items.map((item) => ({
+  searchPage !== null
+    ? (searchPage.items.map((item) => ({
         key: item.key,
         kind: item.kind,
         format: item.format,
@@ -72,7 +91,10 @@ const listed: PosterItem[] =
         description: null,
         available: true,
       })) ?? [])
-    : await safeApi(api.catalog.lists(feeds[sort], 60, feedSite), []);
+    : (await Promise.all([1, 2, 3].map((page) => safeApi(api.catalog.lists(feeds[sort], 100, feedSite, page), []))))
+        .flat()
+        .filter(matchesFeed)
+        .slice(0, 60);
 const facets = await api.catalog.facets(feedSite).catch(() => null);
 const genreOptions =
   facets?.genres.slice().sort((a, b) => a.localeCompare(b, "ru")) ??
