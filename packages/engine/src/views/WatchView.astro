@@ -28,9 +28,10 @@ interface Props {
 
 const { title, meta, rating, votes, poster, slug, season, seasons, firstEpisode, episode, providers, tracks, initialSrc, episodes } = Astro.props;
 const episodeNumbers = episodes.map((episode) => episode.number);
+const sdk = providers.some((provider) => /vibix/i.test(provider.id)) ? "vibix" : undefined;
 ---
 
-<div class="flex flex-col" data-watch-view data-media-id={slug}>
+<div class="flex flex-col" data-watch-view data-media-id={slug} data-watch-sdk={sdk}>
   <div class="fixed inset-0 z-menu bg-scrim" data-watch-scrim></div>
   <WatchHeader title={title} meta={meta} rating={rating} votes={votes} poster={poster} slug={slug} />
 
