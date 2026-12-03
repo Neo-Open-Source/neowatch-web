@@ -17,19 +17,17 @@ const meta = buildMeta({
 ---
 
 <Page meta={meta} module={module} build={buildId()}>
-  <section class="grid gap-4 py-5">
+  <section class="mx-auto max-w-3xl px-3 py-6">
     <h1 class="text-heading font-semibold text-ink">{text.pages.terms}</h1>
-    <div class="grid gap-4 rounded-md bg-elevated p-4">
-      <p class="text-caption text-faint">{termsUpdated}</p>
-      <p class="text-ui leading-relaxed text-ink">{termsIntro}</p>
-      {
-        termsSections.map((section) => (
-          <div class="grid gap-1.5">
-            <h2 class="text-ui font-semibold text-ink">{section.heading}</h2>
-            <p class="text-ui leading-relaxed text-muted">{section.body}</p>
-          </div>
-        ))
-      }
-    </div>
+    <p class="mt-1 text-caption text-faint">{termsUpdated}</p>
+    <p class="mt-4 text-ui leading-relaxed text-ink">{termsIntro}</p>
+    {
+      termsSections.map((section) => (
+        <section class="mt-5">
+          <h2 class="text-ui font-semibold text-ink">{section.heading}</h2>
+          <p class="mt-1 text-ui leading-relaxed text-muted">{section.body}</p>
+        </section>
+      ))
+    }
   </section>
 </Page>

@@ -20,6 +20,7 @@ export function neowatch() {
         injectRoute({ pattern: "history", entrypoint: `${pages}/history.astro` });
         injectRoute({ pattern: "about", entrypoint: `${pages}/about.astro` });
         injectRoute({ pattern: "terms", entrypoint: `${pages}/terms.astro` });
+        injectRoute({ pattern: "404", entrypoint: `${pages}/404.astro` });
         injectRoute({ pattern: "settings", entrypoint: `${pages}/settings.astro` });
         injectRoute({ pattern: "settings/[section]", entrypoint: `${pages}/settings/[section].astro` });
         injectRoute({ pattern: "collections", entrypoint: `${pages}/collections/index.astro` });

@@ -1,0 +1,25 @@
+---
+import Page from "@neowatch/engine/layouts/Page.astro";
+import { buildId, siteOrigin } from "@neowatch/engine/lib/config";
+import { buildMeta } from "@neowatch/engine/lib/seo/head";
+import { module } from "@neowatch/module";
+
+const meta = buildMeta({
+  site: siteOrigin(Astro.request),
+  siteName: module.brand,
+  path: "/404",
+  title: "Страница не найдена",
+  description: module.description,
+  noindex: true,
+});
+---
+
+<Page meta={meta} module={module} build={buildId()}>
+  <section class="mx-auto max-w-2xl px-3 py-10">
+    <h1 class="text-heading font-semibold text-ink">Упс, страница не найдена</h1>
+    <p class="mt-3 text-ui leading-relaxed text-muted">
+      Этой страницы нет или она больше не доступна. Вернитесь на главную или найдите тайтл через поиск.
+    </p>
+    <p class="mt-4 text-ui"><a class="text-accent-strong hover:underline" href="/">На главную</a></p>
+  </section>
+</Page>
