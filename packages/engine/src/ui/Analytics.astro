@@ -29,7 +29,6 @@ const debug = import.meta.env.DEV || import.meta.env.PUBLIC_ANALYTICS_DEBUG === 
             return item ? decodeURIComponent(item.slice(prefix.length)) === tosVersion : false;
           };
 
-          const queue = [];
           let vendors = false;
 
           const log = (name, params) => {
@@ -39,12 +38,9 @@ const debug = import.meta.env.DEV || import.meta.env.PUBLIC_ANALYTICS_DEBUG === 
           };
 
           const send = (name, params) => {
+            if (!vendors) return;
             const payload = { site, ...params };
             log(name, payload);
-            if (!vendors) {
-              queue.push([name, payload]);
-              return;
-            }
             if (gtmId) window.dataLayer.push({ event: name, ...payload });
             if (ymId) window.ym(ymId, "reachGoal", name, payload);
           };
@@ -80,13 +76,10 @@ const debug = import.meta.env.DEV || import.meta.env.PUBLIC_ANALYTICS_DEBUG === 
               });
             }
 
-            while (queue.length > 0) {
-              const [name, payload] = queue.shift();
-              send(name, payload);
-            }
           };
 
           const pageView = (navigation) => {
+            if (!vendors) return;
             const unique = !sessionStorage.getItem("nw-session-start");
             if (unique) sessionStorage.setItem("nw-session-start", String(Date.now()));
             send("page_view", {
@@ -103,7 +96,11 @@ const debug = import.meta.env.DEV || import.meta.env.PUBLIC_ANALYTICS_DEBUG === 
           };
 
           if (accepted()) loadVendors();
-          document.addEventListener("nw:tos-accepted", loadVendors);
+          document.addEventListener("nw:tos-accepted", () => {
+            if (vendors) return;
+            loadVendors();
+            pageView(null);
+          });
 
           pageView(null);
           document.addEventListener("astro:page-load", (event) => {
@@ -228,19 +225,6 @@ const debug = import.meta.env.DEV || import.meta.env.PUBLIC_ANALYTICS_DEBUG === 
           });
         })();
       </script>
-      {
-        gtmId && (
-          <noscript>
-            <iframe
-              src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
-              height="0"
-              width="0"
-              style="display:none;visibility:hidden"
-              title="Google Tag Manager"
-            />
-          </noscript>
-        )
-      }
     </>
   )
 }
