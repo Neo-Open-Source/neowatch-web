@@ -1,0 +1,21 @@
+---
+import Page from "../layouts/Page.astro";
+import NotFound from "../ui/NotFound.astro";
+import { buildId, siteOrigin } from "../lib/config";
+import { buildMeta } from "../lib/seo/head";
+import { text } from "../lib/text";
+import { module } from "@neowatch/module";
+
+const meta = buildMeta({
+  site: siteOrigin(Astro.request),
+  siteName: module.brand,
+  path: "/404",
+  title: text.notFound.title,
+  description: module.description,
+  noindex: true,
+});
+---
+
+<Page meta={meta} module={module} build={buildId()}>
+  <NotFound />
+</Page>

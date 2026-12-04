@@ -22,25 +22,31 @@ const { names } = Astro.props;
       <dt class="text-meta text-faint">{text.detail.nameRu}</dt>
       <dd class="pt-1 text-ui text-ink">{names.ru}</dd>
     </div>
-    <div class="border-b border-line py-3">
-      <dt class="text-meta text-faint">{text.detail.nameEn}</dt>
-      <dd class="pt-1 text-ui text-ink">{names.en}</dd>
-    </div>
+    {names.en && (
+      <div class="border-b border-line py-3">
+        <dt class="text-meta text-faint">{text.detail.nameEn}</dt>
+        <dd class="pt-1 text-ui text-ink">{names.en}</dd>
+      </div>
+    )}
     {names.uk && (
       <div class="border-b border-line py-3">
         <dt class="text-meta text-faint">{text.detail.nameUk}</dt>
         <dd class="pt-1 text-ui text-ink">{names.uk}</dd>
       </div>
     )}
-    <div class="border-b border-line py-3">
-      <dt class="text-meta text-faint">{text.detail.nameOriginal}</dt>
-      <dd class="pt-1 text-ui text-ink">{names.original}</dd>
-    </div>
-    <div class="py-3">
-      <dt class="text-meta text-faint">{text.detail.altNames}</dt>
-      <dd class="space-y-1 pt-1 text-ui text-ink">
-        {names.alternatives.map((name) => <div>{name}</div>)}
-      </dd>
-    </div>
+    {names.original && (
+      <div class="border-b border-line py-3">
+        <dt class="text-meta text-faint">{text.detail.nameOriginal}</dt>
+        <dd class="pt-1 text-ui text-ink">{names.original}</dd>
+      </div>
+    )}
+    {names.alternatives.length > 0 && (
+      <div class="py-3">
+        <dt class="text-meta text-faint">{text.detail.altNames}</dt>
+        <dd class="space-y-1 pt-1 text-ui text-ink">
+          {names.alternatives.map((name) => <div>{name}</div>)}
+        </dd>
+      </div>
+    )}
   </dl>
 </Modal>

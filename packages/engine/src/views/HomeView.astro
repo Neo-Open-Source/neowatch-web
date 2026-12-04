@@ -25,10 +25,14 @@ const updates = block("updates");
 const recent = block("recent");
 const history = block("history");
 const updateCards = (data?.recent ?? []).map((card) => {
-  const episode = card.addedFrom ?? card.addedTo ?? card.firstEpisode ?? card.lastEpisode ?? null;
+  const episode =
+    card.lastSeasonEpisode ?? card.lastEpisode ?? card.addedTo ?? card.addedFrom ?? null;
   if (episode === null || episode <= 0) return card;
+  const season = card.lastSeason ?? null;
+  const params = new URLSearchParams({ episode: String(episode) });
+  if (season !== null && season > 0) params.set("season", String(season));
   const path = mediaUrl(card.key, card.titleEnglish, card.titleOriginal, card.title);
-  return { ...card, href: `/watch${path}?episode=${episode}#player` };
+  return { ...card, href: `/watch${path}?${params.toString()}#player` };
 });
 const popular = block("popular");
 const collections = block("collections");
@@ -74,7 +78,7 @@ const collections = block("collections");
   <div class="mx-auto grid w-full max-w-panels grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <Panel
       tone="light"
-      class="min-w-0 max-desk:order-3 lg:order-none lg:row-span-3"
+      class="min-w-0 max-desk:order-2 lg:order-none lg:row-span-3"
       title={popular?.title ?? text.home.popular}
       icon="fire-bold"
       href={popular?.href ?? "/catalog?sort=popular"}
@@ -88,7 +92,7 @@ const collections = block("collections");
 
     <Panel
       plainMobile
-      class="min-w-0 max-desk:order-2 lg:order-none"
+      class="min-w-0 max-desk:order-4 lg:order-none"
       title={collections?.title ?? text.nav.collections}
       icon="bookmark-square-bold"
       href={collections?.href ?? "/collections"}
@@ -96,7 +100,7 @@ const collections = block("collections");
       <CollectionsWidget collections={data?.collections ?? null} />
     </Panel>
 
-    <div class="min-w-0 max-desk:order-4 lg:order-none">
+    <div class="min-w-0 max-desk:order-3 lg:order-none">
       <NewsBanner />
     </div>
   </div>

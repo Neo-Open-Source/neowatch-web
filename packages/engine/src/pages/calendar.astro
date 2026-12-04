@@ -9,22 +9,18 @@ import { buildMeta } from "@neowatch/engine/lib/seo/head";
 import { text } from "@neowatch/engine/lib/text";
 import { module } from "@neowatch/module";
 
-const sorts = Object.keys(text.sorts) as (keyof typeof text.sorts)[];
-const rawSort = Astro.url.searchParams.get("sort") ?? "";
-const sort = sorts.find((key) => key === rawSort) ?? "created_at";
-
 const { site, api } = await requestContext(Astro);
 const feedSite = module.id === "anime" ? "neoani" : "neowatch";
-const episodes = toEpisodeItems(await safeApi(api.catalog.schedule(14, feedSite), []));
+const episodes = toEpisodeItems(await safeApi(api.catalog.schedule(30, feedSite), []));
 const meta = buildMeta({
   site,
   siteName: module.brand,
-  path: sort === "created_at" ? "/calendar" : `/calendar?sort=${sort}`,
-  title: sort === "created_at" ? text.pages.calendar : `${text.pages.calendar}: ${text.sorts[sort]}`,
+  path: "/calendar",
+  title: text.pages.calendar,
   description: module.description,
 });
 ---
 
-<Page meta={meta} module={module} build={buildId()}>
-  <CalendarView sort={sort} episodes={episodes.length > 0 ? episodes : null} />
+<Page meta={meta} module={module} build={buildId()} bleed>
+  <CalendarView episodes={episodes.length > 0 ? episodes : null} />
 </Page>

@@ -2,18 +2,9 @@
 import { Icon } from "astro-icon/components";
 import IconButton from "../IconButton.astro";
 import { text } from "../../lib/text";
+import type { WatchProviderView, WatchTrackView } from "../../lib/watch/types";
 
-export interface WatchProviderView {
-  id: string;
-  label: string;
-}
-
-export interface WatchTrackView {
-  id: string;
-  label: string;
-  kind: "voice" | "subtitle";
-  urls: Record<string, string>;
-}
+export type { WatchProviderView, WatchTrackView };
 
 interface Props {
   providers: WatchProviderView[];

@@ -63,7 +63,7 @@ const overlayMuted = "grid size-8 place-items-center text-white/25";
         )}
       </div>
     )
-  ) : (
+  ) : episodes.length < 2 ? null : (
     (() => {
       const target = variant === "next" ? next : prev;
       const icon = variant === "next" ? "alt-arrow-right-bold" : "alt-arrow-left-bold";

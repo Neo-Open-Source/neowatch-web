@@ -13,7 +13,7 @@ const { episode } = Astro.props;
 
 <li class="group/card min-w-0">
   <a class="block" href={mediaUrl(episode.key, null, null, episode.title)}>
-    <div class="relative overflow-hidden rounded-poster bg-skeleton">
+    <div class="relative overflow-hidden rounded-sm bg-skeleton desk:rounded-poster">
       {
         episode.poster ? (
           <img
@@ -30,17 +30,28 @@ const { episode } = Astro.props;
         )
       }
       {
+        episode.finale && (
+          <span
+            class="absolute top-1 left-1 rounded-sm bg-accent px-1 py-0.5 text-micro font-semibold whitespace-nowrap text-on-accent desk:top-1.5 desk:left-1.5 desk:px-1.5 desk:text-caption"
+            title={text.calendar.seasonFinale}
+          >
+            {text.calendar.finale}
+          </span>
+        )
+      }
+      {
         episode.time && (
           <span
-            class="absolute bottom-1.5 left-1.5 rounded-sm bg-overlay px-1.5 py-0.5 text-caption font-medium text-on-overlay"
+            class="absolute bottom-1 left-1 rounded-sm bg-overlay px-1 py-0.5 text-micro font-medium whitespace-nowrap text-on-overlay desk:bottom-1.5 desk:left-1.5 desk:px-1.5 desk:text-caption"
             title={`${text.calendar.releaseTime} ${episode.time}`}
           >
-            {text.calendar.releaseTime} {episode.time}
+            <span class="max-desk:hidden">{text.calendar.releaseTime} </span>
+            {episode.time}
           </span>
         )
       }
     </div>
-    <p class="line-clamp-2 pt-1.5 text-ui font-medium leading-[1.3] text-ink">{episode.title}</p>
-    <p class="truncate pt-0.5 text-caption text-faint">{episode.label}</p>
+    <p class="line-clamp-2 pt-1.5 text-caption font-medium leading-[1.3] text-ink desk:text-ui">{episode.title}</p>
+    <p class="truncate pt-0.5 text-micro text-faint desk:text-caption">{episode.label}</p>
   </a>
 </li>

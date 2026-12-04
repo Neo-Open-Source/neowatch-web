@@ -29,4 +29,7 @@ export const filters = {
   apply: "Применить",
   back: "Назад к фильтрам",
   resetSmall: "сбросить",
+  loading: "Загружаем фильтры…",
+  failed: "Не удалось загрузить фильтры",
+  retry: "Повторить",
 } as const;

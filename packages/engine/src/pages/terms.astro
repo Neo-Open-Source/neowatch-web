@@ -17,15 +17,22 @@ const meta = buildMeta({
 ---
 
 <Page meta={meta} module={module} build={buildId()}>
-  <section class="mx-auto max-w-3xl px-3 py-6">
-    <h1 class="text-heading font-semibold text-ink">{text.pages.terms}</h1>
+  <section class="mx-auto max-w-3xl pb-10 desk:py-6">
+    <h1 class="pt-1 text-[22px] leading-none font-bold text-ink desk:pt-0 desk:text-heading desk:font-semibold">
+      {text.pages.terms}
+    </h1>
     <p class="mt-1 text-caption text-faint">{termsUpdated}</p>
     <p class="mt-4 text-ui leading-relaxed text-ink">{termsIntro}</p>
     {
       termsSections.map((section) => (
         <section class="mt-5">
           <h2 class="text-ui font-semibold text-ink">{section.heading}</h2>
-          <p class="mt-1 text-ui leading-relaxed text-muted">{section.body}</p>
+          {section.clauses.map((clause) => (
+            <p class="mt-1.5 flex gap-2 text-ui leading-relaxed text-muted">
+              <span class="shrink-0 tabular-nums text-faint">{clause.id}</span>
+              <span>{clause.text}</span>
+            </p>
+          ))}
         </section>
       ))
     }

@@ -9,9 +9,10 @@ interface Props {
   basePath: string;
   defaultSort?: SortKey | undefined;
   query?: Record<string, string> | undefined;
+  variant?: "inline" | "chip" | undefined;
 }
 
-const { current, basePath, defaultSort, query } = Astro.props;
+const { current, basePath, defaultSort, query, variant = "inline" } = Astro.props;
 
 const hrefFor = (key: SortKey): string => {
   const params = new URLSearchParams(query ?? {});
@@ -22,11 +23,15 @@ const hrefFor = (key: SortKey): string => {
 };
 
 const keys = Object.keys(text.sorts) as SortKey[];
+const triggerClass =
+  variant === "chip"
+    ? "inline-flex h-9 items-center gap-1.5 rounded-md bg-elevated px-3 text-meta font-semibold text-ink transition-colors hover:bg-surface-hover"
+    : "inline-flex items-center gap-1.5 rounded-sm px-1.5 py-1 text-meta font-semibold text-accent transition-colors hover:bg-surface-hover";
 ---
 
-<div class="relative" data-sort>
+<div class="relative shrink-0" data-sort>
   <button
-    class="inline-flex items-center gap-1.5 rounded-sm px-1.5 py-1 text-meta font-semibold text-accent transition-colors hover:bg-surface-hover"
+    class={triggerClass}
     type="button"
     data-sort-button
     aria-haspopup="menu"

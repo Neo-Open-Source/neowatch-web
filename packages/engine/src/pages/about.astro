@@ -16,8 +16,10 @@ const meta = buildMeta({
 ---
 
 <Page meta={meta} module={module} build={buildId()}>
-  <section class="grid gap-4 py-5">
-    <h1 class="text-heading font-semibold text-ink">{text.pages.about}</h1>
+  <section class="grid gap-3 pb-10 desk:gap-4 desk:py-5">
+    <h1 class="pt-1 text-[22px] leading-none font-bold text-ink desk:pt-0 desk:text-heading desk:font-semibold">
+      {text.pages.about}
+    </h1>
     <div class="grid gap-3 rounded-md bg-elevated p-4">
       <p class="text-ui leading-relaxed text-ink">{text.siteDescription}</p>
       <p class="text-ui leading-relaxed text-muted">{module.tagline}</p>

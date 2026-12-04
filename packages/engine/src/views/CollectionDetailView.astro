@@ -14,21 +14,26 @@ interface Props {
 const { slug, description, cards } = Astro.props;
 ---
 
-<div class="py-5 pb-10">
-  <nav class="flex items-center gap-2 px-1 pb-3 text-xs text-faint" aria-label={text.nav.breadcrumbs}>
+<div class="pb-10 desk:py-5">
+  <nav
+    class="flex items-center gap-2 px-4 pt-1 pb-2 text-xs text-faint desk:px-1 desk:pt-0 desk:pb-3"
+    aria-label={text.nav.breadcrumbs}
+  >
     <a class="transition-colors hover:text-ink" href="/collections">{text.nav.collections}</a>
     <span aria-hidden="true">/</span>
     <span class="truncate text-muted">{slug}</span>
   </nav>
 
-  <section class="overflow-hidden rounded-md bg-elevated">
-    <div class="relative flex h-11 items-center justify-center gap-2 px-4">
-      <Icon name="bookmark-square-bold" width="20" height="20" class="text-accent" />
-      <h1 class="truncate text-heading font-bold">{slug}</h1>
+  <section class="bg-bg desk:overflow-hidden desk:rounded-md desk:bg-elevated">
+    <div class="relative flex items-center gap-2 px-4 pb-3 desk:h-11 desk:justify-center desk:pb-0">
+      <Icon name="bookmark-square-bold" width="20" height="20" class="shrink-0 text-accent" />
+      <h1 class="min-w-0 flex-1 truncate text-[22px] leading-none font-bold desk:flex-none desk:text-heading">
+        {slug}
+      </h1>
       {
         description && (
           <button
-            class="absolute top-1/2 right-3 grid size-8 -translate-y-1/2 place-items-center rounded-sm text-faint transition-colors hover:bg-surface-hover hover:text-ink"
+            class="grid size-8 shrink-0 place-items-center rounded-sm text-faint transition-colors hover:bg-surface-hover hover:text-ink desk:absolute desk:top-1/2 desk:right-3 desk:-translate-y-1/2"
             type="button"
             data-collection-about
             aria-haspopup="dialog"

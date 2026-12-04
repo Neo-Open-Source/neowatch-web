@@ -23,8 +23,8 @@ const meta = [
   .join(" · ");
 ---
 
-<li class="flex gap-4 px-1 py-4" data-key={card.key} data-kind={card.kind} data-title={card.title}>
-  <a class="relative block w-[110px] shrink-0 overflow-hidden rounded-poster bg-skeleton sm:w-[150px]" href={href}>
+<li class="flex gap-3 px-0 py-3 desk:gap-4 desk:px-1 desk:py-4" data-key={card.key} data-kind={card.kind} data-title={card.title}>
+  <a class="relative block w-[88px] shrink-0 overflow-hidden rounded-sm bg-skeleton desk:w-[150px] desk:rounded-poster" href={href}>
     {
       card.poster ? (
         <img

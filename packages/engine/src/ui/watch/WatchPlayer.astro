@@ -1,5 +1,6 @@
 ---
 import { text } from "../../lib/text";
+import Button from "../Button.astro";
 import WatchControls from "./WatchControls.astro";
 
 interface Props {
@@ -33,6 +34,24 @@ const { src } = Astro.props;
         referrerpolicy="unsafe-url"
         data-watch-iframe
       />
+    )
+  }
+  {
+    src && (
+      <div
+        class="absolute inset-0 z-20 hidden flex-col items-center justify-center gap-3 bg-black px-6 text-center"
+        data-watch-gate
+      >
+        <p class="max-w-[34rem] text-ui leading-[1.5] text-white/70">
+          {text.tos.gateNotice}{" "}
+          <a class="text-accent hover:underline" href="/terms">
+            {text.tos.gateLink}
+          </a>.
+        </p>
+        <Button variant="primary" type="button" data-watch-gate-accept>
+          {text.tos.accept}
+        </Button>
+      </div>
     )
   }
   <slot />

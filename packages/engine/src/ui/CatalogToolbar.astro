@@ -1,6 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import { text } from "../lib/text";
+import CatalogChips from "./CatalogChips.astro";
 import SortButton, { type SortKey } from "./SortButton.astro";
 import ViewToggle from "./ViewToggle.astro";
 
@@ -10,27 +11,52 @@ interface Props {
 }
 
 const { sort, query } = Astro.props;
+const filterKeys = ["genre", "tag", "country", "yearFrom", "yearTo", "format", "ageRating", "status"];
+const hasFilters = filterKeys.some((key) => Astro.url.searchParams.has(key));
+const resetParams = new URLSearchParams(Astro.url.searchParams);
+for (const key of filterKeys) resetParams.delete(key);
+const resetQuery = resetParams.toString();
+const resetHref = resetQuery ? `${Astro.url.pathname}?${resetQuery}` : Astro.url.pathname;
 ---
 
-<div class="relative flex h-11 items-center justify-center gap-2 px-4">
-  <Icon name="widget-bold" width="20" height="20" class="text-accent" />
-  <h1 class="text-heading font-bold">{text.nav.catalog}</h1>
-  <div class="absolute top-1/2 right-4 flex -translate-y-1/2 items-center gap-3">
-    <button
-      class="inline-flex h-8 items-center gap-1.5 rounded-sm px-2 text-meta font-medium text-muted transition-colors hover:bg-surface-hover hover:text-ink lg:hidden"
-      type="button"
-      data-catalog-filters-open
-      aria-expanded="false"
-      aria-controls="catalog-filters"
-    >
-      <Icon name="layers-bold" width="16" height="16" />
-      {text.filters.filter}
-    </button>
-    <SortButton current={sort} basePath="/catalog" query={query} />
-    <ViewToggle />
+<div class="sticky top-0 z-10 bg-bg desk:static desk:z-auto desk:bg-transparent">
+  <div class="flex items-start gap-1 pt-1 desk:hidden">
+    <h1 class="sr-only">{text.nav.catalog}</h1>
+    <div class="min-w-0 flex-1">
+      <CatalogChips sort={sort} query={query} />
+    </div>
+    <div class="mt-0.5 flex shrink-0 items-center gap-0.5 pe-2">
+      {
+        hasFilters && (
+          <a
+            class="grid size-8 place-items-center rounded-sm text-muted transition-colors hover:bg-surface-hover hover:text-ink"
+            href={resetHref}
+            aria-label={text.filters.reset}
+          >
+            <Icon name="refresh-bold" width="17" height="17" />
+          </a>
+        )
+      }
+      <ViewToggle />
+    </div>
+  </div>
+
+  <div class="relative hidden h-11 items-center justify-center gap-2 px-4 desk:flex">
+    <Icon name="widget-bold" width="20" height="20" class="text-accent" />
+    <h1 class="text-heading font-bold">{text.nav.catalog}</h1>
+    <div class="absolute top-1/2 right-4 flex -translate-y-1/2 items-center gap-3">
+      <button
+        class="inline-flex h-8 items-center gap-1.5 rounded-sm px-2 text-meta font-medium text-muted transition-colors hover:bg-surface-hover hover:text-ink lg:hidden"
+        type="button"
+        data-catalog-filters-open
+        aria-expanded="false"
+        aria-controls="catalog-filters"
+      >
+        <Icon name="layers-bold" width="16" height="16" />
+        {text.filters.filter}
+      </button>
+      <SortButton current={sort} basePath="/catalog" query={query} />
+      <ViewToggle />
+    </div>
   </div>
 </div>
-
-<script>
-  import "../scripts/sort-menu";
-</script>

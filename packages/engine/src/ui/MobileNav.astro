@@ -4,11 +4,13 @@ import { text } from "../lib/text";
 
 interface Props {
   path: string;
+  navActive?: string | undefined;
 }
 
-const { path } = Astro.props;
+const { path, navActive } = Astro.props;
 const itemClass = "mobile-nav__item";
-const isActive = (href: string): boolean => path === href || path.startsWith(`${href}/`);
+const isActive = (href: string): boolean =>
+  href === navActive || path === href || path.startsWith(`${href}/`);
 const items = [
   { href: "/", label: text.nav.home, icon: "home-bold" },
   { href: "/catalog", label: text.nav.catalog, icon: "widget-bold" },

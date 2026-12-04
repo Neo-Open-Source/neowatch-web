@@ -12,9 +12,29 @@ interface Props {
 const { collections, nextOffset } = Astro.props;
 ---
 
-<div class="py-5 pb-10">
-  <section class="overflow-hidden rounded-md bg-elevated">
-    <div class="relative flex h-11 items-center justify-center gap-2 px-4">
+<div class="pb-10 desk:py-5">
+  <section class="bg-bg desk:overflow-hidden desk:rounded-md desk:bg-elevated">
+    <div class="flex items-center gap-2 px-4 pt-2 pb-1 desk:hidden">
+      <Icon name="bookmark-square-bold" width="19" height="19" class="shrink-0 text-accent" />
+      <h1 class="text-heading font-bold">{text.nav.collections}</h1>
+    </div>
+    <div class="px-4 pt-1 pb-2 desk:hidden">
+      <label
+        class="flex h-9 w-full items-center gap-2 rounded-md border border-line bg-field px-2.5 transition-colors focus-within:border-line-strong"
+      >
+        <Icon name="magnifier-linear" width="15" height="15" class="shrink-0 text-faint" />
+        <input
+          class="min-w-0 flex-1 bg-transparent text-ui text-ink outline-none placeholder:text-faint"
+          type="search"
+          name="collectionSearch"
+          placeholder={text.filters.searchTitle}
+          aria-label={text.filters.searchTitle}
+          data-collections-search
+        />
+      </label>
+    </div>
+
+    <div class="relative hidden h-11 items-center justify-center gap-2 px-4 desk:flex">
       <Icon name="bookmark-square-bold" width="20" height="20" class="text-accent" />
       <h1 class="text-heading font-bold">{text.nav.collections}</h1>
       <div class="absolute top-1/2 right-4 flex -translate-y-1/2 items-center gap-4">
@@ -34,7 +54,7 @@ const { collections, nextOffset } = Astro.props;
       </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-3 px-4 pt-2 pb-4 sm:grid-cols-2 lg:grid-cols-3" data-collections-grid>
+    <div class="grid grid-cols-2 gap-2.5 px-4 pt-1 pb-4 desk:gap-3 desk:pt-2 desk:grid-cols-2 lg:grid-cols-3" data-collections-grid>
       {collections.length > 0 ? (
         collections.map((collection) => <CollectionTile collection={collection} />)
       ) : (
@@ -45,6 +65,10 @@ const { collections, nextOffset } = Astro.props;
     <div data-collections-sentinel data-offset={nextOffset ?? ""} aria-hidden="true"></div>
   </section>
 </div>
+
+<template data-collections-skeleton>
+  {Array.from({ length: 6 }, () => <CollectionTile collection={null} />)}
+</template>
 
 <script>
   import "../scripts/collections-infinite.ts";

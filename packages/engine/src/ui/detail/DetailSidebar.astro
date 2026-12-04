@@ -42,6 +42,8 @@ const cjk = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af]/;
 const alternatives = names.alternatives.filter(
   (name) => name && name !== title && name !== titleOriginal && !cjk.test(name),
 );
+const hasNames =
+  alternatives.length > 0 || names.en !== "" || names.uk !== "" || names.original !== "";
 ---
 
 <aside
@@ -65,7 +67,7 @@ const alternatives = names.alternatives.filter(
   </header>
 
   {
-    alternatives.length > 0 && (
+    hasNames && (
       <button
         class="flex w-full items-center justify-between gap-3 px-1 pt-1 text-start text-ui text-muted desk:hidden"
         type="button"
@@ -85,7 +87,10 @@ const alternatives = names.alternatives.filter(
     {
       features.watch && (
         <a
-          class="flex h-9 w-full items-center justify-center gap-2 rounded-t-sm text-ui font-semibold text-accent transition-colors hover:bg-surface-hover"
+          class:list={[
+            "flex h-9 w-full items-center justify-center gap-2 text-ui font-semibold text-accent transition-colors hover:bg-surface-hover",
+            features.entries ? "rounded-t-sm" : "rounded-sm",
+          ]}
           href={`/watch/${slug}#player`}
           data-watch-button
           data-tos-gate
@@ -96,7 +101,7 @@ const alternatives = names.alternatives.filter(
         </a>
       )
     }
-    <SidebarPlans statuses={statuses} />
+    {features.entries && <SidebarPlans statuses={statuses} />}
   </div>
 
   <div class="hidden desk:block">

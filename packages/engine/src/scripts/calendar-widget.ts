@@ -8,14 +8,22 @@ bindEach<HTMLElement>("[data-calendar]", (widget, signal) => {
 
   const select = (key: string): void => {
     const match = days.find((day) => day.dataset.calendarDay === key);
-    for (const other of days) {
-      const on = other === match;
-      other.dataset.active = String(on);
-      other.setAttribute("aria-pressed", String(on));
+    const lists = [...widget.querySelectorAll<HTMLElement>("[data-calendar-list]")];
+    const empty = widget.querySelector<HTMLElement>("[data-calendar-empty]");
+    if (match) {
+      for (const other of days) {
+        const on = other === match;
+        other.dataset.active = String(on);
+        other.setAttribute("aria-pressed", String(on));
+      }
     }
-    for (const list of widget.querySelectorAll<HTMLElement>("[data-calendar-list]")) {
+    // A date picked outside the strip has no list: the strip keeps its current
+    // day and the body says the day is empty instead of going blank.
+    const known = lists.some((list) => list.dataset.calendarList === key);
+    for (const list of lists) {
       list.dataset.active = String(list.dataset.calendarList === key);
     }
+    if (empty) empty.hidden = known;
     widget.querySelector<HTMLElement>("[data-calendar-body]")?.scrollTo({ top: 0 });
     match?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
 
@@ -64,7 +72,7 @@ bindEach<HTMLElement>("[data-calendar]", (widget, signal) => {
   const observer = new ResizeObserver(syncArrows);
   observer.observe(strip);
   syncArrows();
-  if (todayKey) select(todayKey);
+  if (todayKey && days.some((day) => day.dataset.calendarDay === todayKey)) select(todayKey);
 
   return () => observer.disconnect();
 });

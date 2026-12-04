@@ -1,0 +1,110 @@
+---
+import { Icon } from "astro-icon/components";
+import { formatLabels, text } from "../lib/text";
+import SortButton, { type SortKey } from "./SortButton.astro";
+
+interface Props {
+  sort: SortKey;
+  query?: Record<string, string> | undefined;
+}
+
+const { sort, query } = Astro.props;
+
+const params = Astro.url.searchParams;
+const path = Astro.url.pathname;
+
+const hrefWithout = (keys: string[]): string => {
+  const next = new URLSearchParams(params);
+  for (const key of keys) next.delete(key);
+  const qs = next.toString();
+  return qs ? `${path}?${qs}` : path;
+};
+
+const yearFrom = params.get("yearFrom") ?? "";
+const yearTo = params.get("yearTo") ?? "";
+const yearValue =
+  yearFrom !== "" && yearTo !== ""
+    ? `${yearFrom}–${yearTo}`
+    : yearFrom !== ""
+      ? `от ${yearFrom}`
+      : yearTo !== ""
+        ? `до ${yearTo}`
+        : "";
+const statusLabels: Record<string, string> = {
+  ongoing: text.detail.ongoing,
+  released: text.detail.released,
+  anons: text.detail.anons,
+};
+
+interface Group {
+  key: string;
+  label: string;
+  value: string;
+  clearHref: string;
+}
+
+const group = (key: string, label: string, value: string, clearKeys: string[]): Group => ({
+  key,
+  label,
+  value,
+  clearHref: value === "" ? path : hrefWithout(clearKeys),
+});
+const count = (values: string[]): string =>
+  values.length === 0 ? "" : values.length === 1 ? (values[0] ?? "") : `${values.length}`;
+
+const groups: Group[] = [
+  group("genre", text.filters.genres, count(params.getAll("genre")), ["genre"]),
+  group("country", text.filters.country, count(params.getAll("country")), ["country"]),
+  group("year", text.filters.year, yearValue, ["yearFrom", "yearTo"]),
+  group(
+    "format",
+    text.filters.kind,
+    formatLabels[(params.get("format") ?? "").toUpperCase()] ?? (params.get("format") ?? ""),
+    ["format"],
+  ),
+  group("ageRating", text.filters.age, params.get("ageRating") ?? "", ["ageRating"]),
+  group("status", text.filters.statusTitle, statusLabels[params.get("status") ?? ""] ?? "", ["status"]),
+  group("tag", text.filters.tags, count(params.getAll("tag")), ["tag"]),
+];
+---
+
+<div
+  class="flex gap-2 overflow-x-auto px-4 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+  data-catalog-chips
+>
+  <SortButton current={sort} basePath="/catalog" query={query} variant="chip" />
+
+  {
+    groups.map((item) =>
+      item.value === "" ? (
+        <button
+          class="inline-flex h-9 shrink-0 items-center rounded-md bg-elevated px-3 text-meta font-semibold text-ink transition-colors hover:bg-surface-hover"
+          type="button"
+          data-chip-open={item.key}
+          aria-haspopup="dialog"
+        >
+          {item.label}
+        </button>
+      ) : (
+        <div class="flex h-9 shrink-0 items-center rounded-md bg-accent pr-0.5 pl-3 text-on-accent">
+          <button
+            class="flex h-full items-center gap-1.5 text-meta font-semibold"
+            type="button"
+            data-chip-open={item.key}
+            aria-haspopup="dialog"
+          >
+            {item.label}
+            <span class="font-medium opacity-75">{item.value}</span>
+          </button>
+          <a
+            class="grid size-8 place-items-center rounded-sm opacity-75 transition-opacity hover:opacity-100"
+            href={item.clearHref}
+            aria-label={`${text.filters.reset}: ${item.label}`}
+          >
+            <Icon name="close-bold" width="12" height="12" />
+          </a>
+        </div>
+      ),
+    )
+  }
+</div>

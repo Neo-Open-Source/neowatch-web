@@ -52,7 +52,7 @@ const meta = showKind
   data-poster={imageSrc(card.poster) ?? ""}
   data-available={String(card.available)}
 >
-  <div class="relative overflow-hidden rounded-poster bg-skeleton">
+  <div class="relative overflow-hidden rounded-sm bg-skeleton desk:rounded-poster">
     <a class="block" href={href} data-tos-gate={href.startsWith("/watch/") ? true : undefined}>
       {
         card.poster ? (
@@ -73,14 +73,32 @@ const meta = showKind
       }
 
       {(showRating && card.rating > 0 || cardRank !== undefined) && (
-        <span class="absolute top-1.5 left-1.5 flex items-center gap-1">
-          {showRating && card.rating > 0 && <RatingBadge rating={card.rating} />}
-          {cardRank !== undefined && <RankBadge rank={cardRank} plain={card.plainRank} />}
+        <span class="absolute top-1 left-1 flex items-center gap-1 desk:top-1.5 desk:left-1.5">
+          {showRating && card.rating > 0 && (
+            <>
+              <span class="desk:hidden">
+                <RatingBadge rating={card.rating} compact />
+              </span>
+              <span class="max-desk:hidden">
+                <RatingBadge rating={card.rating} />
+              </span>
+            </>
+          )}
+          {cardRank !== undefined && (
+            <>
+              <span class="desk:hidden">
+                <RankBadge rank={cardRank} plain={card.plainRank} compact />
+              </span>
+              <span class="max-desk:hidden">
+                <RankBadge rank={cardRank} plain={card.plainRank} />
+              </span>
+            </>
+          )}
         </span>
       )}
 
       {cardBadge && (
-        <span class="absolute bottom-1.5 left-1.5 rounded-sm bg-black/65 px-1.5 py-0.5 text-caption font-medium text-white">
+        <span class="absolute bottom-1.5 left-1.5 whitespace-pre-line rounded-sm bg-black/65 px-1.5 py-0.5 text-caption leading-[1.25] font-medium text-white">
           {cardBadge}
         </span>
       )}
@@ -98,12 +116,12 @@ const meta = showKind
   </div>
 
   <a
-    class="mt-2 block text-ui leading-[1.3] font-medium text-ink transition-colors hover:text-accent-strong"
+    class="mt-1.5 block text-caption leading-[1.3] font-medium text-ink transition-colors hover:text-accent-strong desk:mt-2 desk:text-ui"
     href={href}
     data-card-title
   >
     <span class="line-clamp-2">{card.title}</span>
   </a>
 
-  {meta && <p class="mt-0.5 truncate text-caption text-faint">{meta}</p>}
+  {meta && <p class="mt-0.5 truncate text-micro text-faint desk:text-caption">{meta}</p>}
 </li>

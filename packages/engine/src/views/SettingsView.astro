@@ -15,11 +15,13 @@ const { user, section } = Astro.props;
 const active = section === "appearance" || section === "notifications" ? section : "info";
 ---
 
-<div class="grid gap-4">
-  <h1 class="text-heading font-semibold text-ink">{text.settings.title}</h1>
-  <div class="grid items-start gap-4 desk:grid-cols-[220px_minmax(0,1fr)]">
+<div class="pb-10 desk:pb-0">
+  <h1 class="max-desk:sr-only desk:pb-3 desk:text-heading desk:font-semibold desk:text-ink">
+    {text.settings.title}
+  </h1>
+  <div class="grid items-start gap-3 pt-3 desk:grid-cols-[220px_minmax(0,1fr)] desk:gap-4 desk:pt-0">
     <SettingsNav active={active} />
-    <div class="grid min-w-0 gap-4">
+    <div class="grid min-w-0 gap-4 px-4 desk:px-0">
       {active === "info" && <SettingsProfile user={user} />}
       {active === "appearance" && <SettingsAppearance />}
       {active === "notifications" && <SettingsNotifications />}

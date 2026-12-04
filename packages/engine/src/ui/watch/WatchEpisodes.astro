@@ -2,17 +2,13 @@
 import { Icon } from "astro-icon/components";
 import { imageSrc } from "../../lib/image";
 import { text } from "../../lib/text";
+import type { WatchEpisodeView } from "../../lib/watch/types";
 import CarouselArrow from "../CarouselArrow.astro";
 import WatchSeasons from "./WatchSeasons.astro";
 
 const arrowOffset = "-translate-y-[calc(50%+11px)]";
 
-export interface WatchEpisodeView {
-  number: number;
-  image?: string | null;
-  original?: string | null;
-  available: boolean;
-}
+export type { WatchEpisodeView };
 
 interface Props {
   episodes: WatchEpisodeView[];
@@ -21,9 +17,12 @@ interface Props {
   seasons: number[];
   firstEpisode: Record<number, number>;
   current?: number | null | undefined;
+  totalSeasons?: number | null | undefined;
+  total: number;
+  next?: number | null;
 }
 
-const { episodes, slug, season, seasons, firstEpisode, current } = Astro.props;
+const { episodes, slug, season, seasons, firstEpisode, current, totalSeasons, total, next } = Astro.props;
 const active = current ?? episodes[0]?.number ?? null;
 
 const href = (number: number): string => {
@@ -44,9 +43,9 @@ const label =
   <div class="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
     <div class="flex items-baseline gap-2">
       <h2 class="text-heading font-bold text-ink">{text.watch.episodes}</h2>
-      <span class="text-meta text-muted">{episodes.length}</span>
+      <span class="text-meta text-muted">{total}</span>
     </div>
-    <WatchSeasons {slug} {seasons} firstEpisode={firstEpisode} current={season} />
+    <WatchSeasons {slug} {seasons} firstEpisode={firstEpisode} current={season} total={totalSeasons} />
   </div>
   <div class="group/carousel relative -mx-4 sm:-mx-6">
     <CarouselArrow side="prev" offset={arrowOffset} data-watch-episode-prev hidden />
@@ -92,6 +91,18 @@ const label =
             </a>
           </li>
         ))
+      }
+      {
+        next !== null && next !== undefined && (
+          <li
+            class="shrink-0 self-stretch"
+            aria-hidden="true"
+            data-watch-episodes-more
+            data-next={next}
+          >
+            <span class="block h-full w-px" />
+          </li>
+        )
       }
     </ul>
     <CarouselArrow side="next" offset={arrowOffset} data-watch-episode-next hidden />

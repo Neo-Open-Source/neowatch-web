@@ -78,6 +78,7 @@ const meta = (episode: EpisodeItem): string => {
                     </span>
                     <span class="mt-1.5 block truncate text-caption text-muted">
                       {meta(episode)}
+                      {episode.finale && <span class="text-accent"> · {text.calendar.finale}</span>}
                     </span>
                   </span>
                   <span class="ml-auto shrink-0 self-center text-caption font-semibold text-ink">

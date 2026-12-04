@@ -1,5 +1,7 @@
 ---
+import type { CatalogKind } from "@neowatch/engine/lib/api/types";
 import type { PosterItem } from "@neowatch/engine/lib/poster-item";
+import CatalogGrid from "@neowatch/engine/ui/CatalogGrid.astro";
 import Page from "@neowatch/engine/layouts/Page.astro";
 import CatalogView from "@neowatch/engine/views/CatalogView.astro";
 import { buildId } from "@neowatch/engine/lib/config";
@@ -28,14 +30,17 @@ const feeds = {
   created_at: "fresh",
 } as const;
 const queryText = Astro.url.searchParams.get("q") ?? "";
+const feedSite = module.id === "anime" ? "neoani" : "neowatch";
+const pageValue = Number.parseInt(Astro.url.searchParams.get("page") ?? "1", 10);
+const page = Number.isFinite(pageValue) && pageValue > 0 ? pageValue : 1;
+const genreParams = Astro.url.searchParams.getAll("genre");
 const yearFromValue = Number.parseInt(Astro.url.searchParams.get("yearFrom") ?? "", 10);
 const yearToValue = Number.parseInt(Astro.url.searchParams.get("yearTo") ?? "", 10);
-const feedSite = module.id === "anime" ? "neoani" : "neowatch";
 const filters = {
   site: feedSite,
   ...(Number.isFinite(yearFromValue) ? { yearFrom: yearFromValue } : {}),
   ...(Number.isFinite(yearToValue) ? { yearTo: yearToValue } : {}),
-  ...(Astro.url.searchParams.get("genre") ? { genres: Astro.url.searchParams.getAll("genre") } : {}),
+  ...(genreParams.length > 0 ? { genres: genreParams } : {}),
   ...(Astro.url.searchParams.get("tag") ? { tags: Astro.url.searchParams.getAll("tag") } : {}),
   ...(Astro.url.searchParams.get("country") ? { countries: Astro.url.searchParams.getAll("country") } : {}),
   ...(Astro.url.searchParams.get("kind") ? { kind: Astro.url.searchParams.get("kind") ?? undefined } : {}),
@@ -43,40 +48,42 @@ const filters = {
   ...(Astro.url.searchParams.get("status") ? { status: Astro.url.searchParams.get("status") ?? undefined } : {}),
   ...(Astro.url.searchParams.get("format") ? { format: Astro.url.searchParams.get("format") ?? undefined } : {}),
 };
-const feedSorts = new Set(["popular", "top_rating", "created_at"]);
 const needsSearch =
-  queryText !== "" ||
-  Astro.url.searchParams.has("tag") ||
-  Astro.url.searchParams.has("country") ||
-  Astro.url.searchParams.has("status");
+  queryText !== "" || Astro.url.searchParams.has("tag") || Astro.url.searchParams.has("country");
 
-const feedFilters = {
-  kind: Astro.url.searchParams.get("kind"),
-  yearFrom: Number.parseInt(Astro.url.searchParams.get("yearFrom") ?? "", 10),
-  yearTo: Number.parseInt(Astro.url.searchParams.get("yearTo") ?? "", 10),
-  genres: Astro.url.searchParams.getAll("genre"),
-  ageRating: Astro.url.searchParams.get("ageRating"),
-  status: Astro.url.searchParams.get("status"),
-  format: Astro.url.searchParams.get("format"),
-};
-const matchesFeed = (card: PosterItem): boolean => {
-  if (feedFilters.kind && card.kind !== feedFilters.kind) return false;
-  if (Number.isFinite(feedFilters.yearFrom) && (card.year ?? 0) < feedFilters.yearFrom) return false;
-  if (Number.isFinite(feedFilters.yearTo) && (card.year ?? 0) > feedFilters.yearTo) return false;
-  if (feedFilters.genres.length > 0 && !feedFilters.genres.some((g) => card.genresRu.includes(g)))
-    return false;
-  if (feedFilters.ageRating && card.ageRating !== feedFilters.ageRating) return false;
-  if (feedFilters.format && card.format !== feedFilters.format) return false;
-  return true;
-};
+const browseSort = sorts.includes(sort) ? feeds[sort as keyof typeof feeds] : "popular";
+const browse = await safeApi(
+  api.catalog.browse({
+    sort: browseSort,
+    page,
+    limit: 60,
+    site: feedSite,
+    ...(Astro.url.searchParams.get("kind")
+      ? { kind: Astro.url.searchParams.get("kind") as CatalogKind }
+      : {}),
+    ...(Number.isFinite(yearFromValue) ? { yearFrom: yearFromValue } : {}),
+    ...(Number.isFinite(yearToValue) ? { yearTo: yearToValue } : {}),
+    ...(genreParams.length > 0 ? { genres: genreParams } : {}),
+    ...(Astro.url.searchParams.get("ageRating")
+      ? { ageRating: Astro.url.searchParams.get("ageRating") ?? undefined }
+      : {}),
+    ...(Astro.url.searchParams.get("status")
+      ? { status: Astro.url.searchParams.get("status") ?? undefined }
+      : {}),
+    ...(Astro.url.searchParams.get("format")
+      ? { format: Astro.url.searchParams.get("format") ?? undefined }
+      : {}),
+  }),
+  { items: [], page, total: 0, hasMore: false },
+);
 
-const searchPage =
-  needsSearch || !feedSorts.has(sort)
-    ? await api.catalog.search(queryText, 1, filters).catch(() => null)
-    : null;
+const fragment = Astro.request.headers.get("x-catalog-fragment") === "1";
+const searched = needsSearch
+  ? await api.catalog.search(queryText, page, filters).catch(() => null)
+  : null;
 const listed: PosterItem[] =
-  searchPage !== null
-    ? (searchPage.items.map((item) => ({
+  searched !== null
+    ? (searched.items.map((item) => ({
         key: item.key,
         kind: item.kind,
         format: item.format,
@@ -91,15 +98,14 @@ const listed: PosterItem[] =
         description: null,
         available: true,
       })) ?? [])
-    : (await Promise.all([1, 2, 3].map((page) => safeApi(api.catalog.lists(feeds[sort], 100, feedSite, page), []))))
-        .flat()
-        .filter(matchesFeed)
-        .slice(0, 60);
-const facets = await api.catalog.facets(feedSite).catch(() => null);
+    : browse.items.map((item) => ({ ...item, badge: undefined }));
+const hasMore =
+  searched !== null ? searched.hasMore : browse.hasMore && listed.length > 0;
+const facets = fragment ? null : await api.catalog.facets(feedSite).catch(() => null);
 const genreOptions =
   facets?.genres.slice().sort((a, b) => a.localeCompare(b, "ru")) ??
   [...new Set(listed.flatMap((card) => card.genresRu))].sort((a, b) => a.localeCompare(b, "ru"));
-const cards = listed.map((card) => ({ ...card, badge: undefined }));
+const cards = listed;
 const meta = buildMeta({
   site,
   siteName: module.brand,
@@ -109,16 +115,27 @@ const meta = buildMeta({
 });
 ---
 
-<Page meta={meta} module={module} build={buildId()}>
-  <CatalogView
-    sort={sort}
-    cards={cards}
-    query={query}
-    genres={genreOptions}
-    tags={facets?.tags}
-    countries={facets?.countries}
-    ageRatings={facets?.ageRatings}
-    formats={facets?.formats}
-    statuses={facets?.statuses}
-  />
-</Page>
+{
+  fragment ? (
+    <>
+      <CatalogGrid cards={cards} ranked={sort === "top_rating"} rankOffset={(page - 1) * 60} />
+      <div data-catalog-sentinel data-page={hasMore ? page + 1 : ""} aria-hidden="true" />
+    </>
+  ) : (
+    <Page meta={meta} module={module} build={buildId()} bleed>
+      <CatalogView
+        sort={sort}
+        cards={cards}
+        query={query}
+        genres={genreOptions}
+        tags={facets?.tags}
+        countries={facets?.countries}
+        ageRatings={facets?.ageRatings}
+        formats={facets?.formats}
+        statuses={facets?.statuses}
+        page={page}
+        hasMore={hasMore}
+      />
+    </Page>
+  )
+}

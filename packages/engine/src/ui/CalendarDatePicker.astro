@@ -1,0 +1,42 @@
+---
+import { Icon } from "astro-icon/components";
+import { text } from "../lib/text";
+
+interface Props {
+  firstKey: string;
+  lastKey: string;
+}
+
+const { firstKey, lastKey } = Astro.props;
+---
+
+<div
+  class="relative flex-1 desk:flex-none"
+  data-date-picker
+  data-date-id="calendar-jump"
+  data-date-hide-clear
+  data-date-min={firstKey}
+  data-date-max={lastKey}
+>
+  <button
+    class="flex h-8 w-full items-center gap-1.5 rounded-sm bg-surface px-2.5 text-ui font-medium text-ink transition-colors hover:bg-surface-hover aria-expanded:bg-surface-hover desk:w-[172px]"
+    type="button"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-label={text.calendar.pickDate}
+    data-date-trigger
+  >
+    <Icon name="calendar-bold" width="16" height="16" class="text-accent" />
+    <span class="flex-1 text-start" data-date-label></span>
+    <Icon name="alt-arrow-down-bold" width="13" height="13" class="text-faint" data-chevron />
+  </button>
+  <input type="hidden" value={firstKey} data-date-value />
+  <div
+    class="fixed inset-auto m-0 w-[288px] flex-col overflow-hidden rounded-md border border-line bg-panel p-3 shadow-panel backdrop:bg-transparent [&:popover-open]:flex"
+    popover="manual"
+    role="dialog"
+    aria-label={text.calendar.pickDate}
+    data-date-popup
+  >
+  </div>
+</div>

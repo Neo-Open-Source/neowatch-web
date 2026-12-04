@@ -19,19 +19,26 @@ interface Props {
   build?: string;
   jsonLd?: Record<string, unknown>[];
   toTop?: boolean;
+  bleed?: boolean;
+  navActive?: string | undefined;
 }
 
-const { meta, module, build = "", jsonLd = [], toTop = true } = Astro.props;
-const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong:${module.accent.strong};--nw-on-accent:${module.accent.on};--nw-accent-text-dark:${module.accent.textDark};--nw-accent-text-light:${module.accent.textLight}`;
+const { meta, module, build = "", jsonLd = [], toTop = true, bleed = false, navActive } = Astro.props;
+const storedTheme = Astro.cookies.get("nw_theme")?.value;
+const theme = storedTheme === "light" || storedTheme === "dark" ? storedTheme : undefined;
+const { light: lightAccent } = module.accent;
+const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong:${module.accent.strong};--nw-on-accent-dark:${module.accent.on};--nw-accent-text-dark:${module.accent.textDark};--nw-accent-text-light:${module.accent.textLight}` +
+  (lightAccent
+    ? `;--nw-accent-light:${lightAccent.base};--nw-accent-light-strong:${lightAccent.strong};--nw-on-accent-light:${lightAccent.on}`
+    : "");
 ---
 
 <!doctype html>
-<html lang="ru" data-build={build} data-module={module.id} style={accent}>
+<html lang="ru" data-build={build} data-module={module.id} data-theme={theme} style={accent}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1e1e20" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#e9e9ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={theme === "light" ? "#ebebeb" : "#2a2a2d"} />
     <title>{meta.title}</title>
     <meta name="description" content={meta.description} />
     <meta name="robots" content={meta.robots} />
@@ -62,6 +69,10 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
           stored === "light" ||
           (stored !== "dark" && matchMedia("(prefers-color-scheme: light)").matches);
         document.documentElement.dataset.theme = light ? "light" : "dark";
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) {
+          themeColor.setAttribute("content", light ? "#ebebeb" : "#2a2a2d");
+        }
       })();
     </script>
   </head>
@@ -72,9 +83,14 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
     >
       {text.nav.skipToContent}
     </a>
-    <AppHeader module={module} />
-    <main id="main" class="app-main flex-1">
-      <div class="mx-auto w-full max-w-6xl px-4 py-3">
+    <AppHeader module={module} navActive={navActive} />
+    <main id="main" class="app-main flex flex-1 flex-col">
+      <div
+        class:list={[
+          "mx-auto w-full grow",
+          bleed ? "max-desk:p-0 desk:max-w-6xl desk:px-4 desk:py-3" : "max-w-6xl px-4 py-3",
+        ]}
+      >
         <slot />
       </div>
       <Footer module={module} build={build} />
@@ -86,16 +102,18 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
     />
     <TosToast />
     <Analytics />
-    <MobileNav path={Astro.url.pathname} />
+    <MobileNav path={Astro.url.pathname} navActive={navActive} />
     <MobileDrawer module={module} build={build} />
     <script>
       import "../scripts/user-menu.ts";
       import "../scripts/carousel.ts";
       import "../scripts/image-fallback.ts";
+      import "../scripts/image-fade.ts";
       import "../scripts/card-actions.ts";
       import "../scripts/catalog-filters.ts";
       import "../scripts/mobile-drawer.ts";
       import "../scripts/site-switcher.ts";
+      import "../scripts/site-links.ts";
       import "../scripts/theme-toggle.ts";
       import "../scripts/calendar-widget.ts";
       import "../scripts/search-overlay.ts";

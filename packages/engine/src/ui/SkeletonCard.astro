@@ -11,18 +11,36 @@ const { rank, rating } = Astro.props;
 ---
 
 <li class="min-w-0">
-  <div class="relative aspect-[5/7] overflow-hidden rounded-poster bg-skeleton">
-    <span class="absolute top-1.5 left-1.5 flex items-center gap-1">
+  <div class="relative aspect-[5/7] overflow-hidden rounded-sm bg-skeleton desk:rounded-poster">
+    <span class="absolute top-1 left-1 flex items-center gap-1 desk:top-1.5 desk:left-1.5">
       {
         rating !== undefined ? (
-          <RatingBadge rating={rating} />
+          <>
+            <span class="desk:hidden">
+              <RatingBadge rating={rating} compact />
+            </span>
+            <span class="max-desk:hidden">
+              <RatingBadge rating={rating} />
+            </span>
+          </>
         ) : (
-          <span class="h-[24px] w-[50px] animate-pulse rounded-sm bg-skeleton-strong" />
+          <span class="h-[18px] w-[34px] animate-pulse rounded-sm bg-skeleton-strong desk:h-[24px] desk:w-[50px]" />
         )
       }
-      {rank !== undefined && rank <= 3 && <RankBadge rank={rank} />}
+      {
+        rank !== undefined && rank <= 3 && (
+          <>
+            <span class="desk:hidden">
+              <RankBadge rank={rank} compact />
+            </span>
+            <span class="max-desk:hidden">
+              <RankBadge rank={rank} />
+            </span>
+          </>
+        )
+      }
     </span>
   </div>
-  <div class="mt-2 h-3 w-4/5 animate-pulse rounded-sm bg-skeleton-strong" />
-  <div class="mt-1.5 h-2.5 w-1/2 animate-pulse rounded-sm bg-skeleton-strong" />
+  <div class="mt-1.5 h-2.5 w-4/5 animate-pulse rounded-sm bg-skeleton-strong desk:mt-2 desk:h-3" />
+  <div class="mt-1 h-2 w-1/2 animate-pulse rounded-sm bg-skeleton-strong desk:mt-1.5 desk:h-2.5" />
 </li>

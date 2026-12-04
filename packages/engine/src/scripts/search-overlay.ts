@@ -1,10 +1,10 @@
 import { actions } from "astro:actions";
 import { bindEach } from "../lib/client/bind";
 import { createSearchOverlay } from "../lib/search/controller";
-import { trackKeyboardInset } from "../lib/search/keyboard-inset";
+import { trackViewport } from "../lib/search/viewport";
 import type { SearchResultPage } from "../lib/search/types";
 
-trackKeyboardInset();
+trackViewport();
 
 bindEach<HTMLElement>("[data-search-overlay]", (_overlay, signal) => {
   const overlay = createSearchOverlay(async ({ q, page, filters }) => {
@@ -50,12 +50,29 @@ bindEach<HTMLElement>("[data-search-overlay]", (_overlay, signal) => {
     };
   };
 
-  _overlay.querySelector("[data-filters-apply]")?.addEventListener("click", () => {
-    overlay.setFilters(readFilters());
-  });
-  _overlay.querySelector("[data-filters-reset]")?.addEventListener("click", () => {
-    overlay.setFilters({});
-  });
+  _overlay.addEventListener(
+    "click",
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      if (target.closest("[data-filters-apply]") !== null) {
+        overlay.setFilters(readFilters());
+        return;
+      }
+      if (target.closest("[data-filters-reset]") !== null) {
+        for (const box of _overlay.querySelectorAll<HTMLInputElement>("[data-filter-checkbox]")) {
+          box.checked = false;
+        }
+        for (const input of _overlay.querySelectorAll<HTMLInputElement>(
+          "[data-filter-year-from], [data-filter-year-to]",
+        )) {
+          input.value = "";
+        }
+        overlay.setFilters({});
+      }
+    },
+    { signal },
+  );
 
   for (const trigger of document.querySelectorAll<HTMLButtonElement>("[data-search-open]")) {
     trigger.addEventListener("click", () => overlay.open(), { signal });

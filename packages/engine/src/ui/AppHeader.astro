@@ -9,20 +9,22 @@ import UserMenu from "./UserMenu.astro";
 
 interface Props {
   module: ModuleConfig;
+  navActive?: string | undefined;
 }
 
-const { module } = Astro.props;
+const { module, navActive } = Astro.props;
 const path = Astro.url.pathname;
 const session = features.account ? readSession(Astro.cookies) : null;
 
 const isActive = (href: string): boolean => {
+  if (navActive !== undefined) return href === navActive;
   const target = new URL(href, Astro.url);
   if (href.includes("?")) return path === target.pathname && Astro.url.search === target.search;
   return path === target.pathname || (target.pathname !== "/" && path.startsWith(`${target.pathname}/`));
 };
 ---
 
-<header class="app-header sticky top-0 z-header bg-header pt-[env(safe-area-inset-top)]" data-app-header>
+<header class="app-header sticky top-0 z-header bg-header" data-app-header>
   <div class="mx-auto flex h-[var(--nw-header-height)] w-full max-w-6xl items-center gap-3 px-2 pe-0 sm:px-4">
     <div class="max-desk:hidden">
       <SiteSwitcher current={module.id === "anime" ? "neoani" : "neowatch"} />

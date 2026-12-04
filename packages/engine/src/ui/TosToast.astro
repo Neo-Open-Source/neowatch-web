@@ -14,10 +14,12 @@ import Button from "./Button.astro";
     <div class="flex min-w-0 items-start gap-2">
       <Icon name="info-circle-bold" width="15" height="15" class="mt-0.5 shrink-0 text-accent" />
       <p class="text-ui leading-[1.4] text-muted" data-tos-notice>
-        {text.tos.notice} <a class="text-accent-strong hover:underline" href="/terms">{text.tos.link}</a>
+        {text.tos.notice}{" "}
+        <a class="text-accent-strong hover:underline" href="/terms">{text.tos.link}</a>.
       </p>
       <p class="hidden text-ui leading-[1.4] text-muted" data-tos-gate-notice>
-        {text.tos.gateNotice} <a class="text-accent-strong hover:underline" href="/terms">{text.tos.link}</a>
+        {text.tos.gateNotice}{" "}
+        <a class="text-accent-strong hover:underline" href="/terms">{text.tos.gateLink}</a>.
       </p>
     </div>
     <div class="flex shrink-0 items-center justify-end gap-1 desk:ml-1">
@@ -61,8 +63,9 @@ import Button from "./Button.astro";
       true,
     );
 
-    if (location.pathname.startsWith("/watch/") && !isTosAccepted()) show(true);
-    else if (!hasSeenTosPrompt()) show(false);
+    // Watch pages explain the agreement on top of the player itself; a second
+    // banner at the bottom would compete with it.
+    if (!location.pathname.startsWith("/watch/") && !hasSeenTosPrompt()) show(false);
 
     toast.querySelector<HTMLButtonElement>("[data-tos-accept]")?.addEventListener("click", () => {
       acceptTos();

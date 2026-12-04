@@ -13,4 +13,6 @@ export const watch = {
   hidePanel: "Скрыть панель",
   showPanel: "Показать панель",
   sources: "Источники",
+  ofSeasons: "из",
+  seasonsInPlayer: "остальные — в плеере",
 } as const;

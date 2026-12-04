@@ -1,0 +1,22 @@
+---
+import { Icon } from "astro-icon/components";
+import { text } from "../lib/text";
+
+interface Props {
+  resetHref?: string;
+}
+
+const { resetHref = "/catalog" } = Astro.props;
+---
+
+<div class="flex flex-col items-center gap-2 py-16 text-center" data-catalog-empty>
+  <Icon name="magnifier-linear" width="28" height="28" class="text-faint" />
+  <p class="text-ui font-medium text-ink">{text.states.empty}</p>
+  <p class="max-w-[24rem] text-meta text-muted">{text.states.emptyHint}</p>
+  <a
+    class="mt-1 inline-flex h-8 items-center rounded-sm px-2.5 text-ui font-medium text-accent-strong hover:bg-surface-hover"
+    href={resetHref}
+  >
+    {text.states.reset}
+  </a>
+</div>

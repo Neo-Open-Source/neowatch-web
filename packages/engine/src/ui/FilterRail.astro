@@ -8,7 +8,9 @@ import IconButton from "./IconButton.astro";
 import GenreDoor from "./GenreDoor.astro";
 
 interface Props {
+  id?: string | undefined;
   className?: string | undefined;
+  variant?: "sheet" | "inline" | undefined;
   genres?: string[] | undefined;
   ageRatings?: string[] | undefined;
   formats?: string[] | undefined;
@@ -18,7 +20,9 @@ interface Props {
 }
 
 const {
+  id = "catalog-filters",
   className,
+  variant = "sheet",
   genres = [],
   ageRatings = [],
   formats = [],
@@ -27,9 +31,13 @@ const {
   tags = [],
 } = Astro.props;
 const doorRows = [
-  ...(genres.length > 0 ? [{ label: text.filters.genres, door: "genres" as const }] : []),
-  ...(tags.length > 0 ? [{ label: text.filters.tags, door: "tags" as const }] : []),
-  ...(countries.length > 0 ? [{ label: text.filters.country, door: "country" as const }] : []),
+  ...(genres.length > 0
+    ? [{ label: text.filters.genres, door: "genres" as const, anchor: "genre" }]
+    : []),
+  ...(tags.length > 0 ? [{ label: text.filters.tags, door: "tags" as const, anchor: "tag" }] : []),
+  ...(countries.length > 0
+    ? [{ label: text.filters.country, door: "country" as const, anchor: "country" }]
+    : []),
 ];
 const formatLabels: Record<string, string> = text.filters.formatKinds;
 const statusLabels: Record<string, string> = {
@@ -57,42 +65,80 @@ const yearTo = Astro.url.searchParams.get("yearTo") ?? "";
 ---
 
 <aside
-  id="catalog-filters"
+  id={id}
   class:list={[
     "relative flex flex-col overflow-hidden bg-elevated",
-    "max-lg:fixed max-lg:inset-0 max-lg:z-overlay max-lg:translate-y-full max-lg:opacity-0 max-lg:pointer-events-none max-lg:transition-[translate,opacity] max-lg:duration-200 max-lg:ease-(--nw-ease)",
-    "max-lg:data-[mobile-open=true]:translate-y-0 max-lg:data-[mobile-open=true]:opacity-100 max-lg:data-[mobile-open=true]:pointer-events-auto max-lg:data-[mobile-open=true]:!max-h-none max-lg:data-[mobile-open=true]:!rounded-none",
+    variant === "sheet"
+      ? "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:top-auto max-lg:z-overlay max-lg:max-h-[86dvh] max-lg:translate-y-full max-lg:rounded-t-lg max-lg:border-t max-lg:border-line max-lg:opacity-0 max-lg:pointer-events-none max-lg:shadow-panel max-lg:transition-[translate,opacity] max-lg:duration-200 max-lg:ease-(--nw-ease)"
+      : "",
+    variant === "sheet"
+      ? "max-lg:data-[mobile-open=true]:translate-y-0 max-lg:data-[mobile-open=true]:opacity-100 max-lg:data-[mobile-open=true]:pointer-events-auto"
+      : "",
     className,
   ]}
   data-filters
 >
   <div class="flex min-h-0 flex-1 flex-col" data-filters-main>
-    <header class="flex h-11 shrink-0 items-center justify-between px-3 lg:hidden">
-      <span class="text-ui font-semibold">{text.filters.filter}</span>
-      <IconButton
-        label={text.search.close}
-        dataAttrs={{ "data-catalog-filters-close": "" }}
-      />
-    </header>
+    {
+      variant === "sheet" && (
+        <>
+          <div class="flex h-6 shrink-0 items-center justify-center lg:hidden">
+            <span class="h-1 w-9 rounded-sm bg-line-strong" />
+          </div>
+          <header class="flex h-9 shrink-0 items-center justify-between px-3 lg:hidden">
+            <span class="text-ui font-semibold">{text.filters.filter}</span>
+            <IconButton label={text.search.close} dataAttrs={{ "data-catalog-filters-close": "" }} />
+          </header>
+        </>
+      )
+    }
     <div
-      class="flex-1 overflow-y-auto px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      class="flex-1 overflow-y-auto px-4 pt-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      data-filters-scroll
     >
-      {doorRows.map((row) => <FilterDoorRow label={row.label} door={row.door} />)}
-      <div data-filter-year data-from={yearFrom} data-to={yearTo}>
+      {
+        doorRows.map((row) => (
+          <div data-filter-anchor={row.anchor}>
+            <FilterDoorRow label={row.label} door={row.door} />
+          </div>
+        ))
+      }
+      <div data-filter-year data-filter-anchor="year" data-from={yearFrom} data-to={yearTo}>
         <FilterRange label={text.filters.year} />
       </div>
       {kindOptions.length > 0 && (
-        <FilterCheckGroup label={text.filters.kind} values={kindOptions} selected={selectedFormat} param="format" />
+        <div data-filter-anchor="format">
+          <FilterCheckGroup
+            label={text.filters.kind}
+            values={kindOptions}
+            selected={selectedFormat}
+            param="format"
+          />
+        </div>
       )}
       {ageOptions.length > 0 && (
-        <FilterCheckGroup label={text.filters.age} values={ageOptions} selected={selectedAge[0] ?? ""} param="ageRating" />
+        <div data-filter-anchor="ageRating">
+          <FilterCheckGroup
+            label={text.filters.age}
+            values={ageOptions}
+            selected={selectedAge[0] ?? ""}
+            param="ageRating"
+          />
+        </div>
       )}
       {statusOptions.length > 0 && (
-        <FilterCheckGroup label={text.filters.statusTitle} values={statusOptions} selected={selectedStatus[0] ?? ""} param="status" />
+        <div data-filter-anchor="status">
+          <FilterCheckGroup
+            label={text.filters.statusTitle}
+            values={statusOptions}
+            selected={selectedStatus[0] ?? ""}
+            param="status"
+          />
+        </div>
       )}
     </div>
 
-    <footer class="flex shrink-0 gap-2.5 px-4 py-3">
+    <footer class="flex shrink-0 gap-2.5 px-4 pt-2 pb-3 max-lg:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
       <button
         class="inline-flex h-9 flex-1 items-center justify-center gap-2 rounded-md border border-line text-ui font-medium text-muted transition-colors hover:text-ink"
         type="button"
@@ -117,7 +163,11 @@ const yearTo = Astro.url.searchParams.get("yearTo") ?? "";
       <GenreDoor
         items={row.door === "country" ? countries : row.door === "tags" ? tags : genres}
         selected={
-          row.door === "country" ? selectedCountries : row.door === "tags" ? selectedTags : selectedGenres
+          row.door === "country"
+            ? selectedCountries
+            : row.door === "tags"
+              ? selectedTags
+              : selectedGenres
         }
         param={row.door === "country" ? "country" : row.door === "tags" ? "tag" : "genre"}
         title={row.label}

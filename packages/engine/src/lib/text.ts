@@ -8,6 +8,7 @@ import { footer } from "./text/footer";
 import { home } from "./text/home";
 import { kinds } from "./text/kinds";
 import { nav } from "./text/nav";
+import { notFound } from "./text/notFound";
 import { pages } from "./text/pages";
 import { profile } from "./text/profile";
 import { search } from "./text/search";
@@ -22,6 +23,7 @@ import { tos } from "./text/tos";
 import { watch } from "./text/watch";
 
 export { formatLabel, formatLabels } from "./text/formats";
+export { statusLabel, statusLabels } from "./text/statuses";
 
 export const text = {
   siteDescription,
@@ -29,6 +31,7 @@ export const text = {
   seo,
   home,
   nav,
+  notFound,
   sites,
   theme,
   kinds,

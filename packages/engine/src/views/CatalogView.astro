@@ -1,5 +1,6 @@
 ---
 import type { PosterItem } from "../lib/poster-item";
+import CatalogEmpty from "../ui/CatalogEmpty.astro";
 import CatalogGrid from "../ui/CatalogGrid.astro";
 import CatalogToolbar from "../ui/CatalogToolbar.astro";
 import type { SortKey } from "../ui/SortButton.astro";
@@ -15,21 +16,51 @@ interface Props {
   ageRatings?: string[] | undefined;
   formats?: string[] | undefined;
   statuses?: string[] | undefined;
+  page?: number;
+  hasMore?: boolean;
 }
 
-const { sort, cards = [], query, genres = [], countries, tags, ageRatings, formats, statuses } = Astro.props;
+const {
+  sort,
+  cards = [],
+  query,
+  genres = [],
+  countries,
+  tags,
+  ageRatings,
+  formats,
+  statuses,
+  page = 1,
+  hasMore = false,
+} = Astro.props;
 ---
 
-<div class="grid items-start gap-4 py-5 pb-10 lg:grid-cols-[minmax(0,1fr)_280px]" data-catalog>
-  <section class="overflow-hidden rounded-md bg-elevated">
+<div
+  class="relative grid items-start gap-4 pb-10 desk:py-5 desk:pb-10 lg:grid-cols-[minmax(0,1fr)_280px]"
+  data-catalog
+>
+  <section class="min-w-0 bg-bg desk:overflow-hidden desk:rounded-md desk:bg-elevated">
     <CatalogToolbar sort={sort} query={query} />
     <div class="px-4 pb-4">
-      <CatalogGrid cards={cards} ranked={sort === "top_rating"} />
+      {
+        cards.length > 0 ? (
+          <CatalogGrid cards={cards} ranked={sort === "top_rating"} rankOffset={(page - 1) * 60} />
+        ) : (
+          <CatalogEmpty />
+        )
+      }
     </div>
+    <div data-catalog-sentinel data-page={hasMore ? page + 1 : ""} aria-hidden="true"></div>
   </section>
 
+  <div
+    class="pointer-events-none fixed inset-0 z-[250] bg-scrim-strong opacity-0 transition-opacity duration-200 ease-(--nw-ease) lg:hidden"
+    data-catalog-scrim
+  >
+  </div>
+
   <FilterRail
-    className="max-h-[calc(100dvh-6rem)] rounded-md lg:sticky lg:top-16"
+    className="desk:max-h-[calc(100dvh-6rem)] desk:rounded-md lg:sticky lg:top-16"
     genres={genres}
     countries={countries}
     tags={tags}
@@ -41,4 +72,6 @@ const { sort, cards = [], query, genres = [], countries, tags, ageRatings, forma
 
 <script>
   import "../scripts/catalog-sort.ts";
+  import "../scripts/sort-menu";
+  import "../scripts/catalog-infinite.ts";
 </script>

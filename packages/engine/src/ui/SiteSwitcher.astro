@@ -46,6 +46,7 @@ if (active === undefined) throw new Error("SiteSwitcher: current site is not con
           class="group flex h-9 items-center gap-2 rounded-sm px-2 text-ui text-muted transition-colors hover:bg-surface-hover hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-ink"
           href={site.origin}
           role="menuitem"
+          data-site-link
           aria-current={site.id === current ? "page" : undefined}
         >
           <span class="min-w-0 flex-1 truncate">{site.title}</span>

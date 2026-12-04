@@ -5,6 +5,7 @@ import type { ModuleConfig } from "../module";
 import type { MetaResult } from "../lib/seo/head";
 import Footer from "../ui/Footer.astro";
 import TosToast from "../ui/TosToast.astro";
+import { TOS_VERSION } from "../lib/tos";
 import "../styles/app.css";
 
 interface Props {
@@ -14,16 +15,21 @@ interface Props {
 }
 
 const { meta, module, build = "" } = Astro.props;
-const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong:${module.accent.strong};--nw-on-accent:${module.accent.on};--nw-accent-text-dark:${module.accent.textDark};--nw-accent-text-light:${module.accent.textLight}`;
+const storedTheme = Astro.cookies.get("nw_theme")?.value;
+const theme = storedTheme === "light" || storedTheme === "dark" ? storedTheme : undefined;
+const { light: lightAccent } = module.accent;
+const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong:${module.accent.strong};--nw-on-accent-dark:${module.accent.on};--nw-accent-text-dark:${module.accent.textDark};--nw-accent-text-light:${module.accent.textLight}` +
+  (lightAccent
+    ? `;--nw-accent-light:${lightAccent.base};--nw-accent-light-strong:${lightAccent.strong};--nw-on-accent-light:${lightAccent.on}`
+    : "");
 ---
 
 <!doctype html>
-<html lang="ru" data-build={build} data-module={module.id} style={accent}>
+<html lang="ru" data-build={build} data-module={module.id} data-theme={theme} style={accent}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1e1e20" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#e9e9ee" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={theme === "light" ? "#ebebeb" : "#2a2a2d"} />
     <title>{meta.title}</title>
     <meta name="description" content={meta.description} />
     <meta name="robots" content={meta.robots} />
@@ -43,8 +49,11 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
     <ClientRouter />
     <script>
       import "../scripts/register-update.ts";
+      import "../scripts/site-links.ts";
+      import "../scripts/image-fallback.ts";
+      import "../scripts/image-fade.ts";
     </script>
-    <script is:inline>
+    <script is:inline define:vars={{ tosVersion: TOS_VERSION }}>
       (() => {
         const read = (key) => {
           const prefix = `${key}=`;
@@ -52,25 +61,29 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
           return item ? decodeURIComponent(item.slice(prefix.length)) : null;
         };
         document.documentElement.dataset.watchPanel =
-          read("nw_watch_panel") ?? (window.innerWidth < 1024 ? "hidden" : "shown");
+          window.innerWidth < 1024 ? "hidden" : (read("nw_watch_panel") ?? "shown");
         document.documentElement.dataset.tos =
-          read("nw-tos-accepted") === "3" ? "accepted" : "pending";
+          read("nw-tos-accepted") === tosVersion ? "accepted" : "pending";
         const stored = read("nw_theme");
         const light =
           stored === "light" ||
           (stored !== "dark" && matchMedia("(prefers-color-scheme: light)").matches);
         document.documentElement.dataset.theme = light ? "light" : "dark";
+        const themeColor = document.querySelector('meta[name="theme-color"]');
+        if (themeColor) {
+          themeColor.setAttribute("content", light ? "#ebebeb" : "#2a2a2d");
+        }
       })();
     </script>
   </head>
-  <body class="min-h-dvh bg-bg text-ink">
+  <body class="flex min-h-dvh flex-col bg-bg text-ink">
     <a
       class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-overlay focus:rounded-sm focus:bg-accent focus:px-3 focus:py-2 focus:text-on-accent"
       href="#main"
     >
       {module.title}
     </a>
-    <main id="main" class="lg:min-h-dvh">
+    <main id="main" class="flex flex-1 flex-col">
       <slot />
     </main>
     <Footer module={module} build={build} className="mt-0" />

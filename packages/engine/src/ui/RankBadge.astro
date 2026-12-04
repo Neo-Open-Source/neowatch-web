@@ -4,9 +4,10 @@ import { text } from "../lib/text";
 interface Props {
   rank: number;
   plain?: boolean | undefined;
+  compact?: boolean | undefined;
 }
 
-const { rank, plain = false } = Astro.props;
+const { rank, plain = false, compact = false } = Astro.props;
 const medal =
   !plain && rank === 1
     ? "bg-gold"
@@ -19,7 +20,8 @@ const medal =
 
 <span
   class:list={[
-    "inline-flex h-[24px] select-none items-center justify-center rounded-sm px-1.5 text-meta font-semibold",
+    "inline-flex select-none items-center justify-center rounded-sm font-semibold",
+    compact ? "h-[18px] px-1 text-micro" : "h-[24px] px-1.5 text-meta",
     plain ? "bg-surface-hover text-muted" : medal ? `${medal} text-on-medal` : "bg-scrim text-white",
   ]}
 >

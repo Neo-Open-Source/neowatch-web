@@ -1,18 +1,16 @@
 ---
-import { Icon } from "astro-icon/components";
 import type { EpisodeItem } from "../data/types";
 import { dateKey, groupByDay } from "../lib/dates";
 import { text } from "../lib/text";
 import DayStrip from "../ui/DayStrip.astro";
 import EpisodeCard from "../ui/EpisodeCard.astro";
-import SortButton, { type SortKey } from "../ui/SortButton.astro";
+import CalendarDatePicker from "../ui/CalendarDatePicker.astro";
 
 interface Props {
-  sort: SortKey;
   episodes: EpisodeItem[] | null;
 }
 
-const { sort, episodes } = Astro.props;
+const { episodes } = Astro.props;
 const groups = groupByDay(episodes);
 const weekdayFmt = new Intl.DateTimeFormat("ru-RU", { weekday: "short" });
 const monthFmt = new Intl.DateTimeFormat("ru-RU", { month: "short" });
@@ -20,99 +18,87 @@ const capital = (value: string): string => value.charAt(0).toUpperCase() + value
 const byKey = new Map(groups.map((day) => [day.date, day]));
 const now = new Date();
 const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-const days = Array.from({ length: 14 }, (_, index) => {
+const allDays = Array.from({ length: 30 }, (_, index) => {
   const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() + index);
   const key = dateKey(date);
   return {
     key,
     weekday: capital(weekdayFmt.format(date).replace(".", "")),
     day: String(date.getDate()),
-    month: index === 0 || date.getDate() === 1 ? capital(monthFmt.format(date).replace(".", "")) : undefined,
     count: byKey.get(key)?.items.length ?? 0,
+    date,
   };
 });
-const firstKey =
-  days.find((day) => day.count > 0)?.key ?? days[0]?.key ?? dateKey(new Date());
+const withItems = allDays.filter((day) => day.count > 0);
+const days = withItems.map((day, index) => ({
+  key: day.key,
+  weekday: day.weekday,
+  day: day.day,
+  month:
+    index === 0 || day.date.getDate() === 1 ? capital(monthFmt.format(day.date).replace(".", "")) : undefined,
+  count: day.count,
+}));
+const todayKey = dateKey(today);
+const firstKey = days[0]?.key ?? todayKey;
 const lastKey = days[days.length - 1]?.key ?? firstKey;
 ---
 
-<div class="py-3 pb-6">
-  <section class="overflow-hidden rounded-md bg-elevated">
-    <div class="relative flex h-11 items-center justify-center px-4">
-      <h1 class="text-heading font-bold">{text.nav.calendar}</h1>
-      <div class="absolute top-1/2 right-4 flex -translate-y-1/2 items-center gap-2">
-        <SortButton current={sort} basePath="/calendar" defaultSort="created_at" />
-        <div
-          class="relative"
-          data-date-picker
-          data-date-id="calendar-jump"
-          data-date-hide-clear
-          data-date-min={firstKey}
-          data-date-max={lastKey}
-        >
-          <button
-            class="flex h-8 w-[172px] items-center gap-1.5 rounded-sm bg-surface px-2.5 text-ui font-medium text-ink transition-colors hover:bg-surface-hover aria-expanded:bg-surface-hover"
-            type="button"
-            aria-haspopup="dialog"
-            aria-expanded="false"
-            aria-label={text.calendar.pickDate}
-            data-date-trigger
-          >
-            <Icon name="calendar-bold" width="16" height="16" class="text-accent" />
-            <span class="flex-1 text-start" data-date-label />
-            <Icon
-              name="alt-arrow-down-bold"
-              width="13"
-              height="13"
-              class="text-faint"
-              data-chevron
-            />
-          </button>
-          <input type="hidden" value={firstKey} data-date-value />
-          <div
-            class="fixed inset-auto m-0 w-[288px] flex-col overflow-hidden rounded-md border border-line bg-panel p-3 shadow-panel backdrop:bg-transparent [&:popover-open]:flex"
-            popover="manual"
-            role="dialog"
-            aria-label={text.calendar.pickDate}
-            data-date-popup
-          ></div>
-        </div>
+<div class="pb-6 desk:py-3">
+  <section class="bg-bg desk:overflow-hidden desk:rounded-md desk:bg-elevated">
+    <div class="relative flex flex-col gap-2 pt-1 desk:h-11 desk:flex-row desk:items-center desk:justify-center desk:gap-0 desk:pt-0">
+      <h1 class="max-desk:sr-only desk:absolute desk:left-1/2 desk:-translate-x-1/2 desk:px-0 desk:text-heading">
+        {text.nav.calendar}
+      </h1>
+      <div class="flex items-center gap-2 px-4 pb-1 desk:absolute desk:top-1/2 desk:right-4 desk:pb-0 desk:-translate-y-1/2 desk:px-0">
+        <CalendarDatePicker firstKey={firstKey} lastKey={lastKey} />
       </div>
     </div>
 
-    <div class="px-4 pb-4" data-calendar data-today={firstKey}>
+    <div class="px-0 pb-4 desk:px-4" data-calendar data-today={todayKey}>
       <DayStrip days={days} activeKey={firstKey} />
 
       {
         episodes ? (
-          days.map((day, index) => (
-            <ul
-              class="mt-4 grid grid-cols-[repeat(auto-fill,minmax(165px,1fr))] gap-x-3 gap-y-5 border-t border-line pt-3 data-[active=false]:hidden"
-              data-calendar-list={day.key}
-              data-active={index === 0 ? "true" : "false"}
-            >
-              {(byKey.get(day.key)?.items ?? []).map((episode) => <EpisodeCard episode={episode} />)}
-            </ul>
-          ))
+          days.length > 0 ? (
+            days.map((day, index) => (
+              <ul
+                class="mt-4 grid grid-cols-4 gap-x-2 gap-y-4 border-t border-line px-4 pt-3 data-[active=false]:hidden desk:grid-cols-[repeat(auto-fill,minmax(165px,1fr))] desk:gap-x-3 desk:gap-y-5 desk:px-0"
+                data-calendar-list={day.key}
+                data-active={index === 0 ? "true" : "false"}
+              >
+                {(byKey.get(day.key)?.items ?? []).map((episode) => <EpisodeCard episode={episode} />)}
+              </ul>
+            ))
+          ) : (
+            <p class="mt-4 border-t border-line px-4 pt-6 text-center text-ui text-muted desk:px-0">
+              {text.calendar.nothing}
+            </p>
+          )
         ) : (
-          <ul class="mt-4 grid grid-cols-[repeat(auto-fill,minmax(165px,1fr))] gap-x-3 gap-y-5 border-t border-line pt-3">
+          <ul class="mt-4 grid grid-cols-4 gap-x-2 gap-y-4 border-t border-line px-4 pt-3 desk:grid-cols-[repeat(auto-fill,minmax(165px,1fr))] desk:gap-x-3 desk:gap-y-5 desk:px-0">
             {Array.from({ length: 12 }, () => (
               <li class="min-w-0">
-                <div class="relative aspect-[5/7] overflow-hidden rounded-poster bg-skeleton">
+                <div class="relative aspect-[5/7] overflow-hidden rounded-sm bg-skeleton desk:rounded-poster">
                   <span class="absolute bottom-1.5 left-1.5 h-[22px] w-16 animate-pulse rounded-sm bg-skeleton-strong" />
                 </div>
-                <div class="mt-2 h-3 w-4/5 animate-pulse rounded-sm bg-skeleton-strong" />
-                <div class="mt-1.5 h-2.5 w-1/2 animate-pulse rounded-sm bg-skeleton-strong" />
+                <div class="mt-1.5 h-2.5 w-4/5 animate-pulse rounded-sm bg-skeleton-strong desk:mt-2 desk:h-3" />
+                <div class="mt-1 h-2 w-1/2 animate-pulse rounded-sm bg-skeleton-strong desk:mt-1.5 desk:h-2.5" />
               </li>
             ))}
           </ul>
         )
       }
+      <p
+        class="mt-4 border-t border-line px-4 pt-6 text-center text-ui text-muted desk:px-0"
+        data-calendar-empty
+        hidden
+      >
+        {text.calendar.emptyDay}
+      </p>
     </div>
   </section>
 </div>
 
 <script>
-  import "../scripts/sort-menu";
   import "../scripts/date-picker";
 </script>

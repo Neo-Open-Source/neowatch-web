@@ -14,15 +14,18 @@ const items = [
 ];
 ---
 
-<nav class="flex flex-col gap-0.5 rounded-md bg-elevated p-1" aria-label={text.settings.title}>
+<nav
+  class="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden desk:mx-0 desk:flex-col desk:gap-0.5 desk:overflow-visible desk:rounded-md desk:bg-elevated desk:p-1 desk:px-1 desk:pb-1"
+  aria-label={text.settings.title}
+>
   {
     items.map((item) => (
       <a
         class:list={[
-          "flex h-10 items-center gap-2.5 rounded-sm px-3 text-ui transition-colors",
+          "flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-md px-3 text-meta font-medium transition-colors desk:h-10 desk:w-full desk:gap-2.5 desk:rounded-sm desk:px-3 desk:text-ui",
           active === item.id
-            ? "bg-surface font-semibold text-ink"
-            : "font-medium text-muted hover:bg-surface-hover hover:text-ink",
+            ? "bg-surface-hover font-semibold text-ink"
+            : "bg-elevated text-muted hover:bg-surface-hover hover:text-ink desk:bg-transparent",
         ]}
         href={`/settings/${item.id}`}
         aria-current={active === item.id ? "page" : undefined}

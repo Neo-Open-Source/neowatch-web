@@ -6,9 +6,11 @@ interface Props {
   seasons: number[];
   current: number | null;
   firstEpisode: Record<number, number>;
+  total?: number | null | undefined;
 }
 
-const { slug, seasons, current, firstEpisode } = Astro.props;
+const { slug, seasons, current, firstEpisode, total } = Astro.props;
+const carried = total !== null && total !== undefined ? total : seasons.length;
 
 const href = (season: number): string => {
   const params = new URLSearchParams();
@@ -41,6 +43,11 @@ const href = (season: number): string => {
           </a>
         ))}
       </span>
+      {carried > seasons.length && (
+        <span class="text-meta text-faint">
+          {seasons.length} {text.watch.ofSeasons} {carried} · {text.watch.seasonsInPlayer}
+        </span>
+      )}
     </nav>
   )
 }

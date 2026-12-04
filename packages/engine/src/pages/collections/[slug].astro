@@ -64,6 +64,6 @@ const meta = buildMeta({
 });
 ---
 
-<Page meta={meta} module={module} build={buildId()}>
+<Page meta={meta} module={module} build={buildId()} bleed>
   <CollectionDetailView slug={collection?.title ?? slug} description={collection?.description ?? ""} cards={cards} />
 </Page>

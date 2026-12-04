@@ -18,7 +18,7 @@ const initials = profile.displayName
 const MediaTag = editable ? "a" : "div";
 ---
 
-<section class="overflow-hidden rounded-md bg-elevated">
+<section class="overflow-hidden bg-elevated max-desk:rounded-none desk:rounded-md">
   <MediaTag
     href={editable ? "/settings/info?edit=banner" : undefined}
     class="group/edit relative block h-[160px] sm:h-[200px]"

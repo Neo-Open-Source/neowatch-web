@@ -169,7 +169,7 @@
 
   --nw-accent: var(--nw-accent-brand, #f2603c);
   --nw-accent-strong: var(--nw-accent-brand-strong, #ff7d5c);
-  --nw-on-accent: #ffffff;
+  --nw-on-accent: var(--nw-on-accent-dark, #ffffff);
   --nw-accent-text: var(--nw-accent-text-dark, #ff9b80);
 
   --nw-danger: #f26a6e;
@@ -212,42 +212,42 @@
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --nw-bg: #e9e9ee;
-  --nw-header: #ffffff;
+  --nw-bg: #fafafa;
+  --nw-header: #ebebeb;
   --nw-elevated: #ffffff;
   --nw-footer-bottom: var(--nw-surface-hover);
-  --nw-surface: #ffffff;
-  --nw-surface-hover: #dedee6;
+  --nw-surface: #f2f2f2;
+  --nw-surface-hover: #e7e7e7;
   --nw-panel: #ffffff;
-  --nw-field: #f0f0f4;
-  --nw-border: #d3d4dc;
-  --nw-border-strong: #b0b1bc;
+  --nw-field: #f4f4f4;
+  --nw-border: #e5e5e5;
+  --nw-border-strong: #c8c8c8;
 
-  --nw-text: #141416;
-  --nw-text-muted: #4a4c55;
-  --nw-text-faint: #61636d;
+  --nw-text: #2e3235;
+  --nw-text-muted: #5d6265;
+  --nw-text-faint: #676b6e;
 
   --nw-logo-ink: var(--nw-text);
 
-  --nw-accent: var(--nw-accent-brand-strong, #ff7d5c);
-  --nw-accent-strong: var(--nw-accent-brand, #f2603c);
-  --nw-on-accent: #ffffff;
+  --nw-accent: var(--nw-accent-light, var(--nw-accent-brand, #f2603c));
+  --nw-accent-strong: var(--nw-accent-light-strong, var(--nw-accent-text-light, #b23a17));
+  --nw-on-accent: var(--nw-on-accent-light, #ffffff);
   --nw-accent-text: var(--nw-accent-text-light, #b23a17);
 
-  --nw-danger: #f26a6e;
-  --nw-danger-strong: #f26a6e;
+  --nw-danger: #c62b30;
+  --nw-danger-strong: #a32226;
 
-  --nw-skeleton: #dcdde6;
-  --nw-skeleton-strong: #c4c6d2;
+  --nw-skeleton: #ececec;
+  --nw-skeleton-strong: #dcdcdc;
 
   --nw-gold: #f5c542;
   --nw-silver: #a8aeb8;
   --nw-bronze: #e0913f;
   --nw-on-medal: #2b2b2b;
-  --nw-rating: #3cce7b;
+  --nw-rating: #17803f;
   --nw-on-rating: #ffffff;
-  --nw-overlay: rgb(255 255 255 / 0.88);
-  --nw-on-overlay: #141416;
+  --nw-overlay: rgb(255 255 255 / 0.9);
+  --nw-on-overlay: #1f2326;
   --nw-danger-soft: #fbe6e7;
   --nw-on-danger-soft: #a32226;
   --nw-status-watching: #2a801e;
@@ -255,12 +255,13 @@
   --nw-status-planned: #1d5fd1;
   --nw-status-paused: #b45f0a;
   --nw-status-dropped: #c62b30;
-  --nw-banner-fade: rgb(233 233 238 / 0.7);
-  --nw-shadow-card: 0 1px 2px rgb(23 24 35 / 0.05), 0 6px 20px -10px rgb(23 24 35 / 0.18);
+  --nw-banner-fade: rgb(250 250 250 / 0.72);
+  --nw-shadow-card: 0 1px 2px rgb(0 0 0 / 0.05), 0 6px 16px -8px rgb(0 0 0 / 0.14);
 
-  --nw-scrim: rgb(20 20 24 / 0.35);
-  --nw-scrim-strong: rgb(20 20 24 / 0.7);
+  --nw-scrim: rgb(20 20 24 / 0.3);
+  --nw-scrim-strong: rgb(20 20 24 / 0.62);
 }
+
 
 @font-face {
   font-family: "Onest";

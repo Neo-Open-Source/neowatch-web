@@ -36,30 +36,50 @@ bindEach<HTMLElement>("[data-filters]", (root) => {
   return undefined;
 });
 
-bindEach<HTMLElement>("[data-search-filters]", (drawer) => {
-  const panels = [...drawer.querySelectorAll<HTMLElement>("[data-filters-genres]")];
-  const back = drawer.querySelector<HTMLButtonElement>("[data-filters-back-drawer]");
-  if (panels.length === 0 || back === null) return undefined;
-  back.addEventListener("click", () => {
-    for (const panel of panels) panel.dataset.state = "closed";
-  });
-  return undefined;
-});
-
 bindEach<HTMLElement>("[data-catalog]", (catalog) => {
   const rail = catalog.querySelector<HTMLElement>("[data-filters]");
   const filterOpen = catalog.querySelector<HTMLButtonElement>("[data-catalog-filters-open]");
-  if (rail !== null && filterOpen !== null) {
+  const scrim = catalog.querySelector<HTMLElement>("[data-catalog-scrim]");
+  if (rail !== null) {
     const setOpen = (open: boolean): void => {
       rail.dataset.mobileOpen = String(open);
-      filterOpen.setAttribute("aria-expanded", String(open));
+      filterOpen?.setAttribute("aria-expanded", String(open));
+      if (scrim !== null) scrim.dataset.open = String(open);
       if (open) lockScroll();
       else unlockScroll();
     };
-    filterOpen.addEventListener("click", () => setOpen(rail.dataset.mobileOpen !== "true"));
+    const isOpen = (): boolean => rail.dataset.mobileOpen === "true";
+
+    filterOpen?.addEventListener("click", () => setOpen(!isOpen()));
+    scrim?.addEventListener("click", () => setOpen(false));
     rail.querySelector("[data-catalog-filters-close]")?.addEventListener("click", () => setOpen(false));
     rail.querySelector("[data-filters-apply]")?.addEventListener("click", () => setOpen(false));
     rail.querySelector("[data-filters-reset]")?.addEventListener("click", () => setOpen(false));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && isOpen()) setOpen(false);
+    });
+
+    const doors: Record<string, string> = { genre: "genres", tag: "tags", country: "country" };
+    const scrollTo = (key: string): void => {
+      const scroller = rail.querySelector<HTMLElement>("[data-filters-scroll]");
+      const anchor = rail.querySelector<HTMLElement>(`[data-filter-anchor="${key}"]`);
+      if (scroller === null || anchor === null) return;
+      const offset = anchor.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+      scroller.scrollTop += offset - 4;
+    };
+
+    for (const chip of catalog.querySelectorAll<HTMLButtonElement>("[data-chip-open]")) {
+      chip.addEventListener("click", () => {
+        const key = chip.dataset.chipOpen ?? "";
+        setOpen(true);
+        const door = doors[key];
+        if (door !== undefined) {
+          rail.querySelector<HTMLButtonElement>(`[data-filters-open="${door}"]`)?.click();
+          return;
+        }
+        if (key !== "sort") scrollTo(key);
+      });
+    }
   }
 
   const grid = catalog.querySelector<HTMLElement>("[data-view-grid]");

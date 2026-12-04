@@ -55,6 +55,7 @@ export const detail = {
   year: "Год",
   ageRatingLabel: "Возрастной рейтинг",
   episodesCount: "Серий",
+  seasonsCount: "Сезонов",
   episodeDuration: "Длительность серии",
   ongoing: "Онгоинг",
   released: "Завершено",

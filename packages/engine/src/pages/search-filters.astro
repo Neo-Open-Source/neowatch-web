@@ -1,0 +1,24 @@
+---
+import { createApi } from "@neowatch/engine/lib/api";
+import FilterRail from "@neowatch/engine/ui/FilterRail.astro";
+import { module } from "@neowatch/module";
+
+export const prerender = false;
+
+const site = module.id === "anime" ? "neoani" : "neowatch";
+const facets = await createApi().catalog.facets(site).catch(() => null);
+---
+
+<div data-filters-fragment>
+  <FilterRail
+    variant="inline"
+    id="search-filters-rail"
+    className="min-h-0 flex-1"
+    genres={facets?.genres}
+    tags={facets?.tags}
+    countries={facets?.countries}
+    ageRatings={facets?.ageRatings}
+    formats={facets?.formats}
+    statuses={facets?.statuses}
+  />
+</div>
