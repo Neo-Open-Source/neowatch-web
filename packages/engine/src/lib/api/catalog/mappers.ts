@@ -3,13 +3,14 @@ import { text } from "../../text";
 import type { FeedItem } from "./types";
 
 export function badgeFor(item: FeedItem): string | undefined {
-  const addedFirst = item.addedFrom ?? null;
-  const addedLast = item.addedTo ?? null;
-  const first = addedFirst ?? item.firstEpisode ?? null;
-  const last = addedLast ?? item.lastEpisode ?? null;
-  if (last === null) return undefined;
-  if (first !== null && first < last) return `${text.calendar.episodes} ${first}-${last}`;
-  return `${text.calendar.episode} ${last}`;
+  if (item.kind === "movie") return undefined;
+  const episode = item.lastSeasonEpisode ?? item.lastEpisode ?? null;
+  if (episode === null || episode <= 0) return undefined;
+  const season = item.lastSeason ?? null;
+  if (item.kind === "anime" || season === null || season <= 1) {
+    return `${text.watch.episode} ${episode}`;
+  }
+  return `${text.watch.season} ${season}\n${text.watch.episode} ${episode}`;
 }
 
 export function toPosterItem(item: FeedItem): PosterItem {
@@ -32,6 +33,8 @@ export function toPosterItem(item: FeedItem): PosterItem {
     addedAt: item.addedAt,
     lastEpisode: item.lastEpisode,
     firstEpisode: item.firstEpisode,
+    lastSeason: item.lastSeason,
+    lastSeasonEpisode: item.lastSeasonEpisode,
     addedFrom: item.addedFrom,
     addedTo: item.addedTo,
     available: true,

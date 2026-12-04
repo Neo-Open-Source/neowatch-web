@@ -1,5 +1,4 @@
 import { createCollectionsApi } from "./catalog/collections";
-import { createExternalApi } from "./catalog/external";
 import { createFeedApi } from "./catalog/feed";
 import { createMediaApi } from "./catalog/media";
 import { createScheduleApi } from "./catalog/schedule";
@@ -14,6 +13,8 @@ export type {
   CollectionList,
   CollectionPage,
   CollectionSummary,
+  DetailCard,
+  DetailPayload,
   FacetsWire,
   FeedItem,
   ListSort,
@@ -30,7 +31,6 @@ export function createCatalogApi(client: ApiClient) {
     ...createScheduleApi(client),
     ...createCollectionsApi(client),
     ...createMediaApi(client),
-    ...createExternalApi(client),
     ...createFeedApi(client),
     ...createSearchApi(client),
   };

@@ -1,3 +1,6 @@
+import type { PosterItem } from "../poster-item";
+import type { Site } from "./catalog/types";
+
 export type CatalogKind = "movie" | "tv" | "anime" | "dorama" | "eastern";
 
 type MediaSourceType = "movie" | "tv";
@@ -42,20 +45,26 @@ export interface Page<T> {
 }
 
 export interface BrowsePage {
-  items: Card[];
+  items: PosterItem[];
+  page: number;
+  total: number;
   hasMore: boolean;
-  nextCursor: string | null;
 }
 
-export type BrowseSort = "views_count" | "imdb_rating" | "created_at";
+export type BrowseSort = "popular" | "top250" | "fresh";
 
 export type BrowseParams = {
-  kind?: CatalogKind | undefined;
-  cursor?: string | undefined;
   sort?: BrowseSort | undefined;
-  genre?: readonly string[] | undefined;
-  tag?: readonly string[] | undefined;
-  studio?: readonly string[] | undefined;
+  page?: number | undefined;
+  limit?: number | undefined;
+  site?: Site | "all" | undefined;
+  kind?: CatalogKind | undefined;
+  yearFrom?: number | undefined;
+  yearTo?: number | undefined;
+  genres?: readonly string[] | undefined;
+  format?: string | undefined;
+  ageRating?: string | undefined;
+  status?: string | undefined;
 };
 
 interface PlaybackProvider {

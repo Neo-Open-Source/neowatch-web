@@ -54,6 +54,7 @@ export interface EpisodeItem {
   kind: CatalogKind;
   label: string;
   time: string;
+  finale: boolean;
   day: string;
   month: string;
   weekday: string;

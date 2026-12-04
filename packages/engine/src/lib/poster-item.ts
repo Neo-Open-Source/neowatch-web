@@ -20,6 +20,8 @@ export interface PosterItem {
   addedAt?: number | null | undefined;
   lastEpisode?: number | null | undefined;
   firstEpisode?: number | null | undefined;
+  lastSeason?: number | null | undefined;
+  lastSeasonEpisode?: number | null | undefined;
   addedFrom?: number | null | undefined;
   addedTo?: number | null | undefined;
   href?: string | undefined;

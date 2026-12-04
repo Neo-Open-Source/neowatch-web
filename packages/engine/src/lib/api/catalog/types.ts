@@ -3,6 +3,56 @@ import type { CatalogKind } from "../types";
 export type ListSort = "popular" | "top250" | "fresh";
 export type Site = "neoani" | "neowatch";
 
+export type EpisodeStill = {
+  season?: number | null;
+  episode: number | null;
+  url: string;
+  original?: string | null;
+};
+
+export type DetailCard = {
+  id: number | null;
+  kind: CatalogKind;
+  format: string | null;
+  title: string;
+  year: number | null;
+  poster: string | null;
+  posterOriginal: string | null;
+  rating: number;
+  genres: string[];
+  badge: string | null;
+  rank: number | null;
+};
+
+export type DetailPayload = {
+  id: number;
+  kind: CatalogKind;
+  format: string | null;
+  title: string;
+  originalTitle: string | null;
+  poster: string | null;
+  posterOriginal: string | null;
+  banner: string | null;
+  bannerOriginal: string | null;
+  description: string | null;
+  ageRating: string | null;
+  rating: number | null;
+  votes: number | null;
+  year: number | null;
+  status: string;
+  genres: string[];
+  seasons: number | null;
+  episodes: number | null;
+  minutes: number | null;
+  names: { en: string; uk: string; original: string; alternatives: string[] };
+  characters: {
+    main: MediaDetail["characters"];
+    support: MediaDetail["characters"];
+  };
+  franchise: DetailCard[];
+  similar: DetailCard[];
+};
+
 export type MovieCollectionWire = {
   id: number;
   key: string;
@@ -43,6 +93,8 @@ export type MediaDetail = {
   votes: number | null;
   releaseDate: string | null;
   runtime: number | null;
+  totalSeasons?: number | null | undefined;
+  totalEpisodes?: number | null | undefined;
   aliases: string[];
   characters: {
     id: number;
@@ -56,7 +108,8 @@ export type MediaDetail = {
     vaImageOriginal?: string | null;
   }[];
   players: { provider: string; translation: string; url: string; season: number | null; episode: number | null }[];
-  episodeImages?: { episode: number | null; season?: number | null; url: string; original?: string | null | undefined }[] | undefined;
+  seasonStats: { season: number; episodes: number; firstEpisode: number }[];
+  episodes: number[];
   franchise: {
     title: string;
     entries: {
@@ -89,6 +142,8 @@ export type FeedItem = {
   addedAt: number | null;
   lastEpisode: number | null;
   firstEpisode?: number | null | undefined;
+  lastSeason?: number | null | undefined;
+  lastSeasonEpisode?: number | null | undefined;
   addedFrom?: number | null | undefined;
   addedTo?: number | null | undefined;
   site: Site;
@@ -149,6 +204,7 @@ export type ScheduleItem = {
   posterOriginal?: string | null | undefined;
   at: number;
   episode: number | null;
+  finale: boolean;
   site: Site;
 };
 
