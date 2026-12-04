@@ -1,4 +1,4 @@
-import { configuredOrigin, type Site } from "../sites";
+import { siteLinkOrigin, type Site } from "../sites";
 import { mediaUrl } from "../media-url";
 
 export type { Site } from "../sites";
@@ -15,6 +15,5 @@ export function mediaHref(
 ): string {
   const path = mediaUrl(key, ...titles);
   if (site === current) return path;
-  const origin = configuredOrigin(site);
-  return origin === undefined ? path : `${origin}${path}`;
+  return `${siteLinkOrigin(new URL(document.location.href), site, current)}${path}`;
 }

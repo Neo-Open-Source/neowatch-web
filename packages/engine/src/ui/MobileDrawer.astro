@@ -2,7 +2,7 @@
 import { Icon } from "astro-icon/components";
 import type { ModuleConfig } from "../module";
 import { features } from "../lib/features";
-import { sites } from "../lib/sites";
+import { siteLinks } from "../lib/sites";
 import { text } from "../lib/text";
 import IconButton from "./IconButton.astro";
 
@@ -13,6 +13,7 @@ interface Props {
 
 const { module, build = "" } = Astro.props;
 const current = module.id === "anime" ? "neoani" : "neowatch";
+const sites = siteLinks(Astro.url, current);
 const disabled = [
   { label: text.nav.favorites, icon: "heart-bold", enabled: features.favorites },
   { label: text.nav.notifications, icon: "bell-bold", enabled: features.account },

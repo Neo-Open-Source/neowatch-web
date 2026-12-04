@@ -8,9 +8,12 @@ export type SiteLink = {
   origin: string;
 };
 
-const DEV_ORIGIN: Record<Site, string> = {
-  neoani: "http://localhost:4321",
-  neowatch: "http://localhost:4322",
+const SITES: readonly Site[] = ["neoani", "neowatch"];
+const SIBLING_PORT: Record<string, string> = {
+  "4321": "4322",
+  "4322": "4321",
+  "4331": "4332",
+  "4332": "4331",
 };
 
 export function configuredOrigin(site: Site): string | undefined {
@@ -20,11 +23,22 @@ export function configuredOrigin(site: Site): string | undefined {
   return typeof value === "string" && value.trim() !== "" ? value.replace(/\/+$/, "") : undefined;
 }
 
-export function siteOrigin(site: Site): string {
-  return configuredOrigin(site) ?? DEV_ORIGIN[site];
+export function siteLinks(request: URL, current: Site): readonly SiteLink[] {
+  return SITES.map((site) => ({
+    id: site,
+    title: text.sites[site],
+    origin: siteLinkOrigin(request, site, current),
+  }));
 }
 
-export const sites: readonly SiteLink[] = [
-  { id: "neoani", title: text.sites.neoani, origin: siteOrigin("neoani") },
-  { id: "neowatch", title: text.sites.neowatch, origin: siteOrigin("neowatch") },
-];
+export function siteLinkOrigin(request: URL, site: Site, current: Site): string {
+  const configured = configuredOrigin(site);
+  if (configured !== undefined) return configured;
+  if (site === current) return request.origin;
+  return siblingOrigin(request) ?? request.origin;
+}
+
+function siblingOrigin(request: URL): string | undefined {
+  const port = SIBLING_PORT[request.port];
+  return port === undefined ? undefined : `${request.protocol}//${request.hostname}:${port}`;
+}
