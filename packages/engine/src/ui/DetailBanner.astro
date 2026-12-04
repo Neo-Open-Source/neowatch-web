@@ -1,5 +1,5 @@
 ---
-import { imageSrc } from "../lib/image";
+import { imageSrc, imageSrcSet } from "../lib/image";
 
 interface Props {
   banner?: string | undefined;
@@ -16,6 +16,8 @@ const { banner, bannerOriginal, poster } = Astro.props;
       <img
         class="absolute inset-0 h-full w-full object-cover"
         src={imageSrc(banner, "full")}
+        srcset={imageSrcSet(banner)}
+        sizes="100vw"
         data-fallback={bannerOriginal}
         alt=""
         width="1400"

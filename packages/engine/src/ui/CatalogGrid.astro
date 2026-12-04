@@ -27,7 +27,12 @@ const pageSize = 12;
   {
     cards.length > 0
       ? cards.map((card, index) => (
-          <PosterCard card={card} favorite={favorites.has(card.key)} rank={rankAt(index)} />
+          <PosterCard
+            card={card}
+            favorite={favorites.has(card.key)}
+            rank={rankAt(index)}
+            priority={index < 6}
+          />
         ))
       : placeholders.map((index) => <SkeletonCard rank={rankAt(index)} rating={mockRatings[index]} />)
   }

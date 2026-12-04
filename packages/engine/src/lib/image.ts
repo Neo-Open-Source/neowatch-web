@@ -57,3 +57,20 @@ export function imageSrc(
   const path = resized(url, variant);
   return path.startsWith("/image/") ? `${apiOrigin()}${path}` : path;
 }
+
+const TMDB_SET: readonly (readonly [size: string, width: number])[] = [
+  ["w342", 342],
+  ["w500", 500],
+  ["w780", 780],
+  ["w1280", 1280],
+];
+
+export function imageSrcSet(url: string | null | undefined): string | undefined {
+  if (url === null || url === undefined || !url.startsWith("/image/tmdb/")) return undefined;
+  const match = /^\/image\/tmdb\/([a-z]+)\/[^/]+\/(.+)$/.exec(url);
+  if (match === null) return undefined;
+  const [, type, key] = match;
+  if (type === undefined || key === undefined) return undefined;
+  const origin = apiOrigin();
+  return TMDB_SET.map(([size, width]) => `${origin}/image/tmdb/${type}/${size}/${key} ${String(width)}w`).join(", ");
+}
