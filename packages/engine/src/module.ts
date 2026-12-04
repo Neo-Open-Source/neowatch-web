@@ -6,12 +6,19 @@ export interface NavLink {
   icon?: string;
 }
 
+export interface AccentLight {
+  base: string;
+  strong: string;
+  on: string;
+}
+
 export interface Accent {
   base: string;
   strong: string;
   on: string;
   textDark: string;
   textLight: string;
+  light?: AccentLight;
 }
 
 export type HomeBlock =

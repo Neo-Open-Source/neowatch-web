@@ -3,7 +3,7 @@ import type { ModuleConfig } from "@neowatch/engine/module";
 export const module: ModuleConfig = {
   id: "anime",
   title: "NeoAni",
-  brand: "NeoWatch",
+  brand: "NeoAni",
   tagline: "Аниме",
   description: "Аниме: новые серии, расписание выходов и подборки.",
   searchPlaceholder: "Найти аниме",
@@ -13,6 +13,7 @@ export const module: ModuleConfig = {
     on: "#ffffff",
     textDark: "#ff9b80",
     textLight: "#b23a17",
+    light: { base: "#cb4720", strong: "#a63a14", on: "#ffffff" },
   },
   kinds: ["anime", "dorama"],
   nav: [

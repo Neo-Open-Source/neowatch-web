@@ -13,6 +13,7 @@ export const module: ModuleConfig = {
     on: "#0a1020",
     textDark: "#8fb2ff",
     textLight: "#2f55b8",
+    light: { base: "#3f6fd8", strong: "#2f55b8", on: "#ffffff" },
   },
   kinds: ["movie", "tv"],
   nav: [
