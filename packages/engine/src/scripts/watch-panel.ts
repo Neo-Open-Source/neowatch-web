@@ -57,7 +57,7 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
       locked = true;
     }
     timer = window.setTimeout(() => sidebar.classList.remove(inClass), DURATION);
-    if (persist) writeShared(STORAGE_KEY, "shown");
+    if (persist && !mobile) writeShared(STORAGE_KEY, "shown");
   };
 
   const hide = (persist: boolean): void => {
@@ -77,10 +77,10 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
       sidebar.classList.remove(outClass);
       closing = false;
     }, DURATION);
-    if (persist) writeShared(STORAGE_KEY, "hidden");
+    if (persist && !isMobile()) writeShared(STORAGE_KEY, "hidden");
   };
 
-  if (document.documentElement.dataset.watchPanel === "hidden") {
+  if (isMobile() || document.documentElement.dataset.watchPanel === "hidden") {
     sidebar.hidden = true;
     body.dataset.panel = "hidden";
     syncToggle(false);

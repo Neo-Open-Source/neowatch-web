@@ -11,6 +11,8 @@ const capital = (value: string): string => value.charAt(0).toUpperCase() + value
 export function toEpisodeItems(items: readonly ScheduleItem[]): EpisodeItem[] {
   return items.map((item) => {
     const date = new Date(item.at);
+    // Date-only entries are stored at UTC midnight; show no time for them.
+    const hasTime = date.getUTCHours() !== 0 || date.getUTCMinutes() !== 0;
     return {
       key: String(item.id),
       title: item.title,
@@ -21,7 +23,8 @@ export function toEpisodeItems(items: readonly ScheduleItem[]): EpisodeItem[] {
         item.episode !== null
           ? `${text.calendar.episode} ${item.episode}`
           : formatLabel(item.format, text.kinds[item.kind as keyof typeof text.kinds]),
-      time: timeFmt.format(date),
+      time: hasTime ? timeFmt.format(date) : "",
+      finale: item.finale,
       day: String(date.getDate()),
       month: capital(monthFmt.format(date).replace(".", "")),
       weekday: capital(weekdayFmt.format(date).replace(".", "")),

@@ -50,4 +50,55 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
     },
     { signal, passive: false },
   );
+
+  const more = root.querySelector<HTMLElement>("[data-watch-episodes-more]");
+  if (more === null) return undefined;
+
+  let cursor = more.dataset.next ?? "";
+  let loading = false;
+  let observer: IntersectionObserver | null = null;
+
+  const load = async (): Promise<void> => {
+    if (loading || cursor === "") return;
+    loading = true;
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("episodeFrom", cursor);
+      const response = await fetch(url.toString(), {
+        signal,
+        headers: { "x-watch-episodes": "1" },
+      });
+      if (!response.ok) {
+        observer?.disconnect();
+        return;
+      }
+      const source = new DOMParser().parseFromString(await response.text(), "text/html");
+      const fragment = document.createDocumentFragment();
+      for (const item of source.querySelectorAll<HTMLElement>("[data-watch-episodes] > li")) {
+        if (!item.hasAttribute("data-watch-episodes-more")) fragment.append(item);
+      }
+      episodeList.insertBefore(fragment, more);
+      cursor = source.querySelector<HTMLElement>("[data-watch-episodes-more]")?.dataset.next ?? "";
+      if (cursor === "") {
+        observer?.disconnect();
+        more.remove();
+      } else {
+        more.dataset.next = cursor;
+      }
+      updateArrows();
+    } catch {
+      observer?.disconnect();
+    } finally {
+      loading = false;
+    }
+  };
+
+  observer = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) void load();
+    },
+    { root: episodeList, rootMargin: "0px 320px" },
+  );
+  observer.observe(more);
+  signal.addEventListener("abort", () => observer?.disconnect());
 });

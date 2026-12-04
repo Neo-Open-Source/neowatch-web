@@ -1,0 +1,181 @@
+import type { Api } from "../api";
+import type { MediaDetail } from "../api/catalog";
+import { episodeNumbers as collectEpisodes, playersForSeason } from "../episodes";
+import { mediaId } from "../media-url";
+import { statusLabel, text } from "../text";
+import type { WatchEpisodeView, WatchProviderView, WatchTrackView } from "./types";
+
+const EPISODE_PAGE = 40;
+const FALLBACK_EPISODES = [1, 2, 3, 4, 5, 6, 7, 8];
+const PROVIDER_ORDER = [/kodik/i, /alloha/i, /vibix/i];
+const SUBTITLE = /суб|sub/i;
+const GENERIC_TRACK = /^(озвучка|дубляж)$/i;
+const TRACK_PREFIX = /^(озвучка|дубляж|субтитры|subtitles?|subs?)\s+/i;
+const PROVIDER_PREFIX = /^Плеер\s+/i;
+
+export type WatchPage = {
+  slug: string;
+  title: string;
+  meta: string;
+  rating: number;
+  votes: string;
+  poster: string | undefined;
+  season: number | null;
+  seasons: number[];
+  totalSeasons: number | null;
+  firstEpisode: Record<number, number>;
+  episode: number | null;
+  providers: WatchProviderView[];
+  tracks: WatchTrackView[];
+  initialSrc: string | null;
+  episodes: WatchEpisodeView[];
+  episodeNumbers: number[];
+  episodesTotal: number;
+  episodesNext: number | null;
+};
+
+export async function loadWatchPage(
+  api: Api,
+  slug: string,
+  search: URLSearchParams,
+): Promise<WatchPage | null> {
+  const id = mediaId(slug);
+  if (id === undefined) return null;
+
+  const seasonParam = positiveInt(search.get("season"));
+  const episodeParam = positiveInt(search.get("episode"));
+  const media = await api.catalog
+    .media(id, { season: seasonParam, episode: episodeParam })
+    .catch(() => null);
+  if (media === null) return null;
+
+  const season = resolveSeason(media, seasonParam);
+  const seasonPlayers = playersForSeason(media.players, season);
+  const episodePlayers =
+    episodeParam === null
+      ? []
+      : seasonPlayers.filter((player) => player.episode === episodeParam);
+  const selected = episodePlayers.length > 0 ? episodePlayers : seasonPlayers;
+  const { providers, tracks, initialSrc } = groupTracks(selected);
+
+  const played = media.episodes.length > 0 ? media.episodes : collectEpisodes(seasonPlayers);
+  const episodeNumbers =
+    played.length > 0 ? played : media.kind === "movie" ? [] : FALLBACK_EPISODES;
+  const start = windowStart(
+    episodeNumbers.length,
+    episodeParam === null ? -1 : episodeNumbers.indexOf(episodeParam),
+    positiveInt(search.get("episodeFrom")),
+  );
+  const windowNumbers = episodeNumbers.slice(start, start + EPISODE_PAGE);
+  const from = windowNumbers[0];
+  const to = windowNumbers.at(-1);
+  const stills =
+    from === undefined || to === undefined
+      ? []
+      : await api.catalog.stills(id, { season, from, to }).catch(() => []);
+
+  return {
+    slug,
+    title: media.title,
+    meta: metaLine(media),
+    rating: media.rating ?? 0,
+    votes: new Intl.NumberFormat("ru-RU").format(media.votes ?? 0),
+    poster: media.poster ?? undefined,
+    season,
+    seasons: [...new Set(media.seasonStats.map((stat) => stat.season))].sort((a, b) => a - b),
+    totalSeasons: media.totalSeasons ?? null,
+    firstEpisode: Object.fromEntries(
+      media.seasonStats.map((stat) => [stat.season, stat.firstEpisode]),
+    ),
+    episode: episodeParam,
+    providers,
+    tracks,
+    initialSrc,
+    episodes: episodeViews(windowNumbers, stills, media),
+    episodeNumbers,
+    episodesTotal: episodeNumbers.length,
+    episodesNext: start + windowNumbers.length < episodeNumbers.length ? start + windowNumbers.length : null,
+  };
+}
+
+function resolveSeason(media: MediaDetail, requested: number | null): number | null {
+  if (requested !== null) return requested;
+  const served = media.players.find((player) => player.season !== null)?.season ?? null;
+  return served ?? media.seasonStats[0]?.season ?? null;
+}
+
+function positiveInt(value: string | null): number | null {
+  const parsed = Number.parseInt(value ?? "", 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+}
+
+function windowStart(total: number, activeIndex: number, requested: number | null): number {
+  const maxStart = Math.max(0, total - EPISODE_PAGE);
+  if (requested !== null) return Math.min(requested, maxStart);
+  const centered = Math.max(0, activeIndex - Math.floor(EPISODE_PAGE / 2));
+  return Math.min(centered, maxStart);
+}
+
+function episodeViews(
+  numbers: number[],
+  stills: readonly { episode: number | null; url: string; original?: string | null }[],
+  media: MediaDetail,
+): WatchEpisodeView[] {
+  const byEpisode = new Map(
+    stills.flatMap((image) => (image.episode === null ? [] : [[image.episode, image] as const])),
+  );
+  return numbers.map((number) => ({
+    number,
+    image: byEpisode.get(number)?.url ?? media.banner ?? media.poster ?? null,
+    original: byEpisode.get(number)?.original ?? media.bannerOriginal ?? media.posterOriginal ?? null,
+    available: true,
+  }));
+}
+
+function metaLine(media: MediaDetail): string {
+  const kind = text.kinds[media.kind as keyof typeof text.kinds];
+  return [kind, statusLabel(media.status), media.year === null ? "" : String(media.year)]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function providerRank(provider: string): number {
+  const index = PROVIDER_ORDER.findIndex((pattern) => pattern.test(provider));
+  return index === -1 ? PROVIDER_ORDER.length : index;
+}
+
+function groupTracks(players: MediaDetail["players"]): {
+  providers: WatchProviderView[];
+  tracks: WatchTrackView[];
+  initialSrc: string | null;
+} {
+  const ordered = [...players].sort((a, b) => providerRank(a.provider) - providerRank(b.provider));
+  const providers = new Map<string, WatchProviderView>();
+  const trackMap = new Map<string, WatchTrackView>();
+
+  for (const player of ordered) {
+    const providerId = (player.provider || "YummyTV").replace(PROVIDER_PREFIX, "");
+    const label = trackLabel(player.translation, providerId);
+    const kind = SUBTITLE.test(label) ? "subtitle" : "voice";
+    const key = `${kind}:${label.toLocaleLowerCase("ru")}`;
+    const track = trackMap.get(key) ?? { id: `t${trackMap.size + 1}`, label, kind, urls: {} };
+    track.urls[providerId] = player.url;
+    trackMap.set(key, track);
+    providers.set(providerId, { id: providerId, label: providerId });
+  }
+
+  const providerList = [...providers.values()];
+  const trackList = [...trackMap.values()];
+  const first = trackList[0];
+  return {
+    providers: providerList,
+    tracks: trackList,
+    initialSrc: first?.urls[providerList[0]?.id ?? ""] ?? Object.values(first?.urls ?? {})[0] ?? null,
+  };
+}
+
+function trackLabel(translation: string, providerId: string): string {
+  const raw = translation.trim();
+  if (raw === "" || GENERIC_TRACK.test(raw)) return providerId;
+  return raw.replace(TRACK_PREFIX, "").trim() || providerId;
+}

@@ -1,156 +1,57 @@
 ---
 import WatchLayout from "@neowatch/engine/layouts/WatchLayout.astro";
 import WatchView from "@neowatch/engine/views/WatchView.astro";
+import WatchEpisodes from "@neowatch/engine/ui/watch/WatchEpisodes.astro";
 import { buildId } from "@neowatch/engine/lib/config";
 import { requestContext } from "@neowatch/engine/lib/context";
 import { buildMeta } from "@neowatch/engine/lib/seo/head";
 import { text } from "@neowatch/engine/lib/text";
+import { loadWatchPage } from "@neowatch/engine/lib/watch/page";
 import { module } from "@neowatch/module";
-import { episodeNumbers as collectEpisodes, playersForSeason } from "@neowatch/engine/lib/episodes";
 
 export const prerender = false;
 
 const { site, api } = await requestContext(Astro);
 const slug = Astro.params.slug ?? "";
-const id = slug.split("-")[0] ?? "";
-const media = /^\d+$/.test(id) ? await api.catalog.media(id).catch(() => null) : null;
+const page = await loadWatchPage(api, slug, Astro.url.searchParams);
+const fragment = Astro.request.headers.get("x-watch-episodes") === "1";
 
-const cleanLabel = (value: string): string =>
-  value.replace(/^(озвучка|дубляж|субтитры|subtitles?|subs?)\s+/i, "").trim() || value;
-const isSubtitle = (value: string): boolean => /суб|sub/i.test(value);
-const tracks = new Map<string, { id: string; label: string; kind: "voice" | "subtitle"; urls: Record<string, string> }>();
-const seasonParam = Number.parseInt(Astro.url.searchParams.get("season") ?? "", 10);
-const episodeParam = Number.parseInt(Astro.url.searchParams.get("episode") ?? "", 10);
-const playerSeasons = [...new Set((media?.players ?? []).flatMap((player) => (player.season === null ? [] : [player.season])))];
-const matchingSeasons = Number.isFinite(episodeParam)
-  ? playerSeasons.filter((value) =>
-      (media?.players ?? []).some(
-        (player) => player.season === value && player.episode === episodeParam,
-      ),
-    )
-  : [];
-const season = Number.isFinite(seasonParam)
-  ? seasonParam
-  : matchingSeasons.length > 0
-    ? Math.min(...matchingSeasons)
-    : playerSeasons.length > 0
-      ? Math.min(...playerSeasons)
-      : null;
-const seasonPlayers = playersForSeason(media?.players ?? [], season ?? null);
-const episodePlayers = Number.isFinite(episodeParam)
-  ? seasonPlayers.filter((player) => player.episode === episodeParam)
-  : [];
-const selectedPlayers = episodePlayers.length > 0 ? episodePlayers : seasonPlayers;
-const providerRank = (value: string): number =>
-  /kodik/i.test(value) ? 0 : /alloha/i.test(value) ? 1 : /vibix/i.test(value) ? 2 : 3;
-const orderedPlayers = [...selectedPlayers].sort(
-  (a, b) => providerRank(a.provider) - providerRank(b.provider),
-);
-const providers = new Map<string, string>();
-for (const player of orderedPlayers) {
-  const providerId = (player.provider || "YummyTV").replace(/^Плеер\s+/i, "");
-  const raw = player.translation.trim();
-  const label =
-    raw === "" || /^(озвучка|дубляж)$/i.test(raw) ? providerId : cleanLabel(raw);
-  const kind = isSubtitle(label) ? "subtitle" : "voice";
-  const key = `${kind}:${label.toLocaleLowerCase("ru")}`;
-  let track = tracks.get(key);
-  if (track === undefined) {
-    track = { id: `t${tracks.size + 1}`, label, kind, urls: {} };
-    tracks.set(key, track);
-  }
-  track.urls[providerId] = player.url;
-  providers.set(providerId, providerId);
-}
-const providerList = [...providers.keys()]
-  .sort((a, b) => providerRank(a) - providerRank(b))
-  .map((id) => ({ id, label: id }));
-const trackList = [...tracks.values()];
-const firstProvider = providerList[0]?.id ?? "";
-const firstTrack = trackList[0];
-const initialSrc = firstTrack?.urls[firstProvider] ?? Object.values(firstTrack?.urls ?? {})[0] ?? null;
-const playedEpisodes = collectEpisodes(seasonPlayers);
-const imageByEpisode = new Map(
-  (media?.episodeImages ?? []).flatMap((image) =>
-    image.episode === null ||
-    (playedEpisodes.length > 0 && !playedEpisodes.includes(image.episode)) ||
-    (season !== null && (image.season ?? 0) !== 0 && image.season !== season)
-      ? []
-      : [[image.episode, image] as const],
-  ),
-);
-const knownEpisodes =
-  playedEpisodes.length > 0
-    ? playedEpisodes
-    : [...imageByEpisode.keys()].sort((a, b) => a - b);
-const fallbackEpisodes = media?.kind === "movie" ? [] : [1, 2, 3, 4, 5, 6, 7, 8];
-const episodes = (knownEpisodes.length > 0 ? knownEpisodes : fallbackEpisodes).map(
-  (number) => ({
-    number,
-    image: imageByEpisode.get(number)?.url ?? media?.banner ?? media?.poster ?? null,
-    original: imageByEpisode.get(number)?.original ?? media?.bannerOriginal ?? media?.posterOriginal ?? null,
-    available: true,
-  }),
-);
-const seasons = [...playerSeasons].sort((a, b) => a - b);
-const firstEpisode: Record<number, number> = {};
-for (const value of seasons) {
-  const numbers = (media?.players ?? [])
-    .filter((player) => player.season === value && player.episode !== null && player.episode > 0)
-    .map((player) => player.episode as number);
-  firstEpisode[value] = numbers.length > 0 ? Math.min(...numbers) : 1;
-}
+if (page === null) Astro.response.status = 404;
 
-const statusLabels: Record<string, string> = {
-  ongoing: text.detail.ongoing,
-  released: text.detail.released,
-  anons: text.detail.anons,
-};
-if (media === null) Astro.response.status = 404;
-const metaLine = media
-  ? [
-      text.kinds[media.kind as keyof typeof text.kinds],
-      statusLabels[media.status],
-      media.year ? String(media.year) : "",
-    ]
-      .filter(Boolean)
-      .join(" ")
-  : "";
 const meta = buildMeta({
   site,
   siteName: module.brand,
   path: `/watch/${slug}`,
-  title: media?.title ?? module.title,
+  title: page?.title ?? module.title,
   description: module.description,
 });
 ---
 
-<WatchLayout meta={meta} module={module} build={buildId()}>
-  {
-    media === null ? (
-      <section class="mx-auto max-w-page px-4 py-16 text-center">
-        <p class="text-subtitle font-semibold text-ink">{text.detail.notFound}</p>
-        <a class="mt-3 inline-flex text-ui text-accent hover:underline" href="/catalog">
-          {text.detail.toCatalog}
-        </a>
-      </section>
-    ) : (
-      <WatchView
-        title={media.title}
-        meta={metaLine}
-        rating={media.rating ?? 0}
-        votes={new Intl.NumberFormat("ru-RU").format(media.votes ?? 0)}
-        poster={media.poster ?? undefined}
-        slug={slug}
-        season={season ?? null}
-        seasons={seasons}
-        firstEpisode={firstEpisode}
-        episode={Number.isFinite(episodeParam) ? episodeParam : null}
-        providers={providerList}
-        tracks={trackList}
-        initialSrc={initialSrc}
-        episodes={episodes}
-      />
-    )
-  }
-</WatchLayout>
+{
+  page && fragment ? (
+    <WatchEpisodes
+      episodes={page.episodes}
+      slug={slug}
+      season={page.season}
+      seasons={page.seasons}
+      firstEpisode={page.firstEpisode}
+      current={page.episode}
+      totalSeasons={page.totalSeasons}
+      total={page.episodesTotal}
+      next={page.episodesNext}
+    />
+  ) : (
+    <WatchLayout meta={meta} module={module} build={buildId()}>
+      {page === null ? (
+        <section class="mx-auto max-w-page px-4 py-16 text-center">
+          <p class="text-subtitle font-semibold text-ink">{text.detail.notFound}</p>
+          <a class="mt-3 inline-flex text-ui text-accent hover:underline" href="/catalog">
+            {text.detail.toCatalog}
+          </a>
+        </section>
+      ) : (
+        <WatchView {...page} />
+      )}
+    </WatchLayout>
+  )
+}
