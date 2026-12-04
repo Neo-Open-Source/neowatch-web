@@ -1,50 +1,15 @@
 ---
 import Page from "@neowatch/engine/layouts/Page.astro";
 import CollectionsView from "@neowatch/engine/views/CollectionsView.astro";
-import type { CollectionSummary } from "@neowatch/engine/data/types";
+import { loadCollectionsIndex } from "@neowatch/engine/lib/collections/list";
 import { buildId } from "@neowatch/engine/lib/config";
 import { requestContext } from "@neowatch/engine/lib/context";
-import { safeApi } from "@neowatch/engine/lib/api/safe";
-import { buildMeta } from "@neowatch/engine/lib/seo/head";
 import { module } from "@neowatch/module";
 
 const { site, api } = await requestContext(Astro);
-const offset = Number.parseInt(Astro.url.searchParams.get("offset") ?? "0", 10);
-const isMovies = module.id === "movies";
-const movies = isMovies ? await safeApi(api.catalog.movieCollections(), []) : [];
-const page = isMovies
-  ? { items: [], nextOffset: null }
-  : await api
-      .catalog.collections(Number.isFinite(offset) ? offset : 0, 24)
-      .catch(() => ({ items: [], nextOffset: null }));
-const collections: CollectionSummary[] = isMovies
-  ? movies.map((item) => ({
-      slug: item.key,
-      title: item.titles.ru,
-      kind: module.kinds[0] ?? "movie",
-      total: item.size,
-      covers: item.covers,
-      coversOriginal: item.covers,
-      likes: 0,
-    }))
-  : page.items.map((item) => ({
-      slug: String(item.id),
-      title: item.title.trim(),
-      kind: module.kinds[0] ?? "movie",
-      total: item.size,
-      covers: item.covers.map((cover) => cover),
-      coversOriginal: item.coversOriginal,
-      likes: item.likes,
-    }));
-const meta = buildMeta({
-  site,
-  siteName: module.brand,
-  path: "/collections",
-  title: module.title,
-  description: module.description,
-});
+const view = await loadCollectionsIndex(api, site, Astro.url.searchParams.get("offset"));
 ---
 
-<Page meta={meta} module={module} build={buildId()} bleed>
-  <CollectionsView collections={collections} nextOffset={page.nextOffset} />
+<Page meta={view.meta} module={module} build={buildId()} bleed>
+  <CollectionsView collections={view.collections} nextOffset={view.nextOffset} />
 </Page>
