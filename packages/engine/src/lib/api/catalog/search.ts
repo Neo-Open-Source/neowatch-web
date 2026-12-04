@@ -61,8 +61,11 @@ export function createSearchApi(client: ApiClient) {
           year: item.year,
           poster: item.poster,
           posterOriginal: item.posterOriginal,
-          rating: item.rating,
-          genres: item.genres,
+          rating: item.rating ?? 0,
+          genresRu: item.genres,
+          ageRating: null,
+          description: null,
+          available: true,
           site: item.site,
         })),
       };

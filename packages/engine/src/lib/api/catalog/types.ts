@@ -1,4 +1,5 @@
 import type { CatalogKind } from "../types";
+import type { PosterItem } from "../../poster-item";
 
 export type ListSort = "popular" | "top250" | "fresh";
 export type Site = "neoani" | "neowatch";
@@ -166,20 +167,7 @@ export type CatalogSearchPage = {
   page: number;
   hasMore: boolean;
   totalResults: number;
-  items: {
-    key: string;
-    kind: CatalogKind;
-    format: string | null;
-    title: string;
-    titleEnglish: string | null;
-    titleOriginal: string | null;
-    year: number | null;
-    poster: string | null;
-    posterOriginal?: string | null | undefined;
-    rating: number | null;
-    genres: string[];
-    site: Site;
-  }[];
+  items: (PosterItem & { site: Site })[];
 };
 
 export type SimilarItem = {
