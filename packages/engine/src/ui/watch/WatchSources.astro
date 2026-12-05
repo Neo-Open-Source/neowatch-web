@@ -14,9 +14,9 @@ interface Props {
 const { providers, tracks } = Astro.props;
 const voice = tracks.filter((track) => track.kind === "voice");
 const subtitle = tracks.filter((track) => track.kind === "subtitle");
-const initialTrack = voice[0]?.id ?? subtitle[0]?.id ?? "";
+const initialTrack = tracks[0]?.id ?? "";
 const groups = ([["voice", voice], ["subtitle", subtitle]] as const).filter(([, items]) => items.length > 0);
-const initialKind = groups[0]?.[0] ?? "voice";
+const initialKind = tracks[0]?.kind ?? "voice";
 const showTabs = groups.length > 1;
 ---
 

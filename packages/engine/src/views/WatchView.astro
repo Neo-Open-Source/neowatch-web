@@ -9,11 +9,18 @@ import type { WatchPage } from "../lib/watch/page";
 
 type Props = WatchPage;
 
-const { title, meta, rating, votes, poster, slug, season, seasons, totalSeasons, firstEpisode, episode, providers, tracks, initialSrc, episodes, episodeNumbers, episodesTotal, episodesNext } = Astro.props;
+const { title, meta, rating, votes, poster, slug, season, seasons, totalSeasons, episode, providers, tracks, initialSrc, episodes, episodeNumbers, episodesTotal, episodesNext } = Astro.props;
 const sdk = providers.some((provider) => /vibix/i.test(provider.id)) ? "vibix" : undefined;
 ---
 
-<div class="flex flex-col" data-watch-view data-media-id={slug} data-watch-sdk={sdk}>
+<div
+  class="flex flex-col"
+  data-watch-view
+  data-media-id={slug}
+  data-watch-sdk={sdk}
+  data-watch-playing-season={season ?? undefined}
+  data-watch-playing-episode={episode ?? undefined}
+>
   <div class="fixed inset-0 z-menu bg-scrim" data-watch-scrim></div>
   <WatchHeader title={title} meta={meta} rating={rating} votes={votes} poster={poster} slug={slug} />
 
@@ -45,7 +52,7 @@ const sdk = providers.some((provider) => /vibix/i.test(provider.id)) ? "vibix" :
 
   {
     episodes.length > 1 && (
-      <WatchEpisodes episodes={episodes} slug={slug} season={season} seasons={seasons} firstEpisode={firstEpisode} current={episode} totalSeasons={totalSeasons} total={episodesTotal} next={episodesNext ?? null} />
+      <WatchEpisodes episodes={episodes} slug={slug} season={season} seasons={seasons} current={episode} totalSeasons={totalSeasons} total={episodesTotal} next={episodesNext ?? null} />
     )
   }
 </div>

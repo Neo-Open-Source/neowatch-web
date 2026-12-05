@@ -1,4 +1,5 @@
 import { bindEach } from "../lib/client/bind";
+import { rememberVoice } from "../lib/watch/voice";
 
 type Tab = "voice" | "subtitle";
 
@@ -94,6 +95,7 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
       const track = target.closest<HTMLButtonElement>("[data-watch-track]");
       if (track !== null) {
         selectedTrack = track.dataset.watchTrack ?? "";
+        rememberVoice(track.textContent?.trim() ?? "");
         kind = track.closest<HTMLElement>("[data-watch-list]")?.dataset.watchList === "subtitle" ? "subtitle" : "voice";
         setPlayerUrl(urlsFor(track)[activeSource] ?? "");
         trackOpen(activeSource);

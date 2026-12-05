@@ -23,7 +23,6 @@ export type WatchPage = {
   season: number | null;
   seasons: number[];
   totalSeasons: number | null;
-  firstEpisode: Record<number, number>;
   episode: number | null;
   providers: WatchProviderView[];
   tracks: WatchTrackView[];
@@ -38,6 +37,7 @@ export async function loadWatchPage(
   api: Api,
   slug: string,
   search: URLSearchParams,
+  preferredVoice?: string | null | undefined,
 ): Promise<WatchPage | null> {
   const id = mediaId(slug);
   if (id === undefined) return null;
@@ -51,19 +51,33 @@ export async function loadWatchPage(
 
   const season = resolveSeason(media, seasonParam);
   const seasonPlayers = playersForSeason(media.players, season);
+  const availableEpisodes = seasonPlayers.flatMap((player) =>
+    player.episode !== null && player.episode > 0 ? [player.episode] : [],
+  );
+  const numbered = availableEpisodes.length > 0;
+  const firstEpisode = numbered ? Math.min(...availableEpisodes) : null;
+  const lastEpisode = numbered ? Math.max(...availableEpisodes) : null;
+  const requested = episodeParam ?? firstEpisode;
+  const episode =
+    requested === null || firstEpisode === null || lastEpisode === null
+      ? null
+      : Math.min(Math.max(requested, firstEpisode), lastEpisode);
   const episodePlayers =
-    episodeParam === null
+    episode === null ? [] : seasonPlayers.filter((player) => player.episode === episode);
+  const selected =
+    episode === null && numbered
       ? []
-      : seasonPlayers.filter((player) => player.episode === episodeParam);
-  const selected = episodePlayers.length > 0 ? episodePlayers : seasonPlayers;
-  const { providers, tracks, initialSrc } = groupTracks(selected);
+      : episodePlayers.length > 0
+        ? episodePlayers
+        : seasonPlayers;
+  const { providers, tracks, initialSrc } = groupTracks(selected, preferredVoice);
 
   const played = media.episodes.length > 0 ? media.episodes : collectEpisodes(seasonPlayers);
   const episodeNumbers =
     played.length > 0 ? played : media.kind === "movie" ? [] : FALLBACK_EPISODES;
   const start = windowStart(
     episodeNumbers.length,
-    episodeParam === null ? -1 : episodeNumbers.indexOf(episodeParam),
+    episode === null ? -1 : episodeNumbers.indexOf(episode),
     positiveInt(search.get("episodeFrom")),
   );
   const windowNumbers = episodeNumbers.slice(start, start + EPISODE_PAGE);
@@ -84,10 +98,7 @@ export async function loadWatchPage(
     season,
     seasons: [...new Set(media.seasonStats.map((stat) => stat.season))].sort((a, b) => a - b),
     totalSeasons: media.totalSeasons ?? null,
-    firstEpisode: Object.fromEntries(
-      media.seasonStats.map((stat) => [stat.season, stat.firstEpisode]),
-    ),
-    episode: episodeParam,
+    episode,
     providers,
     tracks,
     initialSrc,
@@ -100,8 +111,12 @@ export async function loadWatchPage(
 
 function resolveSeason(media: MediaDetail, requested: number | null): number | null {
   if (requested !== null) return requested;
+  const seasons = media.seasonStats
+    .map((stat) => stat.season)
+    .filter((value) => value > 0)
+    .sort((a, b) => a - b);
   const served = media.players.find((player) => player.season !== null)?.season ?? null;
-  return served ?? media.seasonStats[0]?.season ?? null;
+  return seasons[0] ?? served ?? media.seasonStats[0]?.season ?? null;
 }
 
 function positiveInt(value: string | null): number | null {
@@ -144,7 +159,10 @@ function providerRank(provider: string): number {
   return index === -1 ? PROVIDER_ORDER.length : index;
 }
 
-function groupTracks(players: MediaDetail["players"]): {
+function groupTracks(
+  players: MediaDetail["players"],
+  preferred?: string | null | undefined,
+): {
   providers: WatchProviderView[];
   tracks: WatchTrackView[];
   initialSrc: string | null;
@@ -166,7 +184,17 @@ function groupTracks(players: MediaDetail["players"]): {
 
   const providerList = [...providers.values()];
   const trackList = [...trackMap.values()];
+  const wanted = preferred?.trim().toLocaleLowerCase("ru");
+  if (wanted !== undefined && wanted !== "") {
+    const index = trackList.findIndex((item) => item.label.toLocaleLowerCase("ru") === wanted);
+    if (index > 0) trackList.unshift(...trackList.splice(index, 1));
+  }
+
   const first = trackList[0];
+  const source = providerList.find((provider) => (first?.urls[provider.id] ?? "") !== "");
+  if (source !== undefined && source !== providerList[0]) {
+    providerList.unshift(...providerList.splice(providerList.indexOf(source), 1));
+  }
   return {
     providers: providerList,
     tracks: trackList,

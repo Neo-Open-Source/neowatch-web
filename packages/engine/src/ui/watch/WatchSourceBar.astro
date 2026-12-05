@@ -14,9 +14,7 @@ interface Props {
 }
 
 const { providers, tracks, slug, season, episode, episodeNumbers } = Astro.props;
-const voice = tracks.filter((track) => track.kind === "voice");
-const subtitle = tracks.filter((track) => track.kind === "subtitle");
-const initialTrack = voice[0] ?? subtitle[0];
+const initialTrack = tracks[0];
 const initialProvider = providers[0];
 const showEpisode = episodeNumbers.length > 1;
 ---

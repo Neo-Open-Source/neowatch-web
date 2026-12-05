@@ -97,7 +97,7 @@ const collections = block("collections");
       icon="bookmark-square-bold"
       href={collections?.href ?? "/collections"}
     >
-      <CollectionsWidget collections={data?.collections ?? null} />
+      <CollectionsWidget collections={data && data.collections.length > 0 ? data.collections : null} />
     </Panel>
 
     <div class="min-w-0 max-desk:order-3 lg:order-none">

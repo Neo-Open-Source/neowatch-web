@@ -15,14 +15,13 @@ interface Props {
   slug: string;
   season: number | null;
   seasons: number[];
-  firstEpisode: Record<number, number>;
   current?: number | null | undefined;
   totalSeasons?: number | null | undefined;
   total: number;
   next?: number | null;
 }
 
-const { episodes, slug, season, seasons, firstEpisode, current, totalSeasons, total, next } = Astro.props;
+const { episodes, slug, season, seasons, current, totalSeasons, total, next } = Astro.props;
 const active = current ?? episodes[0]?.number ?? null;
 
 const href = (number: number): string => {
@@ -39,13 +38,17 @@ const label =
   "mt-2 block truncate text-ui text-muted transition-colors group-aria-[current=page]:font-semibold group-aria-[current=page]:text-accent-text";
 ---
 
-<section class="bg-bg px-4 py-5 sm:px-6" aria-label={text.watch.episodes}>
+<section
+  class="bg-bg px-4 py-5 sm:px-6"
+  aria-label={text.watch.episodes}
+  data-watch-episodes-section
+>
   <div class="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
     <div class="flex items-baseline gap-2">
       <h2 class="text-heading font-bold text-ink">{text.watch.episodes}</h2>
       <span class="text-meta text-muted">{total}</span>
     </div>
-    <WatchSeasons {slug} {seasons} firstEpisode={firstEpisode} current={season} total={totalSeasons} />
+    <WatchSeasons {slug} {seasons} current={season} total={totalSeasons} />
   </div>
   <div class="group/carousel relative -mx-4 sm:-mx-6">
     <CarouselArrow side="prev" offset={arrowOffset} data-watch-episode-prev hidden />

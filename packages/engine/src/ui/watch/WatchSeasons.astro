@@ -5,24 +5,22 @@ interface Props {
   slug: string;
   seasons: number[];
   current: number | null;
-  firstEpisode: Record<number, number>;
   total?: number | null | undefined;
 }
 
-const { slug, seasons, current, firstEpisode, total } = Astro.props;
+const { slug, seasons, current, total } = Astro.props;
 const carried = total !== null && total !== undefined ? total : seasons.length;
 
-const href = (season: number): string => {
-  const params = new URLSearchParams();
-  params.set("season", String(season));
-  params.set("episode", String(firstEpisode[season] ?? 1));
-  return `/watch/${slug}?${params.toString()}#player`;
-};
+const href = (season: number): string => `/watch/${slug}?season=${season}#player`;
 ---
 
 {
   seasons.length > 1 && (
-    <nav class="flex flex-wrap items-center gap-x-2 gap-y-1" aria-label={text.watch.seasons}>
+    <nav
+      class="flex flex-wrap items-center gap-x-2 gap-y-1"
+      aria-label={text.watch.seasons}
+      data-watch-seasons
+    >
       <span class="text-meta font-medium text-ink">{text.watch.season}</span>
       <span
         class="inline-flex flex-wrap items-center gap-0.5 rounded-md bg-elevated p-0.5"
@@ -38,6 +36,7 @@ const href = (season: number): string => {
             ]}
             href={href(season)}
             aria-current={season === current ? "page" : undefined}
+            data-watch-season={season}
           >
             {season}
           </a>

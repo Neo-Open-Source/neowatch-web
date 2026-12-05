@@ -20,8 +20,13 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
   };
 
   const load = (): void => {
+    // Astro swaps <html> on client navigation, so the head script does not
+    // re-run and dataset.tos is briefly gone. The cookie is the only state
+    // that survives the swap.
+    const accepted = isTosAccepted();
+    document.documentElement.dataset.tos = accepted ? "accepted" : "pending";
     syncGate();
-    if (document.documentElement.dataset.tos === "accepted" && iframe !== null && iframe.src === "") {
+    if (accepted && iframe !== null && iframe.src === "") {
       iframe.src = iframe.dataset.src ?? "";
     }
   };

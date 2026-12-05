@@ -2,7 +2,7 @@ import { readShared, removeShared, writeShared } from "./client/shared-state";
 
 export const TOS_ACCEPTED_KEY = "nw-tos-accepted";
 export const TOS_DECLINED_KEY = "nw-tos-declined";
-export const TOS_VERSION = "6";
+export const TOS_VERSION = "7";
 
 export function isTosAccepted(): boolean {
   return readShared(TOS_ACCEPTED_KEY) === TOS_VERSION;

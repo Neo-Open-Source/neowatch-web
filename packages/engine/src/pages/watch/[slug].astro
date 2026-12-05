@@ -7,13 +7,19 @@ import { requestContext } from "@neowatch/engine/lib/context";
 import { buildMeta } from "@neowatch/engine/lib/seo/head";
 import { text } from "@neowatch/engine/lib/text";
 import { loadWatchPage } from "@neowatch/engine/lib/watch/page";
+import { VOICE_KEY } from "@neowatch/engine/lib/watch/voice";
 import { module } from "@neowatch/module";
 
 export const prerender = false;
 
 const { site, api } = await requestContext(Astro);
 const slug = Astro.params.slug ?? "";
-const page = await loadWatchPage(api, slug, Astro.url.searchParams);
+const page = await loadWatchPage(
+  api,
+  slug,
+  Astro.url.searchParams,
+  Astro.cookies.get(VOICE_KEY)?.value,
+);
 const fragment = Astro.request.headers.get("x-watch-episodes") === "1";
 
 if (page === null) Astro.response.status = 404;
@@ -34,7 +40,6 @@ const meta = buildMeta({
       slug={slug}
       season={page.season}
       seasons={page.seasons}
-      firstEpisode={page.firstEpisode}
       current={page.episode}
       totalSeasons={page.totalSeasons}
       total={page.episodesTotal}
