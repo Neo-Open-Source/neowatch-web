@@ -2,6 +2,7 @@
 import Page from "@neowatch/engine/layouts/Page.astro";
 import DetailView from "@neowatch/engine/views/DetailView.astro";
 import NotFound from "@neowatch/engine/ui/NotFound.astro";
+import { ApiError } from "@neowatch/engine/lib/api/client";
 import { buildId } from "@neowatch/engine/lib/config";
 import { requestContext } from "@neowatch/engine/lib/context";
 import { toDetailData } from "@neowatch/engine/lib/detail/data";
@@ -15,7 +16,12 @@ export const prerender = false;
 const { site, api } = await requestContext(Astro);
 const slug = Astro.params.slug ?? "";
 const id = mediaId(slug);
-const payload = id ? await api.catalog.detail(id).catch(() => null) : null;
+const payload = id
+  ? await api.catalog.detail(id).catch((error: unknown) => {
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
+    })
+  : null;
 const detail = payload === null ? null : toDetailData(payload);
 
 if (detail === null) Astro.response.status = 404;

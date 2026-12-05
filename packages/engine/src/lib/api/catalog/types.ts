@@ -11,6 +11,22 @@ export type EpisodeStill = {
   original?: string | null;
 };
 
+export type EpisodePageWire = {
+  season: number | null;
+  seasons: number[];
+  totalSeasons: number | null;
+  total: number;
+  next: number | null;
+  banner: string | null;
+  bannerOriginal: string | null;
+  items: {
+    number: number;
+    image: string | null;
+    original: string | null;
+    available: boolean;
+  }[];
+};
+
 export type DetailCard = {
   id: number | null;
   kind: CatalogKind;

@@ -6,7 +6,7 @@ import { buildId } from "@neowatch/engine/lib/config";
 import { requestContext } from "@neowatch/engine/lib/context";
 import { buildMeta } from "@neowatch/engine/lib/seo/head";
 import { text } from "@neowatch/engine/lib/text";
-import { loadWatchPage } from "@neowatch/engine/lib/watch/page";
+import { loadEpisodeWindow, loadWatchPage } from "@neowatch/engine/lib/watch/page";
 import { VOICE_KEY } from "@neowatch/engine/lib/watch/voice";
 import { module } from "@neowatch/module";
 
@@ -14,15 +14,20 @@ export const prerender = false;
 
 const { site, api } = await requestContext(Astro);
 const slug = Astro.params.slug ?? "";
-const page = await loadWatchPage(
-  api,
-  slug,
-  Astro.url.searchParams,
-  Astro.cookies.get(VOICE_KEY)?.value,
-);
 const fragment = Astro.request.headers.get("x-watch-episodes") === "1";
+const window = fragment
+  ? await loadEpisodeWindow(api, slug, Astro.url.searchParams)
+  : null;
+const page = fragment
+  ? null
+  : await loadWatchPage(
+      api,
+      slug,
+      Astro.url.searchParams,
+      Astro.cookies.get(VOICE_KEY)?.value,
+    );
 
-if (page === null) Astro.response.status = 404;
+if ((fragment ? window : page) === null) Astro.response.status = 404;
 
 const meta = buildMeta({
   site,
@@ -34,16 +39,16 @@ const meta = buildMeta({
 ---
 
 {
-  page && fragment ? (
+  window ? (
     <WatchEpisodes
-      episodes={page.episodes}
+      episodes={window.episodes}
       slug={slug}
-      season={page.season}
-      seasons={page.seasons}
-      current={page.episode}
-      totalSeasons={page.totalSeasons}
-      total={page.episodesTotal}
-      next={page.episodesNext}
+      season={window.season}
+      seasons={window.seasons}
+      current={window.current}
+      totalSeasons={window.totalSeasons}
+      total={window.total}
+      next={window.next}
     />
   ) : (
     <WatchLayout meta={meta} module={module} build={buildId()}>

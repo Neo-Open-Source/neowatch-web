@@ -1,6 +1,6 @@
 import type { ApiClient } from "../client";
 import { FEED_TTL_MS } from "./constants";
-import type { DetailPayload, EpisodeStill, MediaDetail } from "./types";
+import type { DetailPayload, EpisodePageWire, EpisodeStill, MediaDetail } from "./types";
 
 export function createMediaApi(client: ApiClient) {
   return {
@@ -23,6 +23,21 @@ export function createMediaApi(client: ApiClient) {
       if (options.players === false) params.set("players", "0");
       const query = params.size > 0 ? `?${params.toString()}` : "";
       return client.get<MediaDetail>(`/api/v1/catalog/media/${id}${query}`, {
+        ttlMs: FEED_TTL_MS,
+      });
+    },
+    async episodes(
+      id: string,
+      options: { season?: number | null; from?: number; limit?: number } = {},
+    ): Promise<EpisodePageWire> {
+      const params = new URLSearchParams();
+      if (options.season !== undefined && options.season !== null) {
+        params.set("season", String(options.season));
+      }
+      if (options.from !== undefined) params.set("from", String(options.from));
+      if (options.limit !== undefined) params.set("limit", String(options.limit));
+      const query = params.size > 0 ? `?${params.toString()}` : "";
+      return client.get<EpisodePageWire>(`/api/v1/catalog/media/${id}/episodes${query}`, {
         ttlMs: FEED_TTL_MS,
       });
     },

@@ -1,4 +1,5 @@
 import type { Api } from "../api";
+import { ApiError } from "../api/client";
 import type { MediaDetail } from "../api/catalog";
 import { episodeNumbers as collectEpisodes, playersForSeason } from "../episodes";
 import { mediaId } from "../media-url";
@@ -12,6 +13,17 @@ const SUBTITLE = /суб|sub/i;
 const GENERIC_TRACK = /^(озвучка|дубляж)$/i;
 const TRACK_PREFIX = /^(озвучка|дубляж|субтитры|subtitles?|subs?)\s+/i;
 const PROVIDER_PREFIX = /^Плеер\s+/i;
+
+export type EpisodeWindow = {
+  slug: string;
+  episodes: WatchEpisodeView[];
+  season: number | null;
+  seasons: number[];
+  current: number | null;
+  totalSeasons: number | null;
+  total: number;
+  next: number | null;
+};
 
 export type WatchPage = {
   slug: string;
@@ -46,7 +58,10 @@ export async function loadWatchPage(
   const episodeParam = positiveInt(search.get("episode"));
   const media = await api.catalog
     .media(id, { season: seasonParam, episode: episodeParam })
-    .catch(() => null);
+    .catch((error: unknown) => {
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
+    });
   if (media === null) return null;
 
   const season = resolveSeason(media, seasonParam);
@@ -106,6 +121,43 @@ export async function loadWatchPage(
     episodeNumbers,
     episodesTotal: episodeNumbers.length,
     episodesNext: start + windowNumbers.length < episodeNumbers.length ? start + windowNumbers.length : null,
+  };
+}
+
+export async function loadEpisodeWindow(
+  api: Api,
+  slug: string,
+  search: URLSearchParams,
+): Promise<EpisodeWindow | null> {
+  const id = mediaId(slug);
+  if (id === undefined) return null;
+  const season = positiveInt(search.get("season"));
+  const from = positiveInt(search.get("episodeFrom"));
+  const result = await api.catalog
+    .episodes(id, {
+      ...(season === null ? {} : { season }),
+      ...(from === null ? {} : { from }),
+      limit: EPISODE_PAGE,
+    })
+    .catch((error: unknown) => {
+      if (error instanceof ApiError && error.status === 404) return null;
+      throw error;
+    });
+  if (result === null) return null;
+  return {
+    slug,
+    episodes: result.items.map((item) => ({
+      number: item.number,
+      image: item.image ?? result.banner,
+      original: item.original ?? result.bannerOriginal,
+      available: item.available,
+    })),
+    season: result.season,
+    seasons: result.seasons,
+    current: positiveInt(search.get("episode")),
+    totalSeasons: result.totalSeasons,
+    total: result.total,
+    next: result.next,
   };
 }
 
