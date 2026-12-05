@@ -87,10 +87,7 @@ const hasNames =
     {
       features.watch && (
         <a
-          class:list={[
-            "flex h-9 w-full items-center justify-center gap-2 text-ui font-semibold text-accent transition-colors hover:bg-surface-hover",
-            features.entries ? "rounded-t-sm" : "rounded-sm",
-          ]}
+          class="flex h-9 w-full items-center justify-center gap-2 rounded-t-sm text-ui font-semibold text-accent transition-colors hover:bg-surface-hover"
           href={`/watch/${slug}#player`}
           data-watch-button
           data-tos-gate
@@ -101,7 +98,7 @@ const hasNames =
         </a>
       )
     }
-    {features.entries && <SidebarPlans statuses={statuses} />}
+    <SidebarPlans statuses={statuses} />
   </div>
 
   <div class="hidden desk:block">

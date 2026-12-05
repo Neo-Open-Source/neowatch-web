@@ -1,6 +1,7 @@
 export const detail = {
   watch: "Смотреть",
   plan: "Добавить в планы",
+  featureInDevelopment: "Функция в разработке",
   planRemove: "Удалить запись",
   openEdit: "Редактировать запись",
   epsShort: "эп.",
