@@ -13,13 +13,9 @@ import Button from "./Button.astro";
   <div class="flex flex-col gap-2 desk:flex-row desk:items-center desk:gap-2">
     <div class="flex min-w-0 items-start gap-2">
       <Icon name="info-circle-bold" width="15" height="15" class="mt-0.5 shrink-0 text-accent" />
-      <p class="text-ui leading-[1.4] text-muted" data-tos-notice>
+      <p class="text-ui leading-[1.4] text-muted">
         {text.tos.notice}{" "}
         <a class="text-accent-strong hover:underline" href="/terms">{text.tos.link}</a>.
-      </p>
-      <p class="hidden text-ui leading-[1.4] text-muted" data-tos-gate-notice>
-        {text.tos.gateNotice}{" "}
-        <a class="text-accent-strong hover:underline" href="/terms">{text.tos.gateLink}</a>.
       </p>
     </div>
     <div class="flex shrink-0 items-center justify-end gap-1 desk:ml-1">
@@ -34,54 +30,27 @@ import Button from "./Button.astro";
 </aside>
 
 <script>
-  import { acceptTos, declineTos, hasSeenTosPrompt, isTosAccepted } from "../lib/tos";
+  import { acceptTos, declineTos, hasSeenTosPrompt } from "../lib/tos";
 
   const toast = document.querySelector<HTMLElement>("[data-tos-toast]");
   if (toast !== null) {
-    const notice = toast.querySelector<HTMLElement>("[data-tos-notice]");
-    const gateNotice = toast.querySelector<HTMLElement>("[data-tos-gate-notice]");
-    let pending: string | null = null;
-
-    const show = (gate: boolean): void => {
-      notice?.classList.toggle("hidden", gate);
-      gateNotice?.classList.toggle("hidden", !gate);
+    const show = (): void => {
       toast.classList.remove("hidden");
     };
 
-    document.addEventListener(
-      "click",
-      (event) => {
-        const target = event.target;
-        if (!(target instanceof Element)) return;
-        const link = target.closest<HTMLAnchorElement>("[data-tos-gate]");
-        if (link === null || isTosAccepted()) return;
-        event.preventDefault();
-        event.stopPropagation();
-        pending = link.href;
-        show(true);
-      },
-      true,
-    );
-
     // Watch pages explain the agreement on top of the player itself; a second
     // banner at the bottom would compete with it.
-    if (!location.pathname.startsWith("/watch/") && !hasSeenTosPrompt()) show(false);
+    if (!location.pathname.startsWith("/watch/") && !hasSeenTosPrompt()) show();
 
     toast.querySelector<HTMLButtonElement>("[data-tos-accept]")?.addEventListener("click", () => {
       acceptTos();
       document.documentElement.dataset.tos = "accepted";
       document.dispatchEvent(new Event("nw:tos-accepted"));
       toast.classList.add("hidden");
-      if (pending !== null) {
-        const href = pending;
-        pending = null;
-        window.location.href = href;
-      }
     });
 
     toast.querySelector<HTMLButtonElement>("[data-tos-decline]")?.addEventListener("click", () => {
       declineTos();
-      pending = null;
       toast.classList.add("hidden");
     });
   }
