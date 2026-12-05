@@ -53,7 +53,7 @@ const meta = showKind
   data-available={String(card.available)}
 >
   <div class="relative overflow-hidden rounded-sm bg-skeleton desk:rounded-poster">
-    <a class="block" href={href} data-tos-gate={href.startsWith("/watch/") ? true : undefined}>
+    <a class="block" href={href}>
       {
         card.poster ? (
           <img
@@ -76,20 +76,20 @@ const meta = showKind
         <span class="absolute top-1 left-1 flex items-center gap-1 desk:top-1.5 desk:left-1.5">
           {showRating && card.rating > 0 && (
             <>
-              <span class="desk:hidden">
+              <span class="flex desk:hidden">
                 <RatingBadge rating={card.rating} compact />
               </span>
-              <span class="max-desk:hidden">
+              <span class="flex max-desk:hidden">
                 <RatingBadge rating={card.rating} />
               </span>
             </>
           )}
           {cardRank !== undefined && (
             <>
-              <span class="desk:hidden">
+              <span class="flex desk:hidden">
                 <RankBadge rank={cardRank} plain={card.plainRank} compact />
               </span>
-              <span class="max-desk:hidden">
+              <span class="flex max-desk:hidden">
                 <RankBadge rank={cardRank} plain={card.plainRank} />
               </span>
             </>

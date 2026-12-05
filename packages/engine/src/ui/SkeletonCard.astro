@@ -16,10 +16,10 @@ const { rank, rating } = Astro.props;
       {
         rating !== undefined ? (
           <>
-            <span class="desk:hidden">
+            <span class="flex desk:hidden">
               <RatingBadge rating={rating} compact />
             </span>
-            <span class="max-desk:hidden">
+            <span class="flex max-desk:hidden">
               <RatingBadge rating={rating} />
             </span>
           </>
@@ -30,10 +30,10 @@ const { rank, rating } = Astro.props;
       {
         rank !== undefined && rank <= 3 && (
           <>
-            <span class="desk:hidden">
+            <span class="flex desk:hidden">
               <RankBadge rank={rank} compact />
             </span>
-            <span class="max-desk:hidden">
+            <span class="flex max-desk:hidden">
               <RankBadge rank={rank} />
             </span>
           </>
