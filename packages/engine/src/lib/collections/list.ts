@@ -1,5 +1,6 @@
 import { module } from "@neowatch/module";
 import type { Api } from "../api";
+import type { MovieCollectionWire } from "../api/catalog/types";
 import { safeApi } from "../api/safe";
 import type { CollectionSummary } from "../../data/types";
 import { buildMeta, type MetaResult } from "../seo/head";
@@ -11,6 +12,50 @@ export type CollectionsIndex = {
 };
 
 const PAGE_SIZE = 24;
+const HOME_LIMIT = 6;
+
+function toSummary(
+  slug: string,
+  title: string,
+  size: number,
+  covers: string[],
+  coversOriginal: string[],
+  likes: number,
+): CollectionSummary {
+  return {
+    slug,
+    title: title.trim(),
+    kind: module.kinds[0] ?? "movie",
+    total: size,
+    covers,
+    coversOriginal,
+    likes,
+  };
+}
+
+function toMovieSummary(item: MovieCollectionWire): CollectionSummary {
+  return toSummary(item.key, item.titles.ru, item.size, item.covers, item.covers, 0);
+}
+
+export async function loadHomeCollections(api: Api): Promise<CollectionSummary[]> {
+  if (module.id === "movies") {
+    return (await safeApi(api.catalog.movieCollections(), [])).map(toMovieSummary);
+  }
+  const items = await safeApi(
+    api.catalog.collections(0, HOME_LIMIT).then((page) => page.items),
+    [],
+  );
+  return items.map((item) =>
+    toSummary(
+      String(item.id),
+      item.title,
+      item.size,
+      item.covers,
+      item.coversOriginal ?? item.covers,
+      item.likes,
+    ),
+  );
+}
 
 export async function loadCollectionsIndex(
   api: Api,
@@ -28,24 +73,17 @@ export async function loadCollectionsIndex(
 
   const collections: CollectionSummary[] =
     module.id === "movies"
-      ? movies.map((item) => ({
-          slug: item.key,
-          title: item.titles.ru,
-          kind: module.kinds[0] ?? "movie",
-          total: item.size,
-          covers: item.covers,
-          coversOriginal: item.covers,
-          likes: 0,
-        }))
-      : page.items.map((item) => ({
-          slug: String(item.id),
-          title: item.title.trim(),
-          kind: module.kinds[0] ?? "movie",
-          total: item.size,
-          covers: item.covers.map((cover) => cover),
-          coversOriginal: item.coversOriginal,
-          likes: item.likes,
-        }));
+      ? movies.map(toMovieSummary)
+      : page.items.map((item) =>
+          toSummary(
+            String(item.id),
+            item.title,
+            item.size,
+            item.covers,
+            item.coversOriginal ?? item.covers,
+            item.likes,
+          ),
+        );
 
   return {
     collections,

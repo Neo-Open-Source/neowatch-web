@@ -3,7 +3,8 @@ import { toEpisodeItems } from "@neowatch/engine/lib/api/episodes";
 import { safeApi } from "@neowatch/engine/lib/api/safe";
 import Page from "@neowatch/engine/layouts/Page.astro";
 import HomeView from "@neowatch/engine/views/HomeView.astro";
-import type { CollectionSummary, HomeData } from "@neowatch/engine/data/types";
+import type { HomeData } from "@neowatch/engine/data/types";
+import { loadHomeCollections } from "@neowatch/engine/lib/collections/list";
 import { buildId } from "@neowatch/engine/lib/config";
 import { requestContext } from "@neowatch/engine/lib/context";
 import { buildMeta } from "@neowatch/engine/lib/seo/head";
@@ -13,21 +14,12 @@ export const prerender = false;
 
 const { site, api } = await requestContext(Astro);
 const feedSite = module.id === "anime" ? "neoani" : "neowatch";
-const [recent, popular, schedule, collectionList] = await Promise.all([
+const [recent, popular, schedule, collections] = await Promise.all([
   safeApi(api.catalog.lists("fresh", 18, feedSite), []),
   safeApi(api.catalog.lists("popular", 18, feedSite), []),
   safeApi(api.catalog.schedule(14, feedSite), []),
-  safeApi(api.catalog.collections(0, 6).then((page) => page.items), []),
+  loadHomeCollections(api),
 ]);
-const collections: CollectionSummary[] = collectionList.map((item) => ({
-  slug: String(item.id),
-  title: item.title.trim(),
-  kind: module.kinds[0] ?? "movie",
-  total: 0,
-  covers: item.covers,
-  coversOriginal: item.coversOriginal,
-  likes: item.likes,
-}));
 const data: HomeData = {
   recent,
   popular,
