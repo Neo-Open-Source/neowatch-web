@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import type { Site, SiteOrigins } from "./sites";
 
 const FALLBACK_API_ORIGIN = "https://api.neome.uk";
 
@@ -10,14 +11,35 @@ function trim(value: string): string {
   return value.replace(/\/+$/, "");
 }
 
+function binding(key: string): string | undefined {
+  const runtime = (env as unknown as Record<string, unknown>)[key];
+  if (typeof runtime === "string" && runtime.trim() !== "") return trim(runtime);
+  const baked = (import.meta.env as Record<string, string | undefined>)[key];
+  return typeof baked === "string" && baked.trim() !== "" ? trim(baked) : undefined;
+}
+
+function required(key: string): string {
+  const value = binding(key);
+  if (value === undefined) throw new Error(`${key} is not configured`);
+  return value;
+}
+
 export function apiOrigin(): string {
-  return trim(import.meta.env.API_ORIGIN || env.API_ORIGIN || FALLBACK_API_ORIGIN);
+  return binding("API_ORIGIN") ?? FALLBACK_API_ORIGIN;
 }
 
 export function siteOrigin(request: Request): string {
-  return trim(import.meta.env.PUBLIC_SITE_URL || env.PUBLIC_SITE_URL || new URL(request.url).origin);
+  return binding("PUBLIC_SITE_URL") ?? new URL(request.url).origin;
 }
 
 export function buildId(): string {
-  return import.meta.env.BUILD_ID || env.BUILD_ID || BUILD_TIME;
+  return binding("BUILD_ID") ?? BUILD_TIME;
+}
+
+export function siteOrigins(): SiteOrigins {
+  const origins: Record<Site, string> = {
+    neoani: required("PUBLIC_NEOANI_ORIGIN"),
+    neowatch: required("PUBLIC_NEOWATCH_ORIGIN"),
+  };
+  return origins;
 }

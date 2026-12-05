@@ -1,15 +1,15 @@
 ---
 import { Icon } from "astro-icon/components";
-import { siteLinks, type Site, type SiteLink } from "../lib/sites";
+import { siteOrigins } from "../lib/config";
+import { siteLinks, type Site } from "../lib/sites";
 import { text } from "../lib/text";
 
 interface Props {
   current: Site;
-  sites?: readonly SiteLink[] | undefined;
 }
 
 const { current } = Astro.props;
-const sites = Astro.props.sites ?? siteLinks(Astro.url, current);
+const sites = siteLinks(siteOrigins(), current);
 const active = sites.find((site) => site.id === current);
 if (active === undefined) throw new Error("SiteSwitcher: current site is not configured");
 ---

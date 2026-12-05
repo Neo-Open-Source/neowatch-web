@@ -6,6 +6,7 @@ import type { MetaResult } from "../lib/seo/head";
 import Footer from "../ui/Footer.astro";
 import TosToast from "../ui/TosToast.astro";
 import { TOS_VERSION } from "../lib/tos";
+import { siteOrigins } from "../lib/config";
 import "../styles/app.css";
 
 interface Props {
@@ -25,7 +26,7 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
 ---
 
 <!doctype html>
-<html lang="ru" data-build={build} data-module={module.id} data-theme={theme} style={accent}>
+<html lang="ru" data-build={build} data-module={module.id} data-theme={theme} data-site-origins={JSON.stringify(siteOrigins())} style={accent}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

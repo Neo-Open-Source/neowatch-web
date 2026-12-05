@@ -10,6 +10,7 @@ import TosToast from "../ui/TosToast.astro";
 import ToTop from "../ui/ToTop.astro";
 import type { ModuleConfig } from "../module";
 import type { MetaResult } from "../lib/seo/head";
+import { siteOrigins } from "../lib/config";
 import { text } from "../lib/text";
 import "../styles/app.css";
 
@@ -34,7 +35,7 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
 ---
 
 <!doctype html>
-<html lang="ru" data-build={build} data-module={module.id} data-theme={theme} style={accent}>
+<html lang="ru" data-build={build} data-module={module.id} data-theme={theme} data-site-origins={JSON.stringify(siteOrigins())} style={accent}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
