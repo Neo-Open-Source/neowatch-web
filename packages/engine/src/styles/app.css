@@ -202,15 +202,14 @@
   width: 100%;
   background: var(--color-header);
   box-sizing: border-box;
+  /* Chrome on Android renders the tab edge-to-edge under the gesture bar, so
+     the nav has to keep its own bottom inset; it is 0 everywhere else. */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 @media (display-mode: standalone), (display-mode: minimal-ui) {
   .app-header {
     padding-top: env(safe-area-inset-top, 0px);
-  }
-
-  .mobile-nav {
-    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
 
