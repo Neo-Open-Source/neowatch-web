@@ -55,7 +55,8 @@ export function imageSrc(
 ): string | undefined {
   if (url === null || url === undefined || url === "") return undefined;
   const path = resized(url, variant);
-  return path.startsWith("/image/") ? `${apiOrigin()}${path}` : path;
+  if (!path.startsWith("/image/")) return undefined;
+  return `${apiOrigin()}${path}`;
 }
 
 const TMDB_SET: readonly (readonly [size: string, width: number])[] = [

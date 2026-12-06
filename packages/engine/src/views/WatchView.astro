@@ -9,7 +9,7 @@ import type { WatchPage } from "../lib/watch/page";
 
 type Props = WatchPage;
 
-const { title, meta, rating, votes, poster, slug, season, seasons, totalSeasons, episode, providers, tracks, initialPlayer, episodes, episodeNumbers, episodesTotal, episodesNext } = Astro.props;
+const { title, meta, rating, votes, poster, slug, season, seasons, episode, providers, tracks, initialPlayer, episodes, episodeNumbers, episodesTotal, episodesNext } = Astro.props;
 ---
 
 <div
@@ -50,7 +50,7 @@ const { title, meta, rating, votes, poster, slug, season, seasons, totalSeasons,
 
   {
     episodes.length > 1 && (
-      <WatchEpisodes episodes={episodes} slug={slug} season={season} seasons={seasons} current={episode} totalSeasons={totalSeasons} total={episodesTotal} next={episodesNext ?? null} />
+      <WatchEpisodes episodes={episodes} slug={slug} season={season} seasons={seasons} current={episode} total={episodesTotal} next={episodesNext ?? null} />
     )
   }
 </div>

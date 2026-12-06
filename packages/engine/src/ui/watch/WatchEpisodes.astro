@@ -16,12 +16,11 @@ interface Props {
   season: number | null;
   seasons: number[];
   current?: number | null | undefined;
-  totalSeasons?: number | null | undefined;
   total: number;
   next?: number | null;
 }
 
-const { episodes, slug, season, seasons, current, totalSeasons, total, next } = Astro.props;
+const { episodes, slug, season, seasons, current, total, next } = Astro.props;
 const active = current ?? episodes[0]?.number ?? null;
 
 const href = (number: number): string => {
@@ -43,12 +42,12 @@ const label =
   aria-label={text.watch.episodes}
   data-watch-episodes-section
 >
-  <div class="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-    <div class="flex items-baseline gap-2">
+  <div class="mb-3 flex items-center justify-between gap-x-3">
+    <div class="flex min-w-0 items-baseline gap-2">
       <h2 class="text-heading font-bold text-ink">{text.watch.episodes}</h2>
       <span class="text-meta text-muted">{total}</span>
     </div>
-    <WatchSeasons {slug} {seasons} current={season} total={totalSeasons} />
+    <WatchSeasons {slug} {seasons} current={season} />
   </div>
   <div class="group/carousel relative -mx-4 sm:-mx-6">
     <CarouselArrow side="prev" offset={arrowOffset} data-watch-episode-prev hidden />
@@ -73,7 +72,7 @@ const label =
                   <img
                     class="size-full object-cover"
                     src={imageSrc(episode.image, "card")}
-                    data-fallback={episode.original ?? undefined}
+                    data-fallback={imageSrc(episode.original, "full")}
                     alt=""
                     width="320"
                     height="180"

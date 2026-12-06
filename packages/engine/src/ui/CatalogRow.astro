@@ -30,7 +30,7 @@ const meta = [
         <img
           class="aspect-[5/7] w-full object-cover"
           src={imageSrc(card.poster, "card")}
-          data-fallback={card.posterOriginal ?? undefined}
+          data-fallback={imageSrc(card.posterOriginal, "full")}
           alt=""
           width="150"
           height="210"

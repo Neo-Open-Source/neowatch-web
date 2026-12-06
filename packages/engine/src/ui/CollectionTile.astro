@@ -28,7 +28,7 @@ const { collection } = Astro.props;
               index === 2 && "-ml-4 rotate-6 desk:-ml-5",
             ]}
             src={imageSrc(cover, "thumb")}
-            data-fallback={collection.coversOriginal?.[index]}
+            data-fallback={imageSrc(collection.coversOriginal?.[index], "full")}
             alt=""
             width="44"
             height="56"

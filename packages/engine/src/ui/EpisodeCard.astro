@@ -19,7 +19,7 @@ const { episode } = Astro.props;
           <img
             class="aspect-[5/7] w-full object-cover transition-opacity group-hover/card:opacity-90"
             src={imageSrc(episode.poster, "thumb")}
-            data-fallback={episode.posterOriginal ?? undefined}
+            data-fallback={imageSrc(episode.posterOriginal, "full")}
             alt=""
             width="200"
             height="280"

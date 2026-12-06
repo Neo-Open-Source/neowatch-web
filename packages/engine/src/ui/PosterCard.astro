@@ -59,7 +59,7 @@ const meta = showKind
           <img
             class="aspect-[5/7] w-full object-cover transition-opacity group-hover/card:opacity-90"
             src={imageSrc(card.poster, "card")}
-            data-fallback={card.posterOriginal ?? undefined}
+            data-fallback={imageSrc(card.posterOriginal, "full")}
             alt=""
             width="200"
             height="280"

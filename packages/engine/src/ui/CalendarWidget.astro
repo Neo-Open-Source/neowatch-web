@@ -63,7 +63,7 @@ const meta = (episode: EpisodeItem): string => {
                     <img
                       class="h-[90px] w-16 shrink-0 rounded-sm object-cover"
                       src={imageSrc(episode.poster, "thumb")}
-                      data-fallback={episode.posterOriginal ?? undefined}
+                      data-fallback={imageSrc(episode.posterOriginal, "full")}
                       alt=""
                       width="64"
                       height="90"

@@ -11,7 +11,6 @@ const EPISODE_PAGE = 40;
 const FALLBACK_EPISODES = [1, 2, 3, 4, 5, 6, 7, 8];
 const PROVIDER_ORDER = [/kodik/i, /alloha/i, /vibix/i];
 const SUBTITLE = /суб|sub/i;
-const GENERIC_TRACK = /^(озвучка|дубляж)$/i;
 const TRACK_PREFIX = /^(озвучка|дубляж|субтитры|subtitles?|subs?)\s+/i;
 const PROVIDER_PREFIX = /^Плеер\s+/i;
 
@@ -21,7 +20,6 @@ export type EpisodeWindow = {
   season: number | null;
   seasons: number[];
   current: number | null;
-  totalSeasons: number | null;
   total: number;
   next: number | null;
 };
@@ -35,7 +33,6 @@ export type WatchPage = {
   poster: string | undefined;
   season: number | null;
   seasons: number[];
-  totalSeasons: number | null;
   episode: number | null;
   providers: WatchProviderView[];
   tracks: WatchTrackView[];
@@ -113,7 +110,6 @@ export async function loadWatchPage(
     poster: media.poster ?? undefined,
     season,
     seasons: [...new Set(media.seasonStats.map((stat) => stat.season))].sort((a, b) => a - b),
-    totalSeasons: media.totalSeasons ?? null,
     episode,
     providers,
     tracks,
@@ -156,7 +152,6 @@ export async function loadEpisodeWindow(
     season: result.season,
     seasons: result.seasons,
     current: positiveInt(search.get("episode")),
-    totalSeasons: result.totalSeasons,
     total: result.total,
     next: result.next,
   };
@@ -260,6 +255,6 @@ function groupTracks(
 
 function trackLabel(translation: string, providerId: string): string {
   const raw = translation.trim();
-  if (raw === "" || GENERIC_TRACK.test(raw)) return providerId;
+  if (raw === "") return providerId;
   return raw.replace(TRACK_PREFIX, "").trim() || providerId;
 }

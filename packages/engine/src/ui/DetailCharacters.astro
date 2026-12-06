@@ -68,7 +68,7 @@ const hiddenCount = main.length + side.length - characters.length;
               <img
                 class="aspect-[5/7] h-full shrink-0 object-cover"
                 src={imageSrc(char.image, "thumb")}
-                data-fallback={char.imageOriginal}
+                data-fallback={imageSrc(char.imageOriginal, "full")}
                 alt=""
                 width="44"
                 height="64"
@@ -90,7 +90,7 @@ const hiddenCount = main.length + side.length - characters.length;
               <img
                 class="aspect-[5/7] h-full shrink-0 object-cover"
                 src={imageSrc(char.vaImage, "thumb")}
-                data-fallback={char.vaImageOriginal}
+                data-fallback={imageSrc(char.vaImageOriginal, "full")}
                 alt=""
                 width="44"
                 height="64"
