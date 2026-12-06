@@ -9,7 +9,6 @@ import { vibixAttributes } from "./vibix";
 
 const EPISODE_PAGE = 40;
 const FALLBACK_EPISODES = [1, 2, 3, 4, 5, 6, 7, 8];
-const PROVIDER_ORDER = [/kodik/i, /alloha/i, /vibix/i];
 const SUBTITLE = /суб|sub/i;
 const TRACK_PREFIX = /^(озвучка|дубляж|субтитры|subtitles?|subs?)\s+/i;
 const PROVIDER_PREFIX = /^Плеер\s+/i;
@@ -202,11 +201,6 @@ function metaLine(media: MediaDetail): string {
     .join(" ");
 }
 
-function providerRank(provider: string): number {
-  const index = PROVIDER_ORDER.findIndex((pattern) => pattern.test(provider));
-  return index === -1 ? PROVIDER_ORDER.length : index;
-}
-
 function groupTracks(
   players: MediaDetail["players"],
   preferred?: string | null | undefined,
@@ -215,11 +209,10 @@ function groupTracks(
   tracks: WatchTrackView[];
   initialPlayer: WatchPlayerView | null;
 } {
-  const ordered = [...players].sort((a, b) => providerRank(a.provider) - providerRank(b.provider));
   const providers = new Map<string, WatchProviderView>();
   const trackMap = new Map<string, WatchTrackView>();
 
-  for (const player of ordered) {
+  for (const player of players) {
     const providerId = (player.provider || "YummyTV").replace(PROVIDER_PREFIX, "");
     const label = trackLabel(player.translation, providerId);
     const kind = SUBTITLE.test(label) ? "subtitle" : "voice";
