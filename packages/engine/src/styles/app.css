@@ -16,6 +16,15 @@
   }
 }
 
+@layer components {
+  [data-watch-player-mount] iframe {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0;
+  }
+}
+
 @layer base {
   body,
   input,
@@ -204,7 +213,7 @@
   box-sizing: border-box;
   /* Chrome on Android renders the tab edge-to-edge under the gesture bar, so
      the nav has to keep its own bottom inset; it is 0 everywhere else. */
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: var(--nw-safe-bottom);
 }
 
 @media (display-mode: standalone), (display-mode: minimal-ui) {
@@ -217,9 +226,9 @@
   display: flex;
   align-items: stretch;
   justify-content: space-around;
-  height: 56px;
+  height: var(--nw-nav-height);
   width: 100%;
-  padding: 0 4px;
+  padding: 0 2px;
   box-sizing: border-box;
 }
 
@@ -229,12 +238,12 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   flex: 1 1 0;
   min-width: 0;
   color: var(--color-muted);
   text-decoration: none;
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
   -webkit-tap-highlight-color: transparent;
 }
@@ -289,6 +298,6 @@
   }
 
   .to-top {
-    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    bottom: calc(var(--nw-nav-height) + 2rem + var(--nw-safe-bottom));
   }
 }

@@ -7,68 +7,82 @@ const setupSection = (section: HTMLElement, signal: AbortSignal): void => {
   const episodeList = section.querySelector<HTMLElement>(
     "[data-watch-episodes]",
   );
-  const prev = section.querySelector<HTMLButtonElement>(
-    "[data-watch-episode-prev]",
-  );
-  const next = section.querySelector<HTMLButtonElement>(
-    "[data-watch-episode-next]",
-  );
   if (!episodeList) return;
+  const episodePrev = section.querySelector<HTMLButtonElement>("[data-watch-episode-prev]");
+  const episodeNext = section.querySelector<HTMLButtonElement>("[data-watch-episode-next]");
 
-  const updateArrows = (): void => {
-    const max = episodeList.scrollWidth - episodeList.clientWidth;
-    if (prev) prev.hidden = max <= 4 || episodeList.scrollLeft <= 4;
-    if (next) next.hidden = max <= 4 || episodeList.scrollLeft >= max - 4;
+  const updateRailArrows = (
+    list: HTMLElement,
+    prev: HTMLButtonElement | null,
+    next: HTMLButtonElement | null,
+  ): void => {
+    const max = list.scrollWidth - list.clientWidth;
+    if (prev) prev.hidden = max <= 4 || list.scrollLeft <= 4;
+    if (next) next.hidden = max <= 4 || list.scrollLeft >= max - 4;
   };
 
-  const scrollEpisodes = (direction: 1 | -1): void => {
-    const card = episodeList.querySelector<HTMLElement>(":scope > li");
-    const gap = Number.parseFloat(getComputedStyle(episodeList).columnGap) || 0;
-    const step = card ? card.offsetWidth + gap : 0;
-    const pages =
-      step > 0 ? Math.max(1, Math.floor(episodeList.clientWidth / step)) : 0;
-    episodeList.scrollBy({
-      left:
-        step > 0
-          ? direction * pages * step
-          : direction * Math.round(episodeList.clientWidth * 0.85),
-      behavior: scrollBehavior(),
-    });
+  const bindRail = (
+    list: HTMLElement,
+    prev: HTMLButtonElement | null,
+    next: HTMLButtonElement | null,
+  ): void => {
+    const updateArrows = (): void => updateRailArrows(list, prev, next);
+
+    const scrollPages = (direction: 1 | -1): void => {
+      const item = list.firstElementChild;
+      const gap = Number.parseFloat(getComputedStyle(list).columnGap) || 0;
+      const step = item ? item.getBoundingClientRect().width + gap : 0;
+      const pages =
+        step > 0 ? Math.max(1, Math.floor(list.clientWidth / step)) : 0;
+      list.scrollBy({
+        left:
+          step > 0
+            ? direction * pages * step
+            : direction * Math.round(list.clientWidth * 0.85),
+        behavior: scrollBehavior(),
+      });
+    };
+
+    const centerCurrent = (): void => {
+      const current = list.querySelector<HTMLElement>("[aria-current]");
+      if (!current) return;
+      const bounds = list.getBoundingClientRect();
+      const item = current.getBoundingClientRect();
+      list.scrollLeft += item.left - bounds.left - (bounds.width - item.width) / 2;
+    };
+
+    centerCurrent();
+    updateArrows();
+    prev?.addEventListener("click", () => scrollPages(-1), { signal });
+    next?.addEventListener("click", () => scrollPages(1), { signal });
+    list.addEventListener("scroll", updateArrows, { signal, passive: true });
+    window.addEventListener("resize", updateArrows, { signal });
+    list.addEventListener(
+      "wheel",
+      (event) => {
+        if (!event.shiftKey || !event.altKey) return;
+        const delta =
+          Math.abs(event.deltaY) > Math.abs(event.deltaX)
+            ? event.deltaY
+            : event.deltaX;
+        if (delta === 0) return;
+        event.preventDefault();
+        list.scrollLeft += delta;
+      },
+      { signal, passive: false },
+    );
   };
 
-  const centerCurrent = (): void => {
-    const current = episodeList.querySelector<HTMLElement>("[aria-current]");
-    if (!current) return;
-    const list = episodeList.getBoundingClientRect();
-    const card = current.getBoundingClientRect();
-    episodeList.scrollLeft +=
-      card.left - list.left - (list.width - card.width) / 2;
-  };
-
-  centerCurrent();
-  updateArrows();
-  prev?.addEventListener("click", () => scrollEpisodes(-1), { signal });
-  next?.addEventListener("click", () => scrollEpisodes(1), { signal });
-  episodeList.addEventListener("scroll", updateArrows, {
-    signal,
-    passive: true,
-  });
-  window.addEventListener("resize", updateArrows, { signal });
-
-  episodeList.addEventListener(
-    "wheel",
-    (event) => {
-      if (!event.shiftKey || !event.altKey) return;
-      const delta =
-        Math.abs(event.deltaY) > Math.abs(event.deltaX)
-          ? event.deltaY
-          : event.deltaX;
-      if (delta === 0) return;
-      event.preventDefault();
-      episodeList.scrollLeft += delta;
-    },
-    { signal, passive: false },
+  bindRail(episodeList, episodePrev, episodeNext);
+  const seasonList = section.querySelector<HTMLElement>(
+    "[data-watch-seasons-list]",
   );
+  if (seasonList !== null)
+    bindRail(
+      seasonList,
+      section.querySelector<HTMLButtonElement>("[data-watch-seasons-prev]"),
+      section.querySelector<HTMLButtonElement>("[data-watch-seasons-next]"),
+    );
 
   const view = section.closest<HTMLElement>("[data-watch-view]");
   const playingSeason = Number(view?.dataset.watchPlayingSeason ?? "");
@@ -172,7 +186,7 @@ const setupSection = (section: HTMLElement, signal: AbortSignal): void => {
       } else {
         more.dataset.next = cursor;
       }
-      updateArrows();
+      updateRailArrows(episodeList, episodePrev, episodeNext);
     } catch {
       observer?.disconnect();
     } finally {

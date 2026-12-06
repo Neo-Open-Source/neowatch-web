@@ -1,4 +1,5 @@
 ---
+import { Icon } from "astro-icon/components";
 import { text } from "../../lib/text";
 
 interface Props {
@@ -17,30 +18,53 @@ const href = (season: number): string => `/watch/${slug}?season=${season}#player
 {
   seasons.length > 1 && (
     <nav
-      class="flex flex-wrap items-center gap-x-2 gap-y-1"
+      class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-2"
       aria-label={text.watch.seasons}
       data-watch-seasons
     >
-      <span class="text-meta font-medium text-ink">{text.watch.season}</span>
+      <span class="shrink-0 text-meta font-medium text-ink">{text.watch.season}</span>
       <span
-        class="inline-flex flex-wrap items-center gap-0.5 rounded-md bg-elevated p-0.5"
+        class="flex min-w-0 max-w-[min(100%,340px)] flex-1 items-center gap-0.5 rounded-md bg-elevated p-0.5"
         role="group"
       >
-        {seasons.map((season) => (
-          <a
-            class:list={[
-              "flex h-7 min-w-8 items-center justify-center rounded-[5px] px-2 text-meta tabular-nums transition-colors",
-              season === current
-                ? "bg-accent font-semibold text-on-accent"
-                : "text-ink hover:bg-surface-hover",
-            ]}
-            href={href(season)}
-            aria-current={season === current ? "page" : undefined}
-            data-watch-season={season}
-          >
-            {season}
-          </a>
-        ))}
+        <button
+          class="flex h-7 w-6 shrink-0 items-center justify-center rounded-sm text-muted hover:bg-surface-hover hover:text-ink [&[hidden]]:hidden"
+          type="button"
+          aria-label={text.nav.prev}
+          data-watch-seasons-prev
+          hidden
+        >
+          <Icon name="alt-arrow-left-linear" width="14" height="14" />
+        </button>
+        <span
+          class="flex min-w-0 flex-1 gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          data-watch-seasons-list
+        >
+          {seasons.map((season) => (
+            <a
+              class:list={[
+                "flex h-7 min-w-8 shrink-0 items-center justify-center rounded-[5px] px-2 text-meta transition-colors",
+                season === current
+                  ? "bg-accent font-semibold text-on-accent"
+                  : "text-ink hover:bg-surface-hover",
+              ]}
+              href={href(season)}
+              aria-current={season === current ? "page" : undefined}
+              data-watch-season={season}
+            >
+              {season}
+            </a>
+          ))}
+        </span>
+        <button
+          class="flex h-7 w-6 shrink-0 items-center justify-center rounded-sm text-muted hover:bg-surface-hover hover:text-ink [&[hidden]]:hidden"
+          type="button"
+          aria-label={text.nav.next}
+          data-watch-seasons-next
+          hidden
+        >
+          <Icon name="alt-arrow-right-linear" width="14" height="14" />
+        </button>
       </span>
       {carried > seasons.length && (
         <span class="text-meta text-faint">

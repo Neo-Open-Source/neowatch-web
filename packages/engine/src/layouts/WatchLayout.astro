@@ -7,6 +7,7 @@ import Footer from "../ui/Footer.astro";
 import TosToast from "../ui/TosToast.astro";
 import { TOS_VERSION } from "../lib/tos";
 import { siteOrigins } from "../lib/config";
+import { VIBIX_SDK_SOURCES } from "../lib/watch/vibix";
 import "../styles/app.css";
 
 interface Props {
@@ -30,6 +31,7 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {VIBIX_SDK_SOURCES.map((src) => <script src={src} async></script>)}
     <meta name="theme-color" content={theme === "light" ? "#ebebeb" : "#2a2a2d"} />
     <title>{meta.title}</title>
     <meta name="description" content={meta.description} />

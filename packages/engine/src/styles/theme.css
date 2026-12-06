@@ -205,6 +205,8 @@
   --nw-logo-to: #626e97;
   --nw-logo-ink: #ffffff;
   --nw-header-height: 48px;
+  --nw-nav-height: 64px;
+  --nw-safe-bottom: env(safe-area-inset-bottom, 0px);
   --nw-ease: cubic-bezier(0.2, 0.7, 0.3, 1);
   --nw-poster-ratio: 5 / 7;
 }
@@ -260,6 +262,31 @@
 
   --nw-scrim: rgb(20 20 24 / 0.3);
   --nw-scrim-strong: rgb(20 20 24 / 0.62);
+}
+
+@supports (-moz-appearance: none) {
+  :root {
+    --nw-safe-bottom: 0px;
+  }
+}
+
+@media (display-mode: standalone), (display-mode: minimal-ui) {
+  @supports (-moz-appearance: none) {
+    :root {
+      --nw-safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+  }
+}
+
+@media (max-width: 559px) {
+  :root {
+    --text-micro: 12px;
+    --text-caption: 13px;
+    --text-meta: 14px;
+    --text-ui: 15px;
+    --text-subtitle: 16px;
+    --text-heading: 18px;
+  }
 }
 
 

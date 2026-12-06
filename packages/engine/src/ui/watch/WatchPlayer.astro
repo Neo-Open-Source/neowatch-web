@@ -1,13 +1,14 @@
 ---
 import { text } from "../../lib/text";
+import type { WatchPlayerView } from "../../lib/watch/types";
 import Button from "../Button.astro";
 import WatchControls from "./WatchControls.astro";
 
 interface Props {
-  src?: string | null | undefined;
+  player?: WatchPlayerView | null | undefined;
 }
 
-const { src } = Astro.props;
+const { player } = Astro.props;
 ---
 
 <section
@@ -17,27 +18,32 @@ const { src } = Astro.props;
   data-watch-player
 >
   {
-    !src && (
+    !player && (
       <p class="px-6 text-center text-meta text-muted">{text.watch.videoSoon}</p>
     )
   }
+  <div class="absolute -left-2 inset-y-0 z-10 w-[calc(100%+16px)]" data-watch-player-mount>
+    {
+      player?.kind === "vibix" && <ins {...player.attributes}></ins>
+    }
+    {
+      player?.kind === "url" && (
+        <iframe
+          class="absolute inset-0 h-full w-full border-0 bg-black"
+          data-src={player.url}
+          width="1280"
+          height="720"
+          title={text.watch.player}
+          allow="autoplay; fullscreen; picture-in-picture"
+          allowfullscreen
+          referrerpolicy="unsafe-url"
+          data-watch-iframe
+        />
+      )
+    }
+  </div>
   {
-    src && (
-      <iframe
-        class="absolute -left-2 inset-y-0 z-10 h-full w-[calc(100%+16px)] border-0 bg-black"
-        data-src={src ?? ""}
-        width="1280"
-        height="720"
-        title={text.watch.player}
-        allow="autoplay; fullscreen; picture-in-picture"
-        allowfullscreen
-        referrerpolicy="unsafe-url"
-        data-watch-iframe
-      />
-    )
-  }
-  {
-    src && (
+    player && (
       <div
         class="absolute inset-0 z-20 hidden flex-col items-center justify-center gap-3 bg-black px-6 text-center"
         data-watch-gate

@@ -1,16 +1,13 @@
 import { bindEach } from "../lib/client/bind";
 import { scrollBehavior } from "../lib/client/scroll";
 import { acceptTos, isTosAccepted } from "../lib/tos";
-import { loadVibixSdkWhenIdle } from "./vibix-sdk";
 
 bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
   const player = root.querySelector<HTMLElement>("[data-watch-player]");
-  const iframe = root.querySelector<HTMLIFrameElement>("[data-watch-iframe]");
   const align = root.querySelector<HTMLButtonElement>("[data-watch-align]");
+  const mount = root.querySelector<HTMLElement>("[data-watch-player-mount]");
   const gate = root.querySelector<HTMLElement>("[data-watch-gate]");
   const gateAccept = root.querySelector<HTMLButtonElement>("[data-watch-gate-accept]");
-
-  if (root.dataset.watchSdk === "vibix") loadVibixSdkWhenIdle();
 
   // The player stays behind the agreement gate until it is accepted: without
   // src the iframe is a black box, so say what is happening on top of it.
@@ -26,9 +23,9 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
     const accepted = isTosAccepted();
     document.documentElement.dataset.tos = accepted ? "accepted" : "pending";
     syncGate();
-    if (accepted && iframe !== null && iframe.src === "") {
-      iframe.src = iframe.dataset.src ?? "";
-    }
+    if (!accepted || mount === null) return;
+    const iframe = mount.querySelector<HTMLIFrameElement>("[data-watch-iframe]");
+    if (iframe !== null && iframe.src === "") iframe.src = iframe.dataset.src ?? "";
   };
   load();
   document.addEventListener("nw:tos-accepted", load, { signal });

@@ -15,7 +15,7 @@ const trigger =
 ---
 
 <div
-  class="fixed inset-0 z-overlay flex items-start justify-center bg-scrim-strong px-4 pt-[calc(72px+env(safe-area-inset-top))] pb-[calc(24px+env(safe-area-inset-bottom))] animate-search-fade max-desk:top-[var(--vv-top,0px)] max-desk:bottom-auto max-desk:h-[var(--vv-height,100dvh)] max-desk:items-stretch max-desk:px-0 max-desk:pt-0 max-desk:pb-0"
+  class="fixed inset-0 z-overlay flex items-start justify-center bg-scrim-strong px-4 pt-[calc(72px+env(safe-area-inset-top))] pb-[calc(24px+var(--nw-safe-bottom))] animate-search-fade max-desk:top-[var(--vv-top,0px)] max-desk:bottom-auto max-desk:h-[var(--vv-height,100dvh)] max-desk:items-stretch max-desk:px-0 max-desk:pt-0 max-desk:pb-0"
   data-search-overlay
   data-site={site}
   data-api-origin={apiOrigin()}
@@ -70,7 +70,7 @@ const trigger =
     </div>
 
     <footer
-      class="flex flex-wrap items-center gap-3 border-t border-line px-3 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] text-caption text-muted max-desk:hidden"
+      class="flex flex-wrap items-center gap-3 border-t border-line px-3 py-2 pb-[calc(0.5rem+var(--nw-safe-bottom))] text-caption text-muted max-desk:hidden"
     >
       <span class="inline-flex items-center gap-1">
         <kbd class="rounded-sm border border-line bg-surface px-1.5 text-caption text-muted">↵</kbd>

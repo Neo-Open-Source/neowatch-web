@@ -25,10 +25,15 @@ const updates = block("updates");
 const recent = block("recent");
 const history = block("history");
 const updateCards = (data?.recent ?? []).map((card) => {
-  const episode = card.addedFrom ?? card.addedTo ?? card.firstEpisode ?? card.lastEpisode ?? null;
+  const season = card.lastSeason ?? null;
+  const episode =
+    card.lastSeasonEpisode ?? card.addedFrom ?? card.addedTo ?? card.firstEpisode ?? card.lastEpisode ?? null;
   if (episode === null || episode <= 0) return card;
   const path = mediaUrl(card.key, card.titleEnglish, card.titleOriginal, card.title);
-  return { ...card, href: `/watch${path}?episode=${episode}#player` };
+  const params = new URLSearchParams();
+  if (season !== null && season > 0 && module.id !== "anime") params.set("season", String(season));
+  params.set("episode", String(episode));
+  return { ...card, href: `/watch${path}?${params.toString()}#player` };
 });
 const popular = block("popular");
 const collections = block("collections");

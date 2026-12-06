@@ -4,7 +4,8 @@ import type { MediaDetail } from "../api/catalog";
 import { episodeNumbers as collectEpisodes, playersForSeason } from "../episodes";
 import { mediaId } from "../media-url";
 import { statusLabel, text } from "../text";
-import type { WatchEpisodeView, WatchProviderView, WatchTrackView } from "./types";
+import type { WatchPlayerView, WatchEpisodeView, WatchProviderView, WatchTrackView } from "./types";
+import { vibixAttributes } from "./vibix";
 
 const EPISODE_PAGE = 40;
 const FALLBACK_EPISODES = [1, 2, 3, 4, 5, 6, 7, 8];
@@ -38,7 +39,7 @@ export type WatchPage = {
   episode: number | null;
   providers: WatchProviderView[];
   tracks: WatchTrackView[];
-  initialSrc: string | null;
+  initialPlayer: WatchPlayerView | null;
   episodes: WatchEpisodeView[];
   episodeNumbers: number[];
   episodesTotal: number;
@@ -85,7 +86,7 @@ export async function loadWatchPage(
       : episodePlayers.length > 0
         ? episodePlayers
         : seasonPlayers;
-  const { providers, tracks, initialSrc } = groupTracks(selected, preferredVoice);
+  const { providers, tracks, initialPlayer } = groupTracks(selected, preferredVoice);
 
   const played = media.episodes.length > 0 ? media.episodes : collectEpisodes(seasonPlayers);
   const episodeNumbers =
@@ -116,7 +117,7 @@ export async function loadWatchPage(
     episode,
     providers,
     tracks,
-    initialSrc,
+    initialPlayer,
     episodes: episodeViews(windowNumbers, stills, media),
     episodeNumbers,
     episodesTotal: episodeNumbers.length,
@@ -217,7 +218,7 @@ function groupTracks(
 ): {
   providers: WatchProviderView[];
   tracks: WatchTrackView[];
-  initialSrc: string | null;
+  initialPlayer: WatchPlayerView | null;
 } {
   const ordered = [...players].sort((a, b) => providerRank(a.provider) - providerRank(b.provider));
   const providers = new Map<string, WatchProviderView>();
@@ -228,8 +229,10 @@ function groupTracks(
     const label = trackLabel(player.translation, providerId);
     const kind = SUBTITLE.test(label) ? "subtitle" : "voice";
     const key = `${kind}:${label.toLocaleLowerCase("ru")}`;
-    const track = trackMap.get(key) ?? { id: `t${trackMap.size + 1}`, label, kind, urls: {} };
-    track.urls[providerId] = player.url;
+    const track = trackMap.get(key) ?? { id: `t${trackMap.size + 1}`, label, kind, players: {} };
+    const attributes = /vibix/i.test(providerId) ? vibixAttributes(player.url) : null;
+    track.players[providerId] =
+      attributes === null ? { kind: "url", url: player.url } : { kind: "vibix", attributes };
     trackMap.set(key, track);
     providers.set(providerId, { id: providerId, label: providerId });
   }
@@ -243,14 +246,15 @@ function groupTracks(
   }
 
   const first = trackList[0];
-  const source = providerList.find((provider) => (first?.urls[provider.id] ?? "") !== "");
+  const source = providerList.find((provider) => first?.players[provider.id] !== undefined);
   if (source !== undefined && source !== providerList[0]) {
     providerList.unshift(...providerList.splice(providerList.indexOf(source), 1));
   }
   return {
     providers: providerList,
     tracks: trackList,
-    initialSrc: first?.urls[providerList[0]?.id ?? ""] ?? Object.values(first?.urls ?? {})[0] ?? null,
+    initialPlayer:
+      first?.players[providerList[0]?.id ?? ""] ?? Object.values(first?.players ?? {})[0] ?? null,
   };
 }
 

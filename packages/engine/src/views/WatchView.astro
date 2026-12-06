@@ -9,15 +9,13 @@ import type { WatchPage } from "../lib/watch/page";
 
 type Props = WatchPage;
 
-const { title, meta, rating, votes, poster, slug, season, seasons, totalSeasons, episode, providers, tracks, initialSrc, episodes, episodeNumbers, episodesTotal, episodesNext } = Astro.props;
-const sdk = providers.some((provider) => /vibix/i.test(provider.id)) ? "vibix" : undefined;
+const { title, meta, rating, votes, poster, slug, season, seasons, totalSeasons, episode, providers, tracks, initialPlayer, episodes, episodeNumbers, episodesTotal, episodesNext } = Astro.props;
 ---
 
 <div
   class="flex flex-col"
   data-watch-view
   data-media-id={slug}
-  data-watch-sdk={sdk}
   data-watch-playing-season={season ?? undefined}
   data-watch-playing-episode={episode ?? undefined}
 >
@@ -29,7 +27,7 @@ const sdk = providers.some((provider) => /vibix/i.test(provider.id)) ? "vibix" :
     data-watch-body
     data-panel="shown"
   >
-    <WatchPlayer src={initialSrc}>
+    <WatchPlayer player={initialPlayer}>
       <WatchEpisodeNav
         slug={slug}
         season={season}

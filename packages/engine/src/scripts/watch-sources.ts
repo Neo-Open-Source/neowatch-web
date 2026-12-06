@@ -1,5 +1,8 @@
 import { bindEach } from "../lib/client/bind";
+import { isTosAccepted } from "../lib/tos";
+import type { WatchPlayerView } from "../lib/watch/types";
 import { rememberVoice } from "../lib/watch/voice";
+import { mountPlayer, playerElement } from "./vibix-player";
 
 type Tab = "voice" | "subtitle";
 
@@ -19,10 +22,10 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
   let kind: Tab =
     lists.find((list) => !list.hidden)?.dataset.watchList === "subtitle" ? "subtitle" : "voice";
 
-  const urlsFor = (button: HTMLButtonElement | undefined): Record<string, string> => {
+  const playersFor = (button: HTMLButtonElement | undefined): Record<string, WatchPlayerView> => {
     if (button === undefined) return {};
     try {
-      return JSON.parse(button.dataset.urls ?? "{}") as Record<string, string>;
+      return JSON.parse(button.dataset.players ?? "{}") as Record<string, WatchPlayerView>;
     } catch {
       return {};
     }
@@ -34,11 +37,10 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
     );
   };
 
-  const setPlayerUrl = (url: string): void => {
-    if (url === "") return;
-    const iframe = root.querySelector<HTMLIFrameElement>("[data-watch-iframe]");
-    if (iframe !== null) iframe.src = url;
-    else root.querySelector<HTMLElement>("[data-watch-player]")?.setAttribute("data-watch-src", url);
+  const setPlayer = (player: WatchPlayerView | undefined): void => {
+    if (player === undefined) return;
+    const mount = root.querySelector<HTMLElement>("[data-watch-player-mount]");
+    if (mount !== null) mountPlayer(mount, playerElement(player, isTosAccepted()));
   };
 
   const renderTabs = (): void => {
@@ -53,10 +55,10 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
 
   const render = (): void => {
     const current = trackButtons.find((button) => button.dataset.watchTrack === selectedTrack);
-    const available = Object.keys(urlsFor(current));
+    const available = Object.keys(playersFor(current));
     if (!available.includes(activeSource) && available.length > 0) {
       activeSource = available[0] ?? activeSource;
-      setPlayerUrl(urlsFor(current)[activeSource] ?? "");
+      setPlayer(playersFor(current)[activeSource]);
     }
     for (const button of sourceButtons) {
       button.hidden = !available.includes(button.dataset.watchSource ?? "");
@@ -74,7 +76,7 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
 
   render();
   const initialTrack = trackButtons.find((button) => button.dataset.watchTrack === selectedTrack);
-  if (Object.keys(urlsFor(initialTrack)).length > 0) trackOpen(activeSource);
+  if (Object.keys(playersFor(initialTrack)).length > 0) trackOpen(activeSource);
 
   root.addEventListener(
     "click",
@@ -86,7 +88,7 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
       if (source !== null) {
         activeSource = source.dataset.watchSource ?? "";
         const current = trackButtons.find((button) => button.dataset.watchTrack === selectedTrack);
-        setPlayerUrl(urlsFor(current)[activeSource] ?? "");
+        setPlayer(playersFor(current)[activeSource]);
         trackOpen(activeSource);
         render();
         return;
@@ -97,7 +99,7 @@ bindEach<HTMLElement>("[data-watch-view]", (root, signal) => {
         selectedTrack = track.dataset.watchTrack ?? "";
         rememberVoice(track.textContent?.trim() ?? "");
         kind = track.closest<HTMLElement>("[data-watch-list]")?.dataset.watchList === "subtitle" ? "subtitle" : "voice";
-        setPlayerUrl(urlsFor(track)[activeSource] ?? "");
+        setPlayer(playersFor(track)[activeSource]);
         trackOpen(activeSource);
         render();
         return;
