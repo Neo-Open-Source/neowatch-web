@@ -74,7 +74,7 @@ const hasNames =
         data-names-button
       >
         <span>{text.detail.altNames}</span>
-        <span class="inline-flex shrink-0 items-center gap-1 text-accent">
+        <span class="inline-flex shrink-0 items-center gap-1 text-accent-text">
           {text.detail.moreNames}
           <Icon name="alt-arrow-right-linear" width="14" height="14" />
         </span>
@@ -87,7 +87,7 @@ const hasNames =
     {
       features.watch && (
         <a
-          class="flex h-9 w-full items-center justify-center gap-2 rounded-t-sm text-ui font-semibold text-accent transition-colors hover:bg-surface-hover"
+          class="flex h-11 w-full items-center justify-center gap-2 rounded-t-md text-ui font-semibold text-accent-text transition-colors hover:bg-surface-hover"
           href={`/watch/${slug}#player`}
           data-watch-button
         >

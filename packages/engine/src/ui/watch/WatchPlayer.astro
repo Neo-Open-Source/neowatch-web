@@ -50,7 +50,7 @@ const { player } = Astro.props;
       >
         <p class="max-w-[34rem] text-ui leading-[1.5] text-white/70">
           {text.tos.gateNotice}{" "}
-          <a class="text-accent hover:underline" href="/terms">
+          <a class="text-accent-text hover:underline" href="/terms">
             {text.tos.gateLink}
           </a>.
         </p>
@@ -60,6 +60,5 @@ const { player } = Astro.props;
       </div>
     )
   }
-  <slot />
   <WatchControls />
 </section>

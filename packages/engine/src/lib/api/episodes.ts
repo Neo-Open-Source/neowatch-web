@@ -19,9 +19,12 @@ export function toEpisodeItems(items: readonly ScheduleItem[]): EpisodeItem[] {
       poster: item.poster,
       posterOriginal: item.posterOriginal,
       kind: item.kind,
+      season: item.season,
       label:
         item.episode !== null
-          ? `${text.calendar.episode} ${item.episode}`
+          ? item.season !== null && item.season > 0
+            ? `${text.calendar.season} ${item.season} · ${text.calendar.episode} ${item.episode}`
+            : `${text.calendar.episode} ${item.episode}`
           : formatLabel(item.format, text.kinds[item.kind as keyof typeof text.kinds]),
       time: hasTime ? timeFmt.format(date) : "",
       finale: item.finale,

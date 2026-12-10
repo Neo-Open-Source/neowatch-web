@@ -10,7 +10,7 @@ const { profile } = Astro.props;
 const kinds = Object.keys(text.profile.kinds) as MediaKind[];
 const sources = Object.keys(text.profile.sources) as MediaSource[];
 const chip =
-  "rounded-sm px-2.5 py-1 text-meta text-muted transition-colors hover:bg-surface-hover hover:text-ink aria-pressed:bg-ink aria-pressed:text-bg";
+  "rounded-sm bg-surface px-2.5 py-1 text-meta text-muted transition-colors hover:bg-surface-hover hover:text-ink aria-pressed:bg-selected-control aria-pressed:font-semibold aria-pressed:text-ink";
 ---
 
 <div class="flex flex-col gap-4" data-profile-lists>

@@ -4,6 +4,7 @@ export interface MetaInput {
   site: string;
   siteName: string;
   path: string;
+  canonicalPath?: string | undefined;
   title: string;
   description: string;
   image?: string | null | undefined;
@@ -21,7 +22,8 @@ export interface MetaResult {
 
 export function buildMeta(input: MetaInput): MetaResult {
   const site = input.site.replace(/\/$/, "");
-  const canonical = `${site}/${input.path.replace(/^\//, "").replace(/\/$/, "")}`;
+  const target = input.canonicalPath ?? input.path;
+  const canonical = `${site}/${target.replace(/^\//, "").replace(/\/$/, "")}`;
   const description = `${input.description} ${text.seo.legalSuffix}`;
   const suffix = `: ${input.siteName}`;
   const title = input.title === input.siteName || input.title.endsWith(suffix)
@@ -36,19 +38,19 @@ export function buildMeta(input: MetaInput): MetaResult {
     "og:locale": "ru_RU",
     "twitter:card": input.image ? "summary_large_image" : "summary",
   };
-  const image = input.image
-    ? input.image.startsWith("http")
-      ? input.image
-      : `${site}${input.image}`
-    : `${site}/og.png`;
-  og["og:image"] = image;
-  og["twitter:image"] = image;
+  // A stock preview image made every link look the same, so a page without its
+  // own artwork simply has no og:image.
+  if (input.image !== null && input.image !== undefined && input.image !== "") {
+    const image = input.image.startsWith("http") ? input.image : `${site}${input.image}`;
+    og["og:image"] = image;
+    og["twitter:image"] = image;
+  }
 
   return {
     title,
     description,
     canonical,
-    robots: input.noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large",
+    robots: input.noindex ? "noindex, follow" : "index, follow, max-image-preview:large",
     og,
   };
 }

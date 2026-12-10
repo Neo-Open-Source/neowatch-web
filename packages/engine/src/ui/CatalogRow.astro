@@ -1,5 +1,4 @@
 ---
-import { Icon } from "astro-icon/components";
 import type { PosterItem } from "../lib/poster-item";
 import { mediaUrl } from "../lib/media-url";
 import { imageSrc } from "../lib/image";
@@ -24,7 +23,7 @@ const meta = [
 ---
 
 <li class="flex gap-3 px-0 py-3 desk:gap-4 desk:px-1 desk:py-4" data-key={card.key} data-kind={card.kind} data-title={card.title}>
-  <a class="relative block w-[88px] shrink-0 overflow-hidden rounded-sm bg-skeleton desk:w-[150px] desk:rounded-poster" href={href}>
+  <a class="relative block w-[88px] shrink-0 overflow-hidden rounded-sm bg-skeleton desk:w-[150px] desk:rounded-poster" href={href} data-astro-prefetch="viewport">
     {
       card.poster ? (
         <img
@@ -49,15 +48,14 @@ const meta = [
   </a>
 
   <div class="flex min-w-0 flex-1 flex-col">
-    <a class="text-ui font-medium text-ink transition-colors hover:text-accent-strong" href={href} data-card-title>
+    <a class="text-ui font-medium text-ink transition-colors hover:text-accent-strong" href={href} data-card-title data-astro-prefetch="viewport">
       {card.title}
     </a>
     {meta && <p class="mt-1 truncate text-caption text-faint">{meta}</p>}
     {rating && (
-      <p class="mt-2 inline-flex items-center gap-1 text-meta font-semibold text-ink">
-        <Icon name="star-bold" width="13" height="13" class="text-accent" />
+      <span class="mt-2 inline-flex w-fit select-none items-center rounded-[5px] bg-black/65 px-[7px] py-[3px] text-meta leading-[1.25] font-medium text-white">
         {rating}
-      </p>
+      </span>
     )}
     {card.description && (
       <p class="mt-2 line-clamp-3 text-meta leading-relaxed text-muted">{card.description}</p>

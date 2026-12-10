@@ -7,6 +7,11 @@ import type { SearchResultPage } from "../lib/search/types";
 trackViewport();
 
 bindEach<HTMLElement>("[data-search-overlay]", (_overlay, signal) => {
+  if (_overlay.dataset.searchBound === "1") return undefined;
+  _overlay.dataset.searchBound = "1";
+  signal.addEventListener("abort", () => {
+    delete _overlay.dataset.searchBound;
+  });
   const overlay = createSearchOverlay(async ({ q, page, filters }) => {
     const { data, error } = await actions.catalog.search({ q, page, filters });
     if (error || !data) throw new Error("search failed");

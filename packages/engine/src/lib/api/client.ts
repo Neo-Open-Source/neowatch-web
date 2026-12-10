@@ -1,5 +1,6 @@
-import { type MemoryCache, sharedCache } from "../http/cache";
+import { DedupeScope, type MemoryCache, sharedCache } from "../http/cache";
 import { fetchWithRetry } from "../http/fetch";
+import { apiService } from "./service";
 
 export class ApiError extends Error {
   constructor(
@@ -36,11 +37,17 @@ export function query(params: Record<string, QueryValue | readonly string[]>): s
 }
 
 export class ApiClient {
+  readonly #fetcher: { fetch(input: string, init?: RequestInit): Promise<Response> } | null;
+  readonly #scope = new DedupeScope();
+  #serviceDown = false;
+
   constructor(
     readonly origin: string,
     private readonly bearer: string | null,
     private readonly cache: MemoryCache = sharedCache(),
-  ) {}
+  ) {
+    this.#fetcher = apiService();
+  }
 
   async get<T>(path: string, options: { ttlMs?: number } = {}): Promise<T> {
     const ttlMs = options.ttlMs ?? 0;
@@ -49,8 +56,8 @@ export class ApiClient {
       const hit = this.cache.get<T>(key);
       if (hit !== undefined) return hit;
     }
-    return this.cache.dedupe(key, async () => {
-      const response = await fetchWithRetry(`${this.origin}${path}`, {
+    return this.#scope.dedupe(key, async () => {
+      const response = await this.send(`${this.origin}${path}`, {
         headers: this.headers(),
         cache: "no-store",
       });
@@ -73,13 +80,32 @@ export class ApiClient {
   }
 
   private async request<T>(method: string, path: string, body: unknown | null): Promise<T> {
-    const response = await fetchWithRetry(`${this.origin}${path}`, {
+    const response = await this.send(`${this.origin}${path}`, {
       method,
       headers: this.headers(method !== "DELETE"),
       body: body === null ? null : JSON.stringify(body),
       cache: "no-store",
     });
     return this.unwrap<T>(response);
+  }
+
+  /**
+   * Calls the API worker through its service binding. A binding that fails or is
+   * missing (local dev, deleted binding) falls back to the public host instead of
+   * leaving the page empty.
+   */
+  private async send(url: string, init: RequestInit): Promise<Response> {
+    if (this.#fetcher !== null && !this.#serviceDown) {
+      try {
+        const response = await fetchWithRetry(url, init, { fetcher: this.#fetcher });
+        if (response.status < 500) return response;
+        this.#serviceDown = true;
+        await response.body?.cancel();
+      } catch {
+        this.#serviceDown = true;
+      }
+    }
+    return fetchWithRetry(url, init);
   }
 
   private headers(withBody = false): Record<string, string> {

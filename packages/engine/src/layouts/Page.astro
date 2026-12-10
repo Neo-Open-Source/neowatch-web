@@ -22,10 +22,11 @@ interface Props {
   jsonLd?: Record<string, unknown>[];
   toTop?: boolean;
   bleed?: boolean;
+  grow?: boolean;
   navActive?: string | undefined;
 }
 
-const { meta, module, build = "", jsonLd = [], toTop = true, bleed = false, navActive } = Astro.props;
+const { meta, module, build = "", jsonLd = [], toTop = true, bleed = false, grow = true, navActive } = Astro.props;
 const storedTheme = Astro.cookies.get("nw_theme")?.value;
 const theme = storedTheme === "light" || storedTheme === "dark" ? storedTheme : undefined;
 const { light: lightAccent } = module.accent;
@@ -90,7 +91,8 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
     <main id="main" class="app-main flex flex-1 flex-col">
       <div
         class:list={[
-          "mx-auto w-full grow",
+          "mx-auto w-full",
+          grow && "grow",
           bleed ? "max-desk:p-0 desk:max-w-6xl desk:px-4 desk:py-3" : "max-w-6xl px-4 py-3",
         ]}
       >

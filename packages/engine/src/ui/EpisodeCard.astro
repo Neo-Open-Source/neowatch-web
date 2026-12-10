@@ -32,7 +32,7 @@ const { episode } = Astro.props;
       {
         episode.finale && (
           <span
-            class="absolute top-1 left-1 rounded-sm bg-accent px-1 py-0.5 text-micro font-semibold whitespace-nowrap text-on-accent desk:top-1.5 desk:left-1.5 desk:px-1.5 desk:text-caption"
+            class="absolute top-1 left-1 rounded-[4px] bg-finale/15 px-[5px] py-[2px] text-meta font-medium whitespace-nowrap text-finale select-none desk:top-1.5 desk:left-1.5"
             title={text.calendar.seasonFinale}
           >
             {text.calendar.finale}
@@ -42,7 +42,7 @@ const { episode } = Astro.props;
       {
         episode.time && (
           <span
-            class="absolute bottom-1 left-1 rounded-sm bg-overlay px-1 py-0.5 text-micro font-medium whitespace-nowrap text-on-overlay desk:bottom-1.5 desk:left-1.5 desk:px-1.5 desk:text-caption"
+            class="absolute bottom-1 left-1 rounded-[5px] bg-overlay px-[7px] py-[3px] text-caption leading-[1.25] font-medium whitespace-nowrap text-on-overlay select-none desk:bottom-1.5 desk:left-1.5"
             title={`${text.calendar.releaseTime} ${episode.time}`}
           >
             <span class="max-desk:hidden">{text.calendar.releaseTime} </span>

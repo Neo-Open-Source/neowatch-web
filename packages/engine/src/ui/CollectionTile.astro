@@ -12,17 +12,17 @@ const { collection } = Astro.props;
 {
   collection ? (
     <a
-      class="flex flex-col overflow-hidden rounded-md bg-elevated px-3 pt-3 pb-2.5 transition-colors hover:bg-surface-hover desk:bg-bg desk:px-4 desk:pt-4 desk:pb-3"
+      class="flex flex-col overflow-hidden rounded-md bg-elevated px-3 pt-2.5 pb-2 transition-colors hover:bg-surface-hover desk:bg-bg desk:px-3 desk:pt-3 desk:pb-2.5"
       href={`/collections/${collection.slug}`}
     >
-      <span class="line-clamp-2 min-h-[36px] text-center text-meta leading-[1.25] font-semibold desk:min-h-[40px] desk:text-subtitle desk:leading-[1.3]">
+      <span class="line-clamp-2 min-h-[34px] text-center text-meta leading-[1.25] font-semibold desk:min-h-[38px] desk:text-ui desk:leading-[1.3]">
         {collection.title}
       </span>
-      <span class="mt-2 flex h-12 items-end justify-center desk:h-14">
+      <span class="mt-1.5 flex h-11 items-end justify-center desk:h-[3.25rem]">
         {collection.covers.slice(0, 3).map((cover, index) => (
           <img
             class:list={[
-              "h-12 w-9 rounded-sm border border-line bg-elevated object-cover desk:h-14 desk:w-11",
+              "h-11 w-8 rounded-sm border border-line bg-elevated object-cover desk:h-[3.25rem] desk:w-10",
               index === 0 && "-mr-4 -rotate-6 desk:-mr-5",
               index === 1 && "z-10",
               index === 2 && "-ml-4 rotate-6 desk:-ml-5",
@@ -38,13 +38,13 @@ const { collection } = Astro.props;
       </span>
     </a>
   ) : (
-    <div class="flex flex-col overflow-hidden rounded-md bg-elevated px-3 pt-3 pb-2.5 desk:bg-bg desk:px-4 desk:pt-4 desk:pb-3" aria-hidden="true">
+    <div class="flex flex-col overflow-hidden rounded-md bg-elevated px-3 pt-2.5 pb-2 desk:bg-bg desk:px-3 desk:pt-3 desk:pb-2.5" aria-hidden="true">
       <span class="mx-auto h-3.5 w-4/5 animate-pulse rounded-sm bg-skeleton-strong desk:h-4" />
       <span class="mx-auto mt-2 h-3 w-1/3 animate-pulse rounded-sm bg-skeleton-strong desk:h-3.5" />
-      <span class="mt-2 flex h-12 items-end justify-center desk:h-14">
-        <span class="-mr-4 h-12 w-9 rotate-[-6deg] animate-pulse rounded-sm border border-line-strong bg-skeleton-strong desk:-mr-5 desk:h-14 desk:w-11" />
-        <span class="z-10 h-12 w-9 animate-pulse rounded-sm border border-line-strong bg-skeleton-strong desk:h-14 desk:w-11" />
-        <span class="-ml-4 h-12 w-9 rotate-[6deg] animate-pulse rounded-sm border border-line-strong bg-skeleton-strong desk:-ml-5 desk:h-14 desk:w-11" />
+      <span class="mt-1.5 flex h-11 items-end justify-center desk:h-[3.25rem]">
+        <span class="-mr-4 h-11 w-8 rotate-[-6deg] animate-pulse rounded-sm border border-line-strong bg-skeleton-strong desk:-mr-5 desk:h-[3.25rem] desk:w-10" />
+        <span class="z-10 h-11 w-8 animate-pulse rounded-sm border border-line-strong bg-skeleton-strong desk:h-[3.25rem] desk:w-10" />
+        <span class="-ml-4 h-11 w-8 rotate-[6deg] animate-pulse rounded-sm border border-line-strong bg-skeleton-strong desk:-ml-5 desk:h-[3.25rem] desk:w-10" />
       </span>
     </div>
   )

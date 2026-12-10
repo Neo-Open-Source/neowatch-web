@@ -6,6 +6,7 @@ import { buildId } from "@neowatch/engine/lib/config";
 import { requestContext } from "@neowatch/engine/lib/context";
 import { buildMeta } from "@neowatch/engine/lib/seo/head";
 import { text } from "@neowatch/engine/lib/text";
+import { imageSrc } from "@neowatch/engine/lib/image";
 import { loadEpisodeWindow, loadWatchPage } from "@neowatch/engine/lib/watch/page";
 import { VOICE_KEY } from "@neowatch/engine/lib/watch/voice";
 import { module } from "@neowatch/module";
@@ -33,8 +34,11 @@ const meta = buildMeta({
   site,
   siteName: module.brand,
   path: `/watch/${slug}`,
+  canonicalPath: `/${slug}`,
   title: page?.title ?? module.title,
-  description: module.description,
+  description: page?.description || module.description,
+  image: imageSrc(page?.banner, "full"),
+  noindex: true,
 });
 ---
 

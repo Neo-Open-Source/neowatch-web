@@ -26,11 +26,12 @@ const isActive = (href: string): boolean => {
 
 <header class="app-header sticky top-0 z-header bg-header" data-app-header>
   <div class="mx-auto flex h-[var(--nw-header-height)] w-full max-w-6xl items-center gap-3 px-2 pe-0 sm:px-4">
-    <div class="max-desk:hidden">
-      <SiteSwitcher current={module.id === "anime" ? "neoani" : "neowatch"} />
+    <a class="flex h-[var(--nw-header-height)] shrink-0 items-center text-heading font-bold text-ink" href="/" aria-label={text.nav.home}>
+      {module.title}
+    </a>
+    <div class="hidden shrink-0 desk:block">
+      <SiteSwitcher current={module.id === "anime" ? "neoani" : "neowatch"} compact />
     </div>
-
-    <a class="hidden text-heading font-bold max-desk:block" href="/" aria-label={text.nav.home}>{module.title}</a>
 
     <nav class="ms-auto hidden desk:block" aria-label={module.title}>
       <ul class="flex items-center gap-1">
@@ -41,10 +42,11 @@ const isActive = (href: string): boolean => {
                 class:list={[
                   "flex h-[var(--nw-header-height)] items-center gap-2 px-2 text-ui whitespace-nowrap transition-colors lg:px-3",
                   isActive(link.href)
-                    ? "font-semibold text-accent"
+                    ? "font-semibold text-accent-text"
                     : "font-medium text-muted hover:text-ink",
                 ]}
                 href={link.href}
+                data-astro-prefetch="viewport"
                 aria-current={isActive(link.href) ? "page" : undefined}
               >
                 {link.icon && <Icon name={link.icon} width="17" height="17" class="hidden lg:block" />}

@@ -40,7 +40,7 @@ const disabled = [
 
     <div class="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto p-2">
       <div
-        class="flex h-10 items-center gap-2.5 rounded-sm px-2.5 text-ui text-ink"
+        class="flex h-11 items-center gap-2.5 rounded-sm px-2.5 text-ui text-ink"
         data-theme-row
         data-label={text.theme.label}
         data-system={text.theme.system}
@@ -50,14 +50,14 @@ const disabled = [
         <Icon name="contrast-bold" width="16" height="16" class="shrink-0 text-muted" />
         <span class="min-w-0 flex-1 truncate" data-theme-label>{text.theme.label}</span>
         <button
-          class="group/switch relative ml-auto h-6 w-11 shrink-0 rounded-full bg-line-strong transition-colors aria-pressed:bg-accent data-[mode=system]:bg-accent"
+          class="group/switch relative ml-auto h-8 w-[52px] shrink-0 rounded-full bg-line-strong transition-colors aria-pressed:bg-accent data-[mode=system]:bg-accent"
           type="button"
           aria-label={text.theme.label}
           aria-pressed="false"
           data-mode="system"
           data-theme-switch
         >
-          <span class="absolute top-1 left-1 size-4 rounded-full bg-white transition-transform duration-150 group-data-[mode=system]/switch:translate-x-2.5 group-aria-pressed/switch:translate-x-5"></span>
+          <span class="absolute top-1 left-1 size-6 rounded-full bg-white transition-transform duration-150 group-data-[mode=system]/switch:translate-x-2.5 group-aria-pressed/switch:translate-x-5"></span>
         </button>
       </div>
 

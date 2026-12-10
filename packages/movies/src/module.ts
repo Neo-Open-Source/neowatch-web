@@ -8,9 +8,9 @@ export const module: ModuleConfig = {
   description: "Фильмы и сериалы: что смотрят сейчас, новые релизы и подборки.",
   searchPlaceholder: "Найти фильм или сериал",
   accent: {
-    base: "#5b8dff",
+    base: "#3d7beb",
     strong: "#7ba3ff",
-    on: "#0a1020",
+    on: "#ffffff",
     textDark: "#8fb2ff",
     textLight: "#2f55b8",
     light: { base: "#3f6fd8", strong: "#2f55b8", on: "#ffffff" },
@@ -24,7 +24,7 @@ export const module: ModuleConfig = {
   ],
   home: [
     { type: "updates", title: "Обновления", href: "/catalog?sort=created_at", limit: 18 },
-    { type: "popular", title: "Популярное сейчас", href: "/catalog?sort=popular", limit: 18 },
+    { type: "popular", title: "Популярное сейчас", href: "/catalog?sort=popular", limit: 6 },
   ],
   features: {
     account: false,

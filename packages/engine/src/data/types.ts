@@ -52,6 +52,7 @@ export interface EpisodeItem {
   poster: string | null;
   posterOriginal?: string | null | undefined;
   kind: CatalogKind;
+  season: number | null;
   label: string;
   time: string;
   finale: boolean;

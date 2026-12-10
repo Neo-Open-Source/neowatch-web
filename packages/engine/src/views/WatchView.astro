@@ -20,22 +20,22 @@ const { title, meta, rating, votes, poster, slug, season, seasons, episode, prov
   data-watch-playing-episode={episode ?? undefined}
 >
   <div class="fixed inset-0 z-menu bg-scrim" data-watch-scrim></div>
-  <WatchHeader title={title} meta={meta} rating={rating} votes={votes} poster={poster} slug={slug} />
+  <WatchHeader title={title} meta={meta} rating={rating} votes={votes} poster={poster} slug={slug}>
+    <WatchEpisodeNav
+      slug={slug}
+      season={season}
+      episode={episode}
+      episodes={episodeNumbers}
+      variant="header"
+    />
+  </WatchHeader>
 
   <div
     class="relative grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px] lg:data-[panel=hidden]:grid-cols-[minmax(0,1fr)_0px] xl:data-[panel=hidden]:grid-cols-[minmax(0,1fr)_0px] lg:transition-[grid-template-columns] lg:duration-[var(--nw-duration-base)] lg:ease-[var(--nw-ease)]"
     data-watch-body
     data-panel="shown"
   >
-    <WatchPlayer player={initialPlayer}>
-      <WatchEpisodeNav
-        slug={slug}
-        season={season}
-        episode={episode}
-        episodes={episodeNumbers}
-        variant="overlay"
-      />
-    </WatchPlayer>
+    <WatchPlayer player={initialPlayer} />
     <WatchSources providers={providers} tracks={tracks} />
   </div>
 

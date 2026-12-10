@@ -9,6 +9,8 @@ import { buildMeta } from "@neowatch/engine/lib/seo/head";
 import { text } from "@neowatch/engine/lib/text";
 import { module } from "@neowatch/module";
 
+export const prerender = false;
+
 const { site, api } = await requestContext(Astro);
 const feedSite = module.id === "anime" ? "neoani" : "neowatch";
 const episodes = toEpisodeItems(await safeApi(api.catalog.schedule(30, feedSite), []));

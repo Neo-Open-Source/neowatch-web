@@ -9,6 +9,8 @@ import { features } from "@neowatch/engine/lib/features";
 import { text } from "@neowatch/engine/lib/text";
 import { module } from "@neowatch/module";
 
+export const prerender = false;
+
 if (!features.settings) return Astro.redirect("/");
 
 const session = await resolveSession(Astro.cookies, createApi());

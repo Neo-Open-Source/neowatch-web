@@ -164,14 +164,6 @@
   pointer-events: auto;
 }
 
-[data-search-filters]:has([data-filters-genres][data-state="open"]) [data-filters-title] {
-  display: none;
-}
-
-[data-search-filters]:has([data-filters-genres][data-state="open"]) [data-filters-door-title] {
-  display: flex;
-}
-
 [data-search-filters] [data-filters-genres] > header {
   display: none;
 }
@@ -296,8 +288,23 @@
   .mobile-nav {
     display: block;
   }
+}
 
+.to-top {
+  right: 0.75rem;
+  bottom: 0.75rem;
+}
+
+@media (min-width: 1024px) {
   .to-top {
-    bottom: calc(var(--nw-nav-height) + 2rem + var(--nw-safe-bottom));
+    right: max(0.75rem, calc((100vw - 72rem) / 2 - 6.5rem));
+  }
+}
+
+@media (max-width: 559px) {
+  /* Phones scroll the inner .app-main, and the fixed button only covered
+     content; the gesture and the header do the job there. */
+  .to-top {
+    display: none;
   }
 }

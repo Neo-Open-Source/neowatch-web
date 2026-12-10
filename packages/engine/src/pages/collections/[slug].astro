@@ -1,6 +1,7 @@
 ---
 import Page from "@neowatch/engine/layouts/Page.astro";
 import CollectionDetailView from "@neowatch/engine/views/CollectionDetailView.astro";
+import NotFound from "@neowatch/engine/ui/NotFound.astro";
 import { loadCollectionPage } from "@neowatch/engine/lib/collections/page";
 import { buildId } from "@neowatch/engine/lib/config";
 import { requestContext } from "@neowatch/engine/lib/context";
@@ -11,8 +12,16 @@ export const prerender = false;
 const { site, api } = await requestContext(Astro);
 const slug = Astro.params.slug ?? "";
 const view = await loadCollectionPage(api, slug, site);
+
+if (!view.found) Astro.response.status = 404;
 ---
 
 <Page meta={view.meta} module={module} build={buildId()} bleed>
-  <CollectionDetailView slug={view.label} description={view.description} cards={view.cards} />
+  {
+    view.found ? (
+      <CollectionDetailView slug={view.label} description={view.description} cards={view.cards} />
+    ) : (
+      <NotFound />
+    )
+  }
 </Page>

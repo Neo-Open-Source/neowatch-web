@@ -1,4 +1,5 @@
 import { clearHistory, clearRecent, readHistory, readRecent, removeHistory, removeRecent, type RecentItem } from "./history";
+import { proxiedImageUrl } from "../image-path";
 import { mediaHref, type Site } from "./site";
 import { searchSources, type SearchSource } from "./sources";
 import { formatLabel, text } from "../text";
@@ -29,9 +30,9 @@ export interface OverlayRefs {
 
 function imageUrl(url: string | null | undefined, refs: OverlayRefs): string | undefined {
   if (url === null || url === undefined || url === "") return undefined;
-  return url.startsWith("/image/") && refs.apiOrigin !== ""
-    ? `${refs.apiOrigin}${url}`
-    : url;
+  const proxied = proxiedImageUrl(url, "card");
+  if (proxied !== null) return proxied;
+  return url.startsWith("/image/") && refs.apiOrigin !== "" ? `${refs.apiOrigin}${url}` : url;
 }
 
 export function collectRefs(): OverlayRefs | null {
@@ -154,9 +155,10 @@ function recentSection(
     node.querySelector("[data-recent-title]")?.replaceChildren(item.title);
     const image = node.querySelector("img");
     const src = imageUrl(item.poster, refs);
+    const fallback = imageUrl(item.posterOriginal, refs);
     if (image && src) {
       image.src = src;
-      if (item.posterOriginal) image.dataset.fallback = item.posterOriginal;
+      if (fallback) image.dataset.fallback = fallback;
     } else image?.remove();
     node.querySelector("[data-recent-remove]")?.addEventListener("click", () => {
       removeRecent(item.key);
@@ -218,9 +220,10 @@ export function resultRow(refs: OverlayRefs, item: SearchItem): HTMLAnchorElemen
 
   const image = row.querySelector("img");
   const src = imageUrl(item.poster, refs);
+  const fallback = imageUrl(item.posterOriginal, refs);
   if (image && src) {
     image.src = src;
-    if (item.posterOriginal) image.dataset.fallback = item.posterOriginal;
+    if (fallback) image.dataset.fallback = fallback;
   } else image?.remove();
   return row;
 }

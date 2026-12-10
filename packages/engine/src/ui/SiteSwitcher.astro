@@ -6,9 +6,10 @@ import { text } from "../lib/text";
 
 interface Props {
   current: Site;
+  compact?: boolean;
 }
 
-const { current } = Astro.props;
+const { current, compact = false } = Astro.props;
 const sites = siteLinks(siteOrigins(), current);
 const active = sites.find((site) => site.id === current);
 if (active === undefined) throw new Error("SiteSwitcher: current site is not configured");
@@ -16,7 +17,10 @@ if (active === undefined) throw new Error("SiteSwitcher: current site is not con
 
 <div class="relative shrink-0" data-site-switcher>
   <button
-    class="inline-flex h-[var(--nw-header-height)] items-center gap-1.5 px-1.5 text-muted transition-colors hover:text-ink"
+    class:list={[
+      "inline-flex h-[var(--nw-header-height)] items-center gap-1.5 text-muted transition-colors hover:text-ink",
+      compact ? "px-1" : "px-1.5",
+    ]}
     type="button"
     data-site-trigger
     aria-haspopup="menu"
@@ -24,7 +28,7 @@ if (active === undefined) throw new Error("SiteSwitcher: current site is not con
     aria-label={`${text.sites.switch}: ${active.title}`}
   >
     <slot name="mark" />
-    <span class="text-ui font-semibold">{active.title}</span>
+    {!compact && <span class="text-ui font-semibold">{active.title}</span>}
     <Icon
       name="alt-arrow-down-linear"
       width="11"

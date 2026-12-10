@@ -9,6 +9,7 @@ import { toDetailData } from "@neowatch/engine/lib/detail/data";
 import { mediaId } from "@neowatch/engine/lib/media-url";
 import { buildMeta } from "@neowatch/engine/lib/seo/head";
 import { text } from "@neowatch/engine/lib/text";
+import { imageSrc } from "@neowatch/engine/lib/image";
 import { module } from "@neowatch/module";
 
 export const prerender = false;
@@ -30,13 +31,13 @@ const meta = buildMeta({
   site,
   siteName: module.brand,
   path: `/${slug}`,
-  title: payload === null ? text.notFound.title : `${payload.title} | ${module.title}`,
+  title: payload === null ? text.notFound.title : payload.title,
   description: payload?.description ?? module.description,
-  image: payload?.banner ?? undefined,
+  image: imageSrc(payload?.banner, "full"),
 });
 ---
 
-<Page meta={meta} module={module} build={buildId()} toTop={false} navActive={detail ? "/catalog" : undefined}>
+<Page meta={meta} module={module} build={buildId()} toTop={false} grow={false} navActive={detail ? "/catalog" : undefined}>
   {
     detail ? (
       <DetailView {...detail} slug={slug} section={Astro.url.searchParams.get("section")} />

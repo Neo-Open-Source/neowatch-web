@@ -133,9 +133,19 @@ export function createSearchOverlay(
     if (isOpen()) return;
     document.dispatchEvent(new Event("nw:close-menus"));
     resetState();
-    lockScroll();
     refs.overlay.hidden = false;
-    refs.field.focus();
+    // iOS drops the keyboard when the scroll lock changes the document box, so
+    // focus first, lock afterwards; the frame retry covers focus stolen during
+    // the panel's entrance animation.
+    const focus = (): void => {
+      if (!isOpen()) return;
+      refs.field.focus({ preventScroll: true });
+    };
+    focus();
+    requestAnimationFrame(() => {
+      focus();
+      lockScroll();
+    });
   }
 
   function close(): void {

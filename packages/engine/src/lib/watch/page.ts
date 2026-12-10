@@ -26,6 +26,8 @@ export type EpisodeWindow = {
 export type WatchPage = {
   slug: string;
   title: string;
+  description: string;
+  banner: string | undefined;
   meta: string;
   rating: number;
   votes: string;
@@ -76,17 +78,22 @@ export async function loadWatchPage(
       : Math.min(Math.max(requested, firstEpisode), lastEpisode);
   const episodePlayers =
     episode === null ? [] : seasonPlayers.filter((player) => player.episode === episode);
+  // Voice tracks without a season (Amedia, TVShows) are the other translations
+  // of the same title. They must stay in the list even when the current episode
+  // has its own players, otherwise the panel silently loses them.
   const selected =
     episode === null && numbered
       ? []
-      : episodePlayers.length > 0
-        ? episodePlayers
-        : seasonPlayers;
+      : [...episodePlayers, ...seasonPlayers.filter((player) => player.season === null)];
   const { providers, tracks, initialPlayer } = groupTracks(selected, preferredVoice);
 
   const played = media.episodes.length > 0 ? media.episodes : collectEpisodes(seasonPlayers);
   const episodeNumbers =
-    played.length > 0 ? played : media.kind === "movie" ? [] : FALLBACK_EPISODES;
+    played.length > 0
+      ? played
+      : media.kind === "movie" || media.format === "MOVIE"
+        ? []
+        : FALLBACK_EPISODES;
   const start = windowStart(
     episodeNumbers.length,
     episode === null ? -1 : episodeNumbers.indexOf(episode),
@@ -103,6 +110,8 @@ export async function loadWatchPage(
   return {
     slug,
     title: media.title,
+    description: media.description ?? "",
+    banner: media.banner ?? media.poster ?? undefined,
     meta: metaLine(media),
     rating: media.rating ?? 0,
     votes: new Intl.NumberFormat("ru-RU").format(media.votes ?? 0),
@@ -215,6 +224,7 @@ function groupTracks(
   for (const player of players) {
     const providerId = (player.provider || "YummyTV").replace(PROVIDER_PREFIX, "");
     const label = trackLabel(player.translation, providerId);
+    if (label === "Озвучка" && isDuplicateDefaultVoice(players, player)) continue;
     const kind = SUBTITLE.test(label) ? "subtitle" : "voice";
     const key = `${kind}:${label.toLocaleLowerCase("ru")}`;
     const track = trackMap.get(key) ?? { id: `t${trackMap.size + 1}`, label, kind, players: {} };
@@ -244,6 +254,35 @@ function groupTracks(
     initialPlayer:
       first?.players[providerList[0]?.id ?? ""] ?? Object.values(first?.players ?? {})[0] ?? null,
   };
+}
+
+// Alloha labels its default iframe "Озвучка"; the named track for the same
+// episode is that very voice with a translation id, so showing both is a lie.
+function isDuplicateDefaultVoice(
+  players: readonly MediaDetail["players"][number][],
+  current: MediaDetail["players"][number],
+): boolean {
+  const base = bareUrl(current.url);
+  return players.some(
+    (player) =>
+      player !== current &&
+      player.provider === current.provider &&
+      player.season === current.season &&
+      player.episode === current.episode &&
+      player.translation !== "" &&
+      player.translation !== "Озвучка" &&
+      bareUrl(player.url) === base,
+  );
+}
+
+function bareUrl(url: string): string {
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.delete("translation");
+    return parsed.toString();
+  } catch {
+    return url;
+  }
 }
 
 function trackLabel(translation: string, providerId: string): string {

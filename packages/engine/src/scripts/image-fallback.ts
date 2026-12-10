@@ -1,3 +1,5 @@
+import { proxiedImageUrl } from "../lib/image-path";
+
 document.addEventListener(
   "error",
   (event) => {
@@ -8,7 +10,7 @@ document.addEventListener(
       return;
     }
     target.dataset.fallbackApplied = "true";
-    target.src = fallback;
+    target.src = proxiedImageUrl(fallback, "full") ?? fallback;
   },
   true,
 );

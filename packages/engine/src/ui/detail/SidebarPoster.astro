@@ -27,5 +27,5 @@ const { title, poster, posterOriginal, rating } = Astro.props;
       <div class="aspect-[5/7] w-full" />
     )
   }
-  {rating > 0 && <span class="absolute top-1.5 left-1.5"><RatingBadge rating={rating} /></span>}
+  {rating > 0 && <span class="absolute top-1.5 left-1.5"><RatingBadge rating={rating} solid /></span>}
 </figure>

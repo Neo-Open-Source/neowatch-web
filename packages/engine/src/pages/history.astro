@@ -7,6 +7,8 @@ import { buildMeta } from "@neowatch/engine/lib/seo/head";
 import { text } from "@neowatch/engine/lib/text";
 import { module } from "@neowatch/module";
 
+export const prerender = false;
+
 const { site } = await requestContext(Astro);
 const meta = buildMeta({
   site,

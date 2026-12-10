@@ -40,6 +40,7 @@ const { title, meta, rating, votes, poster, slug } = Astro.props;
     <p class="mt-0.5 truncate text-meta text-muted">{meta}</p>
   </div>
   <div class="flex shrink-0 items-center gap-2">
+    <slot />
     <RatingBadge rating={rating} />
     <span class="hidden text-meta text-muted sm:inline">{votes}</span>
   </div>

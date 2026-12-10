@@ -28,6 +28,7 @@ const items = [
           <a
             class:list={[itemClass, active && "mobile-nav__item--active"]}
             href={item.href}
+            data-astro-prefetch="viewport"
             data-nav-item={item.href}
             aria-current={active ? "page" : undefined}
             aria-label={item.label}

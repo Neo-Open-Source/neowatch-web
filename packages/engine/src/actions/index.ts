@@ -1,6 +1,5 @@
 import { defineAction } from "astro:actions";
 import { z } from "astro/zod";
-import { module } from "@neowatch/module";
 import { createApi } from "../lib/api";
 import { resolveSession } from "../lib/auth/session";
 import { features } from "../lib/features";
@@ -83,10 +82,7 @@ export const server = {
       handler: async (input) => {
         const api = createApi();
         const page = input.page ?? 1;
-        const result = await api.catalog.search(input.q, page, {
-          ...input.filters,
-          site: module.id === "anime" ? "neoani" : "neowatch",
-        });
+        const result = await api.catalog.search(input.q, page, input.filters ?? {});
         return {
           page: result.page,
           hasMore: result.hasMore,

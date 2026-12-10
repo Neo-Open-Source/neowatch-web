@@ -129,7 +129,7 @@ const trigger =
         </span>
         <span class="flex min-w-0 flex-1 flex-col gap-1">
           <span class="truncate text-heading font-semibold" data-result-title />
-          <span class="truncate text-meta text-faint" data-result-meta />
+          <span class="truncate text-meta text-muted" data-result-meta />
         </span>
       </a>
     </template>
@@ -185,7 +185,15 @@ const trigger =
     <header
       class="flex h-11 shrink-0 items-center gap-2 border-b border-line px-3 max-desk:h-auto max-desk:min-h-[calc(2.75rem+env(safe-area-inset-top))] max-desk:pt-[env(safe-area-inset-top)]"
     >
-      <span class="flex-1 text-ui font-semibold">{text.filters.filter}</span>
+      <button
+        class="hidden size-8 place-items-center rounded-sm text-muted transition-colors hover:text-ink data-[visible=true]:grid"
+        type="button"
+        data-filters-back-drawer
+        aria-label={text.filters.back}
+      >
+        <Icon name="arrow-left-linear" width="20" height="20" />
+      </button>
+      <span class="flex-1 text-ui font-semibold" data-filters-title>{text.filters.filter}</span>
       <button
         class="grid size-8 place-items-center rounded-sm text-muted transition-colors hover:text-ink"
         type="button"

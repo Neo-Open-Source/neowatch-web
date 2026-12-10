@@ -7,6 +7,8 @@
   --color-footer-bottom: var(--nw-footer-bottom);
   --color-surface: var(--nw-surface);
   --color-surface-hover: var(--nw-surface-hover);
+  --color-control: var(--nw-control);
+  --color-selected-control: var(--nw-selected-control);
   --color-panel: var(--nw-panel);
   --color-field: var(--nw-field);
   --color-line: var(--nw-border);
@@ -33,6 +35,7 @@
   --color-on-medal: var(--nw-on-medal);
   --color-rating: var(--nw-rating);
   --color-on-rating: var(--nw-on-rating);
+  --color-finale: var(--nw-finale);
   --color-status-watching: var(--nw-status-watching);
   --color-status-completed: var(--nw-status-completed);
   --color-status-planned: var(--nw-status-planned);
@@ -158,14 +161,16 @@
   --nw-footer-bottom: var(--nw-surface);
   --nw-surface: #333333;
   --nw-surface-hover: #3d3d3d;
+  --nw-control: #3c3c3c;
+  --nw-selected-control: #494949;
   --nw-panel: #333333;
   --nw-field: #2a2a2a;
   --nw-border: #3f3f3f;
   --nw-border-strong: #575757;
 
   --nw-text: #ffffff;
-  --nw-text-muted: #b8b8b8;
-  --nw-text-faint: #9a9a9a;
+  --nw-text-muted: #c6c6c6;
+  --nw-text-faint: #a8a8a8;
 
   --nw-accent: var(--nw-accent-brand, #f2603c);
   --nw-accent-strong: var(--nw-accent-brand-strong, #ff7d5c);
@@ -184,6 +189,7 @@
   --nw-on-medal: #2b2b2b;
   --nw-rating: #3cce7b;
   --nw-on-rating: #ffffff;
+  --nw-finale: #a78bfa;
   --nw-overlay: rgb(0 0 0 / 0.62);
   --nw-on-overlay: #ffffff;
   --nw-danger-soft: #f26a6e;
@@ -220,14 +226,16 @@
   --nw-footer-bottom: var(--nw-surface-hover);
   --nw-surface: #f2f2f2;
   --nw-surface-hover: #e7e7e7;
+  --nw-control: #e7e7e7;
+  --nw-selected-control: #dcdcdc;
   --nw-panel: #ffffff;
   --nw-field: #f4f4f4;
   --nw-border: #e5e5e5;
   --nw-border-strong: #c8c8c8;
 
-  --nw-text: #2e3235;
-  --nw-text-muted: #5d6265;
-  --nw-text-faint: #676b6e;
+  --nw-text: #26292c;
+  --nw-text-muted: #4e5457;
+  --nw-text-faint: #5b6165;
 
   --nw-logo-ink: var(--nw-text);
 
@@ -248,6 +256,7 @@
   --nw-on-medal: #2b2b2b;
   --nw-rating: #17803f;
   --nw-on-rating: #ffffff;
+  --nw-finale: #6b4fcf;
   --nw-overlay: rgb(255 255 255 / 0.9);
   --nw-on-overlay: #1f2326;
   --nw-danger-soft: #fbe6e7;

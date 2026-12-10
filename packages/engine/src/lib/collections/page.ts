@@ -10,6 +10,7 @@ export type CollectionView = {
   description: string;
   cards: PosterItem[];
   meta: MetaResult;
+  found: boolean;
 };
 
 export async function loadCollectionPage(
@@ -25,6 +26,7 @@ export async function loadCollectionPage(
     title: title ?? module.title,
     description: description ?? module.description,
     cards,
+    found: title !== null,
     meta: buildMeta({
       site: origin,
       siteName: module.brand,

@@ -1,4 +1,5 @@
 import { bindEach, initBindings } from "../lib/client/bind";
+import "./filters-doors";
 
 let pending: Promise<string> | null = null;
 
@@ -28,6 +29,22 @@ bindEach<HTMLElement>("[data-search-overlay]", (overlay) => {
 
   const src = drawer.dataset.filtersSrc ?? "/search-filters";
   let state: "idle" | "loading" | "ready" = body.dataset.loaded === "true" ? "ready" : "idle";
+  const titleNode = drawer.querySelector<HTMLElement>("[data-filters-title]");
+  const backButton = drawer.querySelector<HTMLButtonElement>("[data-filters-back-drawer]");
+  const defaultTitle = titleNode?.textContent ?? "";
+
+  const setDoor = (label: string | null): void => {
+    if (titleNode !== null) titleNode.textContent = label ?? defaultTitle;
+    if (backButton !== null) backButton.dataset.visible = String(label !== null);
+    drawer.dataset.door = label === null ? "" : "open";
+  };
+
+  const closeDoors = (): void => {
+    for (const panel of body.querySelectorAll<HTMLElement>("[data-filters-genres]")) {
+      panel.dataset.state = "closed";
+    }
+    setDoor(null);
+  };
 
   const fail = (): void => {
     const template = overlay.querySelector<HTMLTemplateElement>("[data-filters-error-template]");
@@ -61,6 +78,7 @@ bindEach<HTMLElement>("[data-search-overlay]", (overlay) => {
       .querySelector<HTMLButtonElement>("[data-search-filters-open]")
       ?.setAttribute("aria-expanded", String(open));
     if (open) void ensure();
+    else if (state === "ready") closeDoors();
   };
 
   const triggers = [...overlay.querySelectorAll<HTMLButtonElement>("[data-search-filters-open]")];
@@ -73,11 +91,18 @@ bindEach<HTMLElement>("[data-search-overlay]", (overlay) => {
     ?.addEventListener("click", () => setOpen(false));
 
   drawer.addEventListener("click", (event) => {
-    const back = (event.target as HTMLElement | null)?.closest("[data-filters-back-drawer]");
-    if (back === null) return;
-    for (const panel of body.querySelectorAll<HTMLElement>("[data-filters-genres]")) {
-      panel.dataset.state = "closed";
+    const target = event.target instanceof Element ? event.target : null;
+    if (target === null) return;
+    if (target.closest("[data-filters-back-drawer]") !== null) {
+      closeDoors();
+      return;
     }
+    if (target.closest("[data-filters-back], [data-genres-choose]") !== null) {
+      setDoor(null);
+      return;
+    }
+    const opener = target.closest<HTMLElement>("[data-filters-open]");
+    if (opener !== null) setDoor(opener.dataset.doorLabel ?? null);
   });
 
   overlay.addEventListener("keydown", (event) => {

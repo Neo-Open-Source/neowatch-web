@@ -4,7 +4,6 @@ type Entry = { value: unknown; expiresAt: number };
 
 export class MemoryCache {
   #entries = new Map<string, Entry>();
-  #inflight = new Map<string, Promise<unknown>>();
 
   get<T>(key: string): T | undefined {
     const hit = this.#entries.get(key);
@@ -23,6 +22,12 @@ export class MemoryCache {
     }
     this.#entries.set(key, { value, expiresAt: Date.now() + ttlMs });
   }
+}
+
+// In-flight promises must never be shared between requests: a promise created
+// in one request cannot settle in another. Each ApiClient owns its own scope.
+export class DedupeScope {
+  #inflight = new Map<string, Promise<unknown>>();
 
   async dedupe<T>(key: string, run: () => Promise<T>): Promise<T> {
     const pending = this.#inflight.get(key);

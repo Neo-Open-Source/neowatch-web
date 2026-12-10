@@ -8,9 +8,10 @@ interface Props {
   param: "genre" | "tag" | "country";
   title: string;
   door: "genres" | "tags" | "country";
+  showHeader?: boolean;
 }
 
-const { items, selected, param, title, door } = Astro.props;
+const { items, selected, param, title, door, showHeader = true } = Astro.props;
 ---
 
 <div
@@ -19,20 +20,30 @@ const { items, selected, param, title, door } = Astro.props;
   data-filters-door={door}
   data-state="closed"
 >
-  <header class="flex h-11 shrink-0 items-center gap-2 px-3">
-    <button
-      class="grid size-8 place-items-center rounded-md text-muted transition-colors hover:text-ink"
-      type="button"
-      data-filters-back
-      aria-label={text.filters.back}
-    >
-      <Icon name="arrow-left-linear" width="20" height="20" />
-    </button>
-    <span class="flex-1 text-ui font-semibold" data-genre-title>{title}</span>
-    <button class="text-meta text-faint transition-colors hover:text-ink" type="button" data-genres-clear>
-      {text.filters.resetSmall}
-    </button>
-  </header>
+  {
+    showHeader && (
+      <header class="flex h-11 shrink-0 items-center gap-2 px-3">
+        <button
+          class="grid size-8 place-items-center rounded-md text-muted transition-colors hover:text-ink"
+          type="button"
+          data-filters-back
+          aria-label={text.filters.back}
+        >
+          <Icon name="arrow-left-linear" width="20" height="20" />
+        </button>
+        <span class="flex-1 text-ui font-semibold" data-genre-title>
+          {title}
+        </span>
+        <button
+          class="text-meta text-faint transition-colors hover:text-ink"
+          type="button"
+          data-genres-clear
+        >
+          {text.filters.resetSmall}
+        </button>
+      </header>
+    )
+  }
 
   <div class="px-4 py-3">
     <label class="flex h-9 items-center gap-2 rounded-md border border-line bg-field px-2.5 text-meta text-faint focus-within:border-line-strong">

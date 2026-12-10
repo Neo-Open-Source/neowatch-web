@@ -208,6 +208,7 @@ export type ScheduleItem = {
   posterOriginal?: string | null | undefined;
   at: number;
   episode: number | null;
+  season: number | null;
   finale: boolean;
   site: Site;
 };
