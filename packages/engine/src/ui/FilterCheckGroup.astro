@@ -1,30 +1,30 @@
 ---
 interface Props {
   label: string;
-  values?: readonly { value: string; label: string }[] | undefined;
-  selected?: string | undefined;
-  param?: string | undefined;
+  param: string;
+  options: readonly { value: string; label: string }[];
+  selected: readonly string[];
 }
 
-const { label, values = [], selected = "", param = "genre" } = Astro.props;
+const { label, param, options, selected } = Astro.props;
 ---
 
-<div class="py-2.5">
-  <p class="pb-2 text-meta font-semibold text-muted">{label}</p>
-  <div class="grid grid-cols-2 gap-x-4 gap-y-2">
+<div class="py-3.5" data-filter-anchor={param}>
+  <p class="pb-2 text-ui font-semibold text-ink">{label}</p>
+  <div class="grid grid-cols-2 gap-x-4">
     {
-      values.map((item) => (
-        <label class="flex items-center gap-2 text-meta text-ink">
+      options.map((option) => (
+        <label class="-mx-1.5 flex cursor-pointer items-center gap-2.5 rounded-sm px-1.5 py-2 text-ui text-ink transition-colors hover:bg-surface-hover">
           <input
-            class="size-[16px] shrink-0 rounded-sm border-line-strong accent-accent"
+            class="size-[18px] shrink-0 rounded-sm accent-accent"
             type="checkbox"
             name={param}
-            value={item.value}
-            checked={selected === item.value}
+            value={option.value}
+            checked={selected.includes(option.value)}
             data-filter-checkbox
             data-filter-param={param}
           />
-          {item.label}
+          {option.label}
         </label>
       ))
     }

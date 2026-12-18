@@ -15,14 +15,14 @@ const { title, totalEpisodes, statuses } = Astro.props;
 ---
 
 <dialog
-  class="w-[min(94vw,760px)] rounded-md border border-line bg-elevated p-0 shadow-panel backdrop:bg-scrim-strong"
+  class="w-[min(94vw,760px)] rounded-lg bg-elevated p-0 shadow-panel backdrop:bg-scrim-strong"
   data-entry-dialog
 >
   <div class="flex max-h-[92vh] flex-col">
-    <div class="flex shrink-0 items-center gap-3 border-b border-line px-5 py-3.5">
-      <h2 class="min-w-0 flex-1 truncate text-heading font-semibold text-ink">{title}</h2>
+    <div class="flex shrink-0 items-center gap-2 px-5 pt-5 pb-2">
+      <h2 class="min-w-0 flex-1 truncate text-heading font-bold text-ink">{title}</h2>
       <button
-        class="grid size-8 shrink-0 place-items-center rounded-sm text-muted transition-colors hover:bg-surface-hover aria-pressed:text-danger"
+        class="grid size-9 shrink-0 place-items-center rounded-sm bg-field text-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:bg-surface-hover focus-visible:text-ink focus-visible:outline-none aria-pressed:text-danger"
         type="button"
         aria-label={text.card.bookmark}
         aria-pressed="false"
@@ -31,7 +31,7 @@ const { title, totalEpisodes, statuses } = Astro.props;
         <Icon name="heart-bold" width="17" height="17" />
       </button>
       <button
-        class="grid size-8 shrink-0 place-items-center rounded-sm text-muted transition-colors hover:bg-surface-hover hover:text-ink"
+        class="grid size-9 shrink-0 place-items-center rounded-sm bg-field text-muted transition-colors hover:bg-surface-hover hover:text-ink focus-visible:bg-surface-hover focus-visible:text-ink focus-visible:outline-none"
         type="button"
         data-entry-close
         aria-label={text.search.close}
@@ -67,13 +67,13 @@ const { title, totalEpisodes, statuses } = Astro.props;
       </div>
     </div>
 
-    <div class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-3 border-t border-line px-5 py-3">
+    <div class="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-3 px-5 pt-2 pb-5">
       <button
-        class="flex h-9 shrink-0 items-center gap-2 rounded-sm px-2.5 text-ui font-medium text-danger transition-colors hover:bg-danger/10"
+        class="flex h-11 shrink-0 items-center gap-2 rounded-sm px-3 text-ui font-medium text-danger transition-colors hover:bg-danger/10"
         type="button"
         data-entry-remove
       >
-        <Icon name="trash-bin-trash-bold" width="15" height="15" class="shrink-0" />
+        <Icon name="trash-bin-trash-bold" width="16" height="16" class="shrink-0" />
         {text.detail.delete}
       </button>
       <label class="ms-auto flex shrink-0 cursor-pointer items-center gap-2 text-ui text-muted">
@@ -81,11 +81,11 @@ const { title, totalEpisodes, statuses } = Astro.props;
         <span>{text.detail.private}</span>
       </label>
       <button
-        class="flex h-9 shrink-0 items-center gap-2 rounded-sm bg-ink px-5 text-ui font-semibold text-bg transition-opacity hover:opacity-90"
+        class="flex h-11 shrink-0 items-center gap-2 rounded-sm bg-accent px-6 text-ui font-semibold text-on-accent transition-opacity hover:opacity-90"
         type="button"
         data-entry-save
       >
-        <Icon name="check-bold" width="15" height="15" class="shrink-0" />
+        <Icon name="check-bold" width="16" height="16" class="shrink-0" />
         {text.detail.save}
       </button>
     </div>

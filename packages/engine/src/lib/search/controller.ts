@@ -1,4 +1,4 @@
-import { addHistory, addRecent } from "./history";
+import { addHistory, addRecent, readHistory } from "./history";
 import { lockScroll, unlockScroll } from "../client/scroll-lock";
 import { collectRefs, renderInitial, renderItems, renderState, syncSourceMore } from "./render";
 import { moveResultFocus, trapTab } from "./keyboard";
@@ -29,6 +29,7 @@ export function createSearchOverlay(
   const refs = collected;
 
   let query = "";
+  let historyIndex = -1;
   let filters: SearchFilters = {};
   let page = 1;
   let hasMore = false;
@@ -124,6 +125,7 @@ export function createSearchOverlay(
   function resetState(): void {
     refs.field.value = "";
     query = "";
+    historyIndex = -1;
     resetResults();
     if (refs.clear) refs.clear.hidden = true;
     renderInitial(refs, pickHistory);
@@ -172,9 +174,31 @@ export function createSearchOverlay(
     });
   }
 
+  function cycleHistory(direction: 1 | -1): boolean {
+    const items = readHistory();
+    if (items.length === 0) return false;
+    if (direction === 1) {
+      historyIndex = Math.min(historyIndex + 1, items.length - 1);
+      const value = items[historyIndex];
+      if (value !== undefined) pickHistory(value);
+    } else {
+      if (historyIndex <= 0) {
+        if (historyIndex < 0) return false;
+        historyIndex = -1;
+        clearField();
+        return true;
+      }
+      historyIndex -= 1;
+      const value = items[historyIndex];
+      if (value !== undefined) pickHistory(value);
+    }
+    return true;
+  }
+
   function clearField(): void {
     refs.field.value = "";
     query = "";
+    historyIndex = -1;
     if (refs.clear) refs.clear.hidden = true;
     window.clearTimeout(timer);
     requestId += 1;
@@ -184,61 +208,90 @@ export function createSearchOverlay(
   }
 
   function bindEvents(): void {
-    refs.field.addEventListener("input", () => {
-      query = refs.field.value.trim();
-      if (refs.clear) refs.clear.hidden = query.length === 0;
-      schedule();
-    });
+    refs.field.addEventListener(
+      "input",
+      () => {
+        historyIndex = -1;
+        query = refs.field.value.trim();
+        if (refs.clear) refs.clear.hidden = query.length === 0;
+        schedule();
+      },
+      { signal },
+    );
 
-    refs.field.addEventListener("keydown", (event) => {
-      if (event.key !== "Enter") return;
-      event.preventDefault();
-      if (query.length < MIN_QUERY_LENGTH) return;
-      addHistory(query);
-      void showMore();
-    });
+    refs.field.addEventListener(
+      "keydown",
+      (event) => {
+        // Plain Enter: opening happens only from a focused result row.
+        if (event.key === "Enter") event.preventDefault();
+        if (event.key === "ArrowRight" && refs.field.selectionStart === refs.field.value.length) {
+          if (cycleHistory(1)) event.preventDefault();
+        }
+        if (event.key === "ArrowLeft" && refs.field.selectionStart === 0) {
+          if (cycleHistory(-1)) event.preventDefault();
+        }
+      },
+      { signal },
+    );
 
-    refs.clear?.addEventListener("click", clearField);
-    refs.close?.addEventListener("click", close);
+    refs.clear?.addEventListener("click", clearField, { signal });
+    refs.close?.addEventListener("click", close, { signal });
 
-    refs.overlay.addEventListener("mousedown", (event) => {
-      if (event.target === refs.overlay) close();
-    });
+    refs.results.addEventListener(
+      "click",
+      (event) => {
+        if (!(event.target instanceof Element)) return;
+        if (event.target.closest("[data-source-more]")) {
+          void showMore();
+          return;
+        }
+        const row = event.target.closest<HTMLAnchorElement>("[data-result-row]");
+        if (row) rememberOpening(row);
+      },
+      { signal },
+    );
 
-    refs.results.addEventListener("click", (event) => {
-      if (!(event.target instanceof Element)) return;
-      if (event.target.closest("[data-source-more]")) {
-        void showMore();
-        return;
-      }
-      const row = event.target.closest<HTMLAnchorElement>("[data-result-row]");
-      if (row) rememberOpening(row);
-    });
-
-    refs.results.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-      event.preventDefault();
-      const row =
-        event.target instanceof Element
-          ? event.target.closest<HTMLAnchorElement>("[data-result-row]")
-          : null;
-      if (!row) return;
-      moveResultFocus(resultRows(), row, event.key === "ArrowDown" ? 1 : -1);
-    });
-
-    refs.panel.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowDown" && document.activeElement === refs.field) {
+    refs.results.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
         event.preventDefault();
-        moveResultFocus(resultRows(), null, 1);
-        return;
-      }
-      if (event.key === "Tab") trapTab(event, refs.panel);
-    });
+        const row =
+          event.target instanceof Element
+            ? event.target.closest<HTMLAnchorElement>("[data-result-row]")
+            : null;
+        if (!row) return;
+        const rows = resultRows();
+        if (event.key === "ArrowUp" && rows[0] === row) {
+          refs.field.focus();
+          return;
+        }
+        moveResultFocus(rows, row, event.key === "ArrowDown" ? 1 : -1);
+      },
+      { signal },
+    );
+
+    refs.panel.addEventListener(
+      "keydown",
+      (event) => {
+        if (event.key === "ArrowDown" && document.activeElement === refs.field) {
+          event.preventDefault();
+          moveResultFocus(resultRows(), null, 1);
+          return;
+        }
+        if (event.key === "Tab") {
+          const drawer = refs.overlay.querySelector<HTMLElement>("[data-search-filters]");
+          trapTab(event, drawer?.dataset.open === "true" ? refs.overlay : refs.panel);
+        }
+      },
+      { signal },
+    );
 
     document.addEventListener(
       "keydown",
       (event) => {
-        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        // `code` instead of `key`: on a Russian layout Ctrl+K yields key "л".
+        if ((event.metaKey || event.ctrlKey) && event.code === "KeyK" && !event.repeat) {
           event.preventDefault();
           if (isOpen()) close();
           else open();
@@ -246,7 +299,21 @@ export function createSearchOverlay(
         }
         if (event.key === "Escape" && isOpen()) {
           event.preventDefault();
-          close();
+          if (document.activeElement === refs.field) close();
+          else refs.field.focus();
+          return;
+        }
+        if (event.key !== "/" || isOpen()) return;
+        const target = event.target;
+        const editable =
+          target instanceof HTMLElement &&
+          (target.isContentEditable ||
+            target.tagName === "INPUT" ||
+            target.tagName === "TEXTAREA" ||
+            target.tagName === "SELECT");
+        if (!editable) {
+          event.preventDefault();
+          open();
         }
       },
       { signal },

@@ -4,22 +4,22 @@ import { text } from "../lib/text";
 
 interface Props {
   label: string;
-  door?: "genres" | "tags" | "country" | undefined;
+  param: string;
+  count?: number;
 }
 
-const { label, door } = Astro.props;
+const { label, param, count = 0 } = Astro.props;
 ---
 
 <button
-  class="flex w-full items-center justify-between gap-3 py-2.5 text-ui transition-colors hover:text-accent-text disabled:cursor-not-allowed disabled:hover:text-ink"
+  class="flex w-full items-center justify-between gap-3 px-2 py-3 text-ui font-medium text-ink transition-colors hover:text-accent-text focus-visible:text-accent-text"
   type="button"
-  disabled={!door}
-  data-filters-open={door}
-  data-door-label={label}
+  data-filter-anchor={param}
+  data-door-open={param}
 >
-  <span class="font-medium">{label}</span>
+  <span>{label}</span>
   <span class="inline-flex items-center gap-1 text-caption text-faint">
-    {text.filters.any}
-    <Icon name="alt-arrow-right-linear" width="13" height="13" />
+    {count > 0 ? count : text.filters.any}
+    <Icon name="alt-arrow-right-linear" width="15" height="15" />
   </span>
 </button>

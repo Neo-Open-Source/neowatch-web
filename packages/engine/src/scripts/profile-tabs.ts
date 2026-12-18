@@ -37,7 +37,11 @@ bindEach<HTMLElement>("[data-profile-view]", (root, signal) => {
       event.preventDefault();
       const index = tabs.indexOf(current);
       const delta = event.key === "ArrowRight" ? 1 : -1;
-      const next = tabs[(index + delta + tabs.length) % tabs.length];
+      let nextIndex = index;
+      do {
+        nextIndex = (nextIndex + delta + tabs.length) % tabs.length;
+      } while (tabs[nextIndex]?.offsetParent === null && nextIndex !== index);
+      const next = tabs[nextIndex];
       if (!next) return;
       select(next);
       next.focus();

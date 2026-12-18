@@ -4,7 +4,7 @@ import CatalogEmpty from "../ui/CatalogEmpty.astro";
 import CatalogGrid from "../ui/CatalogGrid.astro";
 import CatalogToolbar from "../ui/CatalogToolbar.astro";
 import type { SortKey } from "../ui/SortButton.astro";
-import FilterRail from "../ui/FilterRail.astro";
+import FilterMenu from "../ui/FilterMenu.astro";
 
 interface Props {
   sort: SortKey;
@@ -59,8 +59,8 @@ const {
   >
   </div>
 
-  <FilterRail
-    className="desk:max-h-[calc(100dvh-6rem)] desk:rounded-md lg:sticky lg:top-16"
+  <FilterMenu
+    className="desk:max-h-[calc(100dvh-6rem)] lg:sticky lg:top-16"
     genres={genres}
     countries={countries}
     tags={tags}

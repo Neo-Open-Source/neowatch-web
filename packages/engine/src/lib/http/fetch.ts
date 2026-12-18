@@ -9,7 +9,7 @@ export interface FetchOptions {
 export async function fetchWithRetry(
   input: string,
   init: RequestInit = {},
-  { timeoutMs = 20_000, attempts = 2, fetcher }: FetchOptions = {},
+  { timeoutMs = 8_000, attempts = 2, fetcher }: FetchOptions = {},
 ): Promise<Response> {
   let lastError: unknown;
 

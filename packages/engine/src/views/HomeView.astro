@@ -76,7 +76,7 @@ const collections = block("collections");
     )
   }
 
-  <div class="mx-auto grid w-full max-w-panels grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+  <div class="mx-auto grid w-full max-w-panels grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <Panel
       tone="light"
       class="min-w-0 max-desk:order-3"
@@ -84,9 +84,9 @@ const collections = block("collections");
       icon="fire-bold"
       href={popular?.href ?? "/catalog?sort=popular"}
     >
-      {/* The list is taller than the column next to it, so it scrolls inside
-          the panel instead of stretching the whole home page. */}
-      <div class="lg:max-h-[40rem] lg:overflow-y-auto lg:pr-1 [scrollbar-color:var(--color-line-strong)_transparent] [scrollbar-width:thin]">
+      {/* The panel stretches to the height of the column next to it; the list
+          scrolls inside instead of stretching the whole home page. */}
+      <div class="flex min-h-0 flex-1 flex-col lg:overflow-y-auto lg:pr-1 [scrollbar-color:var(--color-line-strong)_transparent] [scrollbar-width:thin]">
         <PopularList items={data && data.popular.length > 0 ? data.popular : null} limit={popular?.limit ?? 8} />
       </div>
     </Panel>

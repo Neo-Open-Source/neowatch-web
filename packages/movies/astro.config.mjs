@@ -10,7 +10,7 @@ export default defineConfig({
   site: process.env.PUBLIC_SITE_URL ?? "https://watch.neome.uk",
   output: "static",
   trailingSlash: "never",
-  prefetch: { prefetchAll: false, defaultStrategy: "viewport" },
+  prefetch: { prefetchAll: false, defaultStrategy: "hover" },
   adapter: cloudflare({ imageService: "passthrough" }),
   integrations: [icon({ iconDir: "../engine/src/icons" }), neowatch()],
   devToolbar: { enabled: false },

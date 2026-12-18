@@ -5,9 +5,10 @@ import { text } from "../lib/text";
 interface Props {
   firstKey: string;
   lastKey: string;
+  availableKeys: string[];
 }
 
-const { firstKey, lastKey } = Astro.props;
+const { firstKey, lastKey, availableKeys } = Astro.props;
 ---
 
 <div
@@ -17,6 +18,7 @@ const { firstKey, lastKey } = Astro.props;
   data-date-hide-clear
   data-date-min={firstKey}
   data-date-max={lastKey}
+  data-date-available={availableKeys.join(",")}
 >
   <button
     class="flex h-8 w-full items-center gap-1.5 rounded-sm bg-surface px-2.5 text-ui font-medium text-ink transition-colors hover:bg-surface-hover aria-expanded:bg-surface-hover desk:w-[172px]"
@@ -32,7 +34,7 @@ const { firstKey, lastKey } = Astro.props;
   </button>
   <input type="hidden" value={firstKey} data-date-value />
   <div
-    class="fixed inset-auto m-0 w-[288px] flex-col overflow-hidden rounded-md border border-line bg-panel p-3 shadow-panel backdrop:bg-transparent [&:popover-open]:flex"
+    class="fixed inset-auto m-0 w-[288px] flex-col overflow-hidden rounded-sm bg-elevated p-3 backdrop:bg-transparent [&:popover-open]:flex"
     popover="manual"
     role="dialog"
     aria-label={text.calendar.pickDate}

@@ -26,7 +26,7 @@ interface Props {
   navActive?: string | undefined;
 }
 
-const { meta, module, build = "", jsonLd = [], toTop = true, bleed = false, grow = true, navActive } = Astro.props;
+const { meta, module, build = "", jsonLd = [], toTop = false, bleed = false, grow = true, navActive } = Astro.props;
 const storedTheme = Astro.cookies.get("nw_theme")?.value;
 const theme = storedTheme === "light" || storedTheme === "dark" ? storedTheme : undefined;
 const { light: lightAccent } = module.accent;
@@ -92,8 +92,8 @@ const accent = `--nw-accent-brand:${module.accent.base};--nw-accent-brand-strong
       <div
         class:list={[
           "mx-auto w-full",
-          grow && "grow",
-          bleed ? "max-desk:p-0 desk:max-w-6xl desk:px-4 desk:py-3" : "max-w-6xl px-4 py-3",
+          grow && "desk:grow",
+          bleed ? "max-desk:p-0 desk:max-w-page desk:px-4 desk:py-3" : "max-w-page px-4 py-3",
         ]}
       >
         <slot />

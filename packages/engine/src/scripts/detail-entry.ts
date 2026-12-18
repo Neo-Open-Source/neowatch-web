@@ -152,7 +152,9 @@ bindEach<HTMLElement>("[data-detail-entry]", (scope, signal) => {
   });
   q("comments-button")?.addEventListener("click", () => openDialog(commentsDialog));
   q("comments-close")?.addEventListener("click", () => commentsDialog?.close());
-  q("names-button")?.addEventListener("click", () => openDialog(namesDialog));
+  for (const button of scope.querySelectorAll<HTMLButtonElement>("[data-names-button]")) {
+    button.addEventListener("click", () => openDialog(namesDialog));
+  }
   q("names-close")?.addEventListener("click", () => namesDialog?.close());
 
   favoriteButton?.addEventListener("click", () => {

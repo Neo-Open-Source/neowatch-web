@@ -137,7 +137,9 @@ bindEach<HTMLElement>("[data-settings-profile]", (root, signal) => {
       },
       { signal },
     );
-    dialog.querySelector("[data-edit-close]")?.addEventListener("click", () => finish(dialog), { signal });
+    for (const closer of dialog.querySelectorAll("[data-edit-close]")) {
+      closer.addEventListener("click", () => finish(dialog), { signal });
+    }
     dialog.querySelector("[data-edit-save]")?.addEventListener(
       "click",
       () => {

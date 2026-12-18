@@ -27,7 +27,7 @@ const next = index >= 0 && index < episodes.length - 1 ? episodes[index + 1] ?? 
 const button =
   "grid size-10 shrink-0 place-items-center rounded-sm bg-surface text-muted transition-colors hover:bg-surface-hover hover:text-ink";
 const stepperButton =
-  "grid size-8 place-items-center rounded-sm text-muted transition-colors hover:bg-surface-hover hover:text-ink";
+  "grid size-8 place-items-center text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-line-strong";
 const stepperMuted = "grid size-8 place-items-center text-faint";
 ---
 
@@ -35,27 +35,26 @@ const stepperMuted = "grid size-8 place-items-center text-faint";
   variant === "header" ? (
     current !== null &&
     episodes.length > 1 && (
-      <div class="hidden items-center gap-1 rounded-md bg-surface p-1 lg:flex">
+      <div class="hidden items-center gap-1 lg:flex">
         {prev !== null ? (
           <a class={stepperButton} href={href(prev)} aria-label={`${text.watch.episode} ${prev}`}>
-            <Icon name="alt-arrow-left-bold" width="15" height="15" />
+            <Icon name="alt-arrow-left-linear" width="15" height="15" />
           </a>
         ) : (
           <span class={stepperMuted} aria-hidden="true">
-            <Icon name="alt-arrow-left-bold" width="15" height="15" />
+            <Icon name="alt-arrow-left-linear" width="15" height="15" />
           </span>
         )}
-        <span class="min-w-16 px-1 text-center text-meta text-ink">
+        <span class="min-w-16 text-center text-caption text-muted">
           {`${text.watch.episode} ${current}`}
-          {season !== null ? ` · ${text.watch.season} ${season}` : ""}
         </span>
         {next !== null ? (
           <a class={stepperButton} href={href(next)} aria-label={`${text.watch.episode} ${next}`}>
-            <Icon name="alt-arrow-right-bold" width="15" height="15" />
+            <Icon name="alt-arrow-right-linear" width="15" height="15" />
           </a>
         ) : (
           <span class={stepperMuted} aria-hidden="true">
-            <Icon name="alt-arrow-right-bold" width="15" height="15" />
+            <Icon name="alt-arrow-right-linear" width="15" height="15" />
           </span>
         )}
       </div>

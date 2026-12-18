@@ -14,32 +14,16 @@ const { collections, nextOffset } = Astro.props;
 
 <div class="pb-10 desk:py-5">
   <section class="bg-bg desk:overflow-hidden desk:rounded-md desk:bg-elevated">
-    <div class="px-4 pt-1 pb-2 desk:hidden">
-      <label
-        class="flex h-9 w-full items-center gap-2 rounded-md border border-line bg-field px-2.5 transition-colors focus-within:border-line-strong"
-      >
-        <Icon name="magnifier-linear" width="15" height="15" class="shrink-0 text-faint" />
-        <input
-          class="min-w-0 flex-1 bg-transparent text-ui text-ink outline-none placeholder:text-faint"
-          type="search"
-          name="collectionSearch"
-          placeholder={text.filters.searchTitle}
-          aria-label={text.filters.searchTitle}
-          data-collections-search
-        />
-      </label>
-    </div>
-
-    <div class="relative hidden h-11 items-center justify-center gap-2 px-4 desk:flex">
+    <div class="relative hidden h-14 items-center justify-center gap-2 px-4 desk:flex">
       <Icon name="bookmark-square-bold" width="20" height="20" class="text-accent" />
       <h1 class="text-heading font-bold">{text.nav.collections}</h1>
-      <div class="absolute top-1/2 right-4 flex -translate-y-1/2 items-center gap-4">
+      <div class="absolute top-1/2 right-5 flex -translate-y-1/2 items-center gap-4">
         <label
-          class="flex h-8 w-[260px] max-w-[40vw] items-center gap-2 rounded-md border border-line bg-bg px-2.5 transition-colors focus-within:border-line-strong"
+          class="flex h-10 w-[320px] max-w-[40vw] items-center gap-2 rounded-md bg-surface px-3"
         >
-          <Icon name="magnifier-linear" width="14" height="14" class="shrink-0 text-faint" />
+          <Icon name="magnifier-linear" width="17" height="17" class="shrink-0 text-faint" />
           <input
-            class="min-w-0 flex-1 bg-transparent text-meta text-ink outline-none placeholder:text-faint"
+            class="h-full min-w-0 flex-1 bg-transparent py-0 text-ui leading-none text-ink outline-none placeholder:text-faint"
             type="search"
             name="collectionSearch"
             placeholder={text.filters.searchTitle}

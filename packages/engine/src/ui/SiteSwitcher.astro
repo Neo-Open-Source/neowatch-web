@@ -39,7 +39,7 @@ if (active === undefined) throw new Error("SiteSwitcher: current site is not con
   </button>
 
   <div
-    class="fixed inset-auto m-0 w-48 flex-col overflow-hidden rounded-md border border-line bg-panel p-1 shadow-panel [&:popover-open]:flex"
+    class="fixed inset-auto m-0 w-48 flex-col overflow-hidden rounded-lg bg-elevated p-1.5 shadow-panel [&:popover-open]:flex"
     role="menu"
     popover="manual"
     data-site-menu
@@ -48,7 +48,7 @@ if (active === undefined) throw new Error("SiteSwitcher: current site is not con
     {
       sites.map((site) => (
         <a
-          class="group flex h-9 items-center gap-2 rounded-sm px-2 text-ui text-muted transition-colors hover:bg-surface-hover hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-ink"
+          class="group flex h-9 items-center gap-2 rounded-md px-2.5 text-ui text-muted transition-colors hover:bg-surface-hover hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-ink"
           href={site.origin}
           role="menuitem"
           data-site-link

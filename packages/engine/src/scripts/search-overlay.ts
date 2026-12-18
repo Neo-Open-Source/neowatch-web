@@ -56,6 +56,22 @@ bindEach<HTMLElement>("[data-search-overlay]", (_overlay, signal) => {
   };
 
   _overlay.addEventListener(
+    "change",
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      if (
+        target.matches(
+          "[data-filter-checkbox], [data-genre-checkbox], [data-filter-year-from], [data-filter-year-to]",
+        )
+      ) {
+        overlay.setFilters(readFilters());
+      }
+    },
+    { signal },
+  );
+
+  _overlay.addEventListener(
     "click",
     (event) => {
       const target = event.target;
@@ -64,7 +80,19 @@ bindEach<HTMLElement>("[data-search-overlay]", (_overlay, signal) => {
         overlay.setFilters(readFilters());
         return;
       }
-      if (target.closest("[data-filters-reset]") !== null) {
+      if (target.closest("[data-genres-clear]") !== null) {
+        window.setTimeout(() => overlay.setFilters(readFilters()), 0);
+        return;
+      }
+      if (target.closest("[data-door-reset]") !== null) {
+        const door = target.closest<HTMLElement>("[data-door]");
+        for (const box of door?.querySelectorAll<HTMLInputElement>("[data-filter-checkbox]") ?? []) {
+          box.checked = false;
+        }
+        overlay.setFilters(readFilters());
+        return;
+      }
+      if (target.closest("[data-filters-reset], [data-door-reset]") !== null) {
         for (const box of _overlay.querySelectorAll<HTMLInputElement>("[data-filter-checkbox]")) {
           box.checked = false;
         }
@@ -79,9 +107,13 @@ bindEach<HTMLElement>("[data-search-overlay]", (_overlay, signal) => {
     { signal },
   );
 
-  for (const trigger of document.querySelectorAll<HTMLButtonElement>("[data-search-open]")) {
-    trigger.addEventListener("click", () => overlay.open(), { signal });
-  }
+  document.addEventListener(
+    "click",
+    (event) => {
+      if (event.target instanceof Element && event.target.closest("[data-search-open]")) overlay.open();
+    },
+    { signal },
+  );
 
   return undefined;
 });

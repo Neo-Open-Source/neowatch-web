@@ -24,7 +24,7 @@ export const module: ModuleConfig = {
   ],
   home: [
     { type: "updates", title: "Обновления", href: "/catalog?sort=created_at", limit: 18 },
-    { type: "popular", title: "Популярное сейчас", href: "/catalog?sort=popular", limit: 6 },
+    { type: "popular", title: "Популярное сейчас", href: "/catalog?sort=popular", limit: 8 },
   ],
   features: {
     account: false,

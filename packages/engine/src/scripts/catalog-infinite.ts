@@ -27,6 +27,7 @@ bindEach<HTMLElement>("[data-catalog-sentinel]", (sentinel, signal) => {
   let next = sentinel.dataset.page ?? "";
   let loading = false;
   let pending: ReturnType<typeof setTimeout> | undefined;
+  const catalog = sentinel.closest<HTMLElement>("[data-catalog]");
 
   const append = (source: Document, selector: string, target: HTMLElement): void => {
     const found = source.querySelector<HTMLElement>(selector);
@@ -90,5 +91,14 @@ bindEach<HTMLElement>("[data-catalog-sentinel]", (sentinel, signal) => {
     { root: scrollRoot(sentinel), rootMargin: "800px" },
   );
   observer.observe(sentinel);
+  catalog?.addEventListener(
+    "catalog:filters-updated",
+    () => {
+      next = sentinel.dataset.page ?? "";
+      observer.disconnect();
+      if (next !== "") observer.observe(sentinel);
+    },
+    { signal },
+  );
   return () => observer.disconnect();
 });

@@ -1,6 +1,9 @@
 export const profile = {
   overview: "Обзор",
+  postsTab: "Посты",
   lists: "Списки",
+  myList: "Мой список",
+  ratings: "Оценки",
   posts: "Активность",
   activity: "История активности",
   edit: "Изменить",

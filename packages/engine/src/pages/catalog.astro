@@ -29,7 +29,7 @@ const view = await loadCatalogPage({
       <div data-catalog-sentinel data-page={view.hasMore ? view.page + 1 : ""} aria-hidden="true" />
     </>
   ) : (
-    <Page meta={view.meta} module={module} build={buildId()} bleed>
+    <Page meta={view.meta} module={module} build={buildId()} bleed toTop>
       <CatalogView
         sort={view.sort}
         cards={view.cards}

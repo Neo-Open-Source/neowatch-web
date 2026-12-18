@@ -16,7 +16,7 @@ const view = await loadCollectionPage(api, slug, site);
 if (!view.found) Astro.response.status = 404;
 ---
 
-<Page meta={view.meta} module={module} build={buildId()} bleed>
+<Page meta={view.meta} module={module} build={buildId()} bleed toTop>
   {
     view.found ? (
       <CollectionDetailView slug={view.label} description={view.description} cards={view.cards} />

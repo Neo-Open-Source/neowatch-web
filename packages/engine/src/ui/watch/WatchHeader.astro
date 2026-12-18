@@ -16,32 +16,32 @@ interface Props {
 const { title, meta, rating, votes, poster, slug } = Astro.props;
 ---
 
-<header class="flex h-[76px] shrink-0 items-center gap-3 bg-elevated px-4 sm:px-6">
+<header class="flex h-16 shrink-0 items-center gap-2.5 bg-elevated px-3 sm:gap-3 sm:px-5">
   <a
-    class="grid size-9 shrink-0 place-items-center rounded-sm text-muted transition-colors hover:bg-surface-hover hover:text-ink"
+    class="grid size-8 shrink-0 place-items-center text-muted transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-line-strong"
     href={`/${slug}`}
     aria-label={text.watch.back}
   >
-    <Icon name="arrow-left-linear" width="20" height="20" />
+    <Icon name="arrow-left-linear" width="19" height="19" />
   </a>
   {
     poster && (
       <img
-        class="aspect-[2/3] h-[56px] shrink-0 rounded-sm bg-skeleton object-cover"
+        class="aspect-[2/3] h-12 shrink-0 bg-skeleton object-cover"
         src={imageSrc(poster, "detail")}
         alt=""
-        width="37"
-        height="56"
+        width="32"
+        height="48"
       decoding="async" />
     )
   }
   <div class="min-w-0 flex-1">
-    <h1 class="truncate text-[18px] leading-snug font-semibold text-ink">{title}</h1>
-    <p class="mt-0.5 truncate text-meta text-muted">{meta}</p>
+    <h1 class="truncate text-ui leading-snug font-semibold text-ink sm:text-subtitle">{title}</h1>
+    <p class="truncate text-caption text-muted">{meta}</p>
   </div>
-  <div class="flex shrink-0 items-center gap-2">
+  <div class="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
     <slot />
     <RatingBadge rating={rating} />
-    <span class="hidden text-meta text-muted sm:inline">{votes}</span>
+    <span class="hidden text-caption text-muted sm:inline">{votes}</span>
   </div>
 </header>

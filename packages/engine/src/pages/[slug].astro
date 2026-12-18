@@ -6,7 +6,7 @@ import { ApiError } from "@neowatch/engine/lib/api/client";
 import { buildId } from "@neowatch/engine/lib/config";
 import { requestContext } from "@neowatch/engine/lib/context";
 import { toDetailData } from "@neowatch/engine/lib/detail/data";
-import { mediaId } from "@neowatch/engine/lib/media-url";
+import { mediaId, mediaUrl } from "@neowatch/engine/lib/media-url";
 import { buildMeta } from "@neowatch/engine/lib/seo/head";
 import { text } from "@neowatch/engine/lib/text";
 import { imageSrc } from "@neowatch/engine/lib/image";
@@ -25,6 +25,19 @@ const payload = id
   : null;
 const detail = payload === null ? null : toDetailData(payload);
 
+if (detail !== null) {
+  const canonicalUrl = mediaUrl(
+    detail.id,
+    detail.names.en,
+    detail.names.original,
+    detail.titleOriginal,
+    detail.title,
+  );
+  if (Astro.url.pathname !== canonicalUrl) {
+    return Astro.redirect(`${canonicalUrl}${Astro.url.search}`, 308);
+  }
+}
+
 if (detail === null) Astro.response.status = 404;
 
 const meta = buildMeta({
@@ -37,7 +50,7 @@ const meta = buildMeta({
 });
 ---
 
-<Page meta={meta} module={module} build={buildId()} toTop={false} grow={false} navActive={detail ? "/catalog" : undefined}>
+<Page meta={meta} module={module} build={buildId()} toTop={false} navActive={detail ? "/catalog" : undefined}>
   {
     detail ? (
       <DetailView {...detail} slug={slug} section={Astro.url.searchParams.get("section")} />

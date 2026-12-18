@@ -32,26 +32,35 @@ import Button from "./Button.astro";
 <script>
   import { acceptTos, declineTos, hasSeenTosPrompt } from "../lib/tos";
 
-  const toast = document.querySelector<HTMLElement>("[data-tos-toast]");
-  if (toast !== null) {
-    const show = (): void => {
-      toast.classList.remove("hidden");
-    };
+  const maybeShow = (): void => {
+    const toast = document.querySelector<HTMLElement>("[data-tos-toast]");
+    if (toast === null) return;
+    if (location.pathname.startsWith("/watch/") || hasSeenTosPrompt()) {
+      toast.classList.add("hidden");
+      return;
+    }
+    toast.classList.remove("hidden");
+  };
 
-    // Watch pages explain the agreement on top of the player itself; a second
-    // banner at the bottom would compete with it.
-    if (!location.pathname.startsWith("/watch/") && !hasSeenTosPrompt()) show();
+  maybeShow();
+  document.addEventListener("astro:page-load", maybeShow);
+  window.addEventListener("pageshow", maybeShow);
 
-    toast.querySelector<HTMLButtonElement>("[data-tos-accept]")?.addEventListener("click", () => {
+  document.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (target === null) return;
+    const toast = document.querySelector<HTMLElement>("[data-tos-toast]");
+    if (toast === null) return;
+    if (target.closest("[data-tos-accept]") !== null) {
       acceptTos();
       document.documentElement.dataset.tos = "accepted";
       document.dispatchEvent(new Event("nw:tos-accepted"));
       toast.classList.add("hidden");
-    });
-
-    toast.querySelector<HTMLButtonElement>("[data-tos-decline]")?.addEventListener("click", () => {
+      return;
+    }
+    if (target.closest("[data-tos-decline]") !== null) {
       declineTos();
       toast.classList.add("hidden");
-    });
-  }
+    }
+  });
 </script>

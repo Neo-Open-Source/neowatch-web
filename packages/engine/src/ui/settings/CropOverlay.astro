@@ -10,9 +10,9 @@ const { kind } = Astro.props;
 const areaStyle =
   kind === "avatar" ? "width:min(92vw,70vh);aspect-ratio:1" : "width:min(92vw,900px);aspect-ratio:16/9";
 const toolClass =
-  "flex h-10 items-center gap-2 rounded-sm bg-elevated px-3 text-ui text-ink transition-colors hover:bg-surface-hover";
+  "flex h-11 items-center gap-2 rounded-sm bg-elevated px-4 text-ui font-medium text-ink transition-colors hover:bg-surface-hover";
 const saveClass =
-  "flex h-10 items-center gap-2 rounded-sm bg-ink px-3 text-ui font-medium text-bg transition-colors hover:bg-ink";
+  "flex h-11 items-center gap-2 rounded-sm bg-accent px-5 text-ui font-semibold text-on-accent transition-opacity hover:opacity-90";
 const zoomClass = "grid size-10 place-items-center rounded-sm bg-elevated text-ink transition-colors hover:bg-surface-hover";
 ---
 

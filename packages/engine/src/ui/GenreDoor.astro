@@ -3,91 +3,79 @@ import { Icon } from "astro-icon/components";
 import { text } from "../lib/text";
 
 interface Props {
-  items: string[];
-  selected: string[];
-  param: "genre" | "tag" | "country";
-  title: string;
-  door: "genres" | "tags" | "country";
-  showHeader?: boolean;
+  param: string;
+  label: string;
+  items: readonly string[];
+  selected: readonly string[];
+  searchInHeader?: boolean | undefined;
 }
 
-const { items, selected, param, title, door, showHeader = true } = Astro.props;
+const { param, label, items, selected, searchInHeader = false } = Astro.props;
 ---
 
 <div
-  class="absolute inset-0 flex flex-col bg-elevated transition-[transform,opacity] duration-[240ms] ease-(--nw-ease) data-[state=closed]:pointer-events-none data-[state=closed]:translate-x-full data-[state=closed]:opacity-0"
-  data-filters-genres
-  data-filters-door={door}
-  data-state="closed"
+  class="absolute inset-0 z-10 flex translate-x-full flex-col bg-transparent transition-transform duration-200 data-[open=true]:translate-x-0"
+  data-door={param}
+  data-door-title={label}
+  data-open="false"
+  inert
 >
-  {
-    showHeader && (
-      <header class="flex h-11 shrink-0 items-center gap-2 px-3">
-        <button
-          class="grid size-8 place-items-center rounded-md text-muted transition-colors hover:text-ink"
-          type="button"
-          data-filters-back
-          aria-label={text.filters.back}
-        >
-          <Icon name="arrow-left-linear" width="20" height="20" />
-        </button>
-        <span class="flex-1 text-ui font-semibold" data-genre-title>
-          {title}
-        </span>
-        <button
-          class="text-meta text-faint transition-colors hover:text-ink"
-          type="button"
-          data-genres-clear
-        >
-          {text.filters.resetSmall}
-        </button>
-      </header>
-    )
-  }
-
-  <div class="px-4 py-3">
-    <label class="flex h-9 items-center gap-2 rounded-md border border-line bg-field px-2.5 text-meta text-faint focus-within:border-line-strong">
-      <Icon name="magnifier-linear" width="15" height="15" />
-      <input
-        class="min-w-0 flex-1 bg-transparent text-meta text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-accent"
-        type="search"
-        name="filterSearch"
-        placeholder={text.filters.searchGenres}
-        aria-label={text.filters.searchGenres}
-        data-genres-search
-      />
-    </label>
+  <section class:list={["flex min-h-0 flex-1 flex-col overflow-hidden", searchInHeader ? "bg-transparent" : "rounded-lg bg-surface"]}>
+  {!searchInHeader && <header class="flex h-12 shrink-0 items-center gap-1 px-2">
+    <button
+      class="grid size-9 place-items-center rounded-sm text-ink transition-colors hover:bg-surface-hover"
+      type="button"
+      aria-label={text.filters.back}
+      data-door-close
+    >
+      <Icon name="alt-arrow-left-linear" width="18" height="18" />
+    </button>
+    <span class="flex-1 truncate text-subtitle font-semibold">{label}</span>
+  </header>}
+  <div class:list={[searchInHeader ? "sr-only" : "shrink-0 px-2 pb-2"]}>
+    <input
+      class="h-10 w-full rounded-sm bg-field px-3 text-ui text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-line-strong"
+      type="search"
+      placeholder={text.filters.searchGenres}
+      aria-label={text.filters.searchGenres}
+      data-door-search
+    />
   </div>
-
-  <div class="flex-1 overflow-y-auto px-4 py-2 [scrollbar-width:thin]">
+  {searchInHeader && <button class="sr-only" type="button" data-door-close>{text.filters.back}</button>}
+  <div class="min-h-0 flex-1 overflow-y-auto px-2 py-1 [scrollbar-width:none]">
     {
-      items.length > 0 ? (
-        items.map((item) => (
-          <label class="flex items-center gap-2.5 py-2.5 text-meta text-ink" data-genre-row>
-            <input
-              class="size-[17px] shrink-0 rounded-sm border-line-strong accent-accent"
-              type="checkbox"
-              name={param}
-              value={item}
-              checked={selected.includes(item)}
-              data-genre-checkbox
-            />
-            {item}
-          </label>
-        ))
-      ) : (
-        <p class="py-4 text-meta text-faint">{text.search.empty}</p>
-      )
+      items.map((item) => (
+        <label
+          class="flex cursor-pointer items-center gap-2.5 rounded-sm px-1.5 py-2 text-ui text-ink transition-colors hover:bg-surface-hover data-[hidden=true]:hidden"
+          data-door-row
+        >
+          <input
+            class="size-[18px] shrink-0 rounded-sm accent-accent"
+            type="checkbox"
+            name={param}
+            value={item}
+            checked={selected.includes(item)}
+            data-filter-checkbox
+            data-filter-param={param}
+            data-genre-checkbox
+          />
+          {item}
+        </label>
+      ))
     }
   </div>
-
-  <footer class="shrink-0 px-4 py-3">
+  <footer class="shrink-0">
     <button
-      class="h-10 w-full rounded-md bg-accent text-ui font-semibold text-on-accent"
+      class:list={[
+        "inline-flex h-11 w-full items-center justify-center gap-2 bg-surface text-ui font-medium text-muted transition-colors hover:text-ink",
+        searchInHeader ? "rounded-none" : "rounded-sm bg-elevated",
+      ]}
       type="button"
-      data-genres-choose
+      data-door-reset
     >
-      {text.filters.choose}
+      <Icon name="refresh-bold" width="16" height="16" />
+      {text.filters.reset}
     </button>
   </footer>
+  </section>
 </div>

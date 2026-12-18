@@ -50,7 +50,7 @@ const lastKey = days[days.length - 1]?.key ?? firstKey;
         {text.nav.calendar}
       </h1>
       <div class="flex items-center gap-2 px-4 pb-1 desk:absolute desk:top-1/2 desk:right-4 desk:pb-0 desk:-translate-y-1/2 desk:px-0">
-        <CalendarDatePicker firstKey={firstKey} lastKey={lastKey} />
+        <CalendarDatePicker firstKey={firstKey} lastKey={lastKey} availableKeys={days.map((day) => day.key)} />
       </div>
     </div>
 

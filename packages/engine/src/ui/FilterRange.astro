@@ -1,17 +1,20 @@
 ---
 interface Props {
   label: string;
+  from?: string | null | undefined;
+  to?: string | null | undefined;
 }
 
-const { label } = Astro.props;
+const { label, from = "", to = "" } = Astro.props;
 ---
 
-<div class="py-2.5">
-  <p class="pb-2 text-meta font-semibold text-muted">{label}</p>
+<div class="py-3.5">
+  <p class="pb-2.5 text-ui font-semibold text-ink">{label}</p>
   <div class="flex items-center gap-2">
     <input
-      class="h-8 w-full rounded-sm border border-line bg-field px-2 text-meta text-ink focus:border-line-strong focus-visible:outline-2 focus-visible:outline-accent"
+      class="h-10 w-full rounded-sm bg-field px-3 text-ui text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-line-strong"
       type="number"
+      value={from}
       min="1900"
       max="2100"
       placeholder="1900"
@@ -21,8 +24,9 @@ const { label } = Astro.props;
     />
     <span class="text-meta text-faint">-</span>
     <input
-      class="h-8 w-full rounded-sm border border-line bg-field px-2 text-meta text-ink focus:border-line-strong focus-visible:outline-2 focus-visible:outline-accent"
+      class="h-10 w-full rounded-sm bg-field px-3 text-ui text-ink placeholder:text-faint focus-visible:outline-2 focus-visible:outline-line-strong"
       type="number"
+      value={to}
       min="1900"
       max="2100"
       placeholder="2026"

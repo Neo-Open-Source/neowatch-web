@@ -5,6 +5,8 @@ interface Props {
   title: string;
   icon?: string;
   href?: string;
+  backHref?: string | undefined;
+  backLabel?: string | undefined;
   class?: string;
   id?: string | undefined;
   plainMobile?: boolean | undefined;
@@ -16,6 +18,8 @@ const {
   title,
   icon,
   href,
+  backHref,
+  backLabel,
   class: className = "",
   id,
   plainMobile = false,
@@ -27,7 +31,7 @@ const {
 <section
   id={id}
   class:list={[
-    "overflow-hidden rounded-md bg-elevated",
+    "flex flex-col overflow-hidden rounded-md bg-elevated",
     plainMobile && "max-desk:overflow-visible max-desk:rounded-none max-desk:bg-transparent",
     island && "desk:overflow-visible desk:rounded-none desk:bg-transparent",
     tone === "light" &&
@@ -37,10 +41,19 @@ const {
 >
   <header
     class:list={[
-      "relative flex h-8 items-center justify-center gap-1.5 px-4 max-desk:h-6",
+      "relative flex h-10 shrink-0 items-center justify-center gap-1.5 px-4 max-desk:h-8",
       island && "desk:h-9 desk:rounded-md desk:bg-elevated",
     ]}
   >
+    {backHref && (
+      <a
+        class="absolute left-3 inline-flex min-h-8 items-center gap-1.5 rounded-md px-2 text-ui font-medium text-accent-strong transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent-strong focus-visible:outline-offset-2"
+        href={backHref}
+      >
+        <Icon name="arrow-left-linear" width="15" height="15" />
+        {backLabel}
+      </a>
+    )}
     {icon && <Icon name={icon} width="16" height="16" class="shrink-0 text-accent" />}
     {
       href ? (
@@ -48,20 +61,22 @@ const {
           class="group/link inline-flex min-w-0 max-w-[75%] items-center gap-1"
           href={href}
         >
-          <h2 class="truncate text-ui font-semibold transition-colors group-hover/link:text-accent-text">
+          <h2 class="truncate text-subtitle font-semibold transition-colors group-hover/link:text-accent-text">
             {title}
           </h2>
-          <Icon
-            name="alt-arrow-right-linear"
-            width="14"
-            height="14"
-            class="shrink-0 text-faint transition-colors group-hover/link:text-accent max-desk:absolute max-desk:right-4 max-desk:top-1/2 max-desk:-translate-y-1/2"
-          />
+          {icon !== "user-bold" && (
+            <Icon
+              name="alt-arrow-right-linear"
+              width="16"
+              height="16"
+              class="shrink-0 text-faint transition-colors group-hover/link:text-accent max-desk:absolute max-desk:right-4 max-desk:top-1/2 max-desk:-translate-y-1/2"
+            />
+          )}
         </a>
       ) : (
         <h2
           class:list={[
-            "truncate text-ui font-semibold",
+            "truncate text-subtitle font-semibold",
             island && "desk:text-heading desk:font-bold",
           ]}
         >
@@ -72,7 +87,7 @@ const {
   </header>
   <div
     class:list={[
-      "px-4 pt-1.5 pb-2.5",
+      "flex min-h-0 flex-1 flex-col px-4 pt-1 pb-2.5",
       plainMobile && "max-desk:px-0 max-desk:pb-2",
       island && "desk:px-0 desk:pt-3",
     ]}

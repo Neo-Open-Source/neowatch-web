@@ -65,7 +65,7 @@ function clone<T extends HTMLElement>(template: HTMLTemplateElement | null | und
 
 export function stateNode(state: SearchState): HTMLElement {
   const wrapper = document.createElement("div");
-  wrapper.className = "flex min-h-[200px] flex-col items-center justify-center gap-2 p-4 text-center text-muted";
+  wrapper.className = "mx-auto flex min-h-[280px] w-full max-w-4xl flex-col items-center justify-center gap-3 px-4 py-10 text-center text-muted";
   wrapper.setAttribute("role", "status");
 
   if (state === "loading") {
@@ -85,7 +85,7 @@ function sectionHead(title: string, action?: { label: string; run: () => void })
   head.className = "flex items-center justify-between gap-4 px-1";
 
   const heading = document.createElement("h3");
-  heading.className = "text-caption font-medium uppercase tracking-wide text-muted";
+  heading.className = "text-ui font-semibold uppercase tracking-wide text-muted";
   heading.textContent = title;
   head.appendChild(heading);
 
@@ -146,13 +146,35 @@ function recentSection(
   );
 
   const grid = document.createElement("div");
-  grid.className = "mt-2 grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-3 px-1";
+  grid.className = "mt-3 grid grid-cols-[repeat(auto-fill,minmax(168px,1fr))] gap-4 px-1";
   for (const item of items) {
     const node = clone<HTMLElement>(refs.recentTemplate);
     if (!node) continue;
+    const href = mediaHref(item.site, refs.site, item.key, item.titleEnglish, item.titleOriginal, item.title);
     const link = node.querySelector<HTMLAnchorElement>("[data-result-row]");
-    if (link) link.href = mediaHref(item.site, refs.site, item.key, item.titleEnglish, item.titleOriginal, item.title);
-    node.querySelector("[data-recent-title]")?.replaceChildren(item.title);
+    if (link) link.href = href;
+    Object.assign(node.dataset, {
+      key: item.key,
+      kind: item.kind,
+      title: item.title,
+      poster: item.poster ?? "",
+      rating: item.rating ? String(item.rating) : "",
+    });
+    const titleLink = node.querySelector<HTMLAnchorElement>("[data-recent-title]");
+    if (titleLink) {
+      titleLink.href = href;
+      titleLink.textContent = item.title;
+    }
+    const ratingNode = node.querySelector<HTMLElement>("[data-recent-rating]");
+    if (ratingNode) {
+      const rating = Number(item.rating ?? 0);
+      if (rating > 0) {
+        ratingNode.classList.remove("hidden");
+        ratingNode.className =
+          "inline-flex h-6 select-none items-center justify-center gap-1 rounded-md bg-rating px-2 text-ui leading-none font-bold text-on-rating shadow-chip";
+        ratingNode.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" class="shrink-0"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7L5.8 20.9l1.6-7L2 9.2l7.1-.6z"/></svg>${rating.toFixed(1)}`;
+      }
+    }
     const image = node.querySelector("img");
     const src = imageUrl(item.poster, refs);
     const fallback = imageUrl(item.posterOriginal, refs);
@@ -162,7 +184,11 @@ function recentSection(
     } else image?.remove();
     node.querySelector("[data-recent-remove]")?.addEventListener("click", () => {
       removeRecent(item.key);
-      renderInitial(refs, onPick);
+      node.remove();
+      if (grid.childElementCount === 0) {
+        section.remove();
+        if (refs.results.querySelector("section") === null) renderInitial(refs, onPick);
+      }
     });
     grid.appendChild(node);
   }
@@ -184,7 +210,7 @@ export function renderInitial(refs: OverlayRefs, onPick: (value: string) => void
   }
 
   const wrapper = document.createElement("div");
-  wrapper.className = "flex flex-col gap-3 pb-2 pt-1";
+  wrapper.className = "mx-auto flex w-full max-w-4xl flex-col gap-4 px-4 pb-4 pt-1";
   if (history.length > 0) wrapper.appendChild(historySection(refs, history, onPick));
   if (recent.length > 0) wrapper.appendChild(recentSection(refs, recent, onPick));
   refs.results.replaceChildren(wrapper);
@@ -232,8 +258,6 @@ function sourceSection(refs: OverlayRefs, source: SearchSource): HTMLElement | n
   const section = clone<HTMLElement>(refs.sourceTemplate);
   if (!section) return null;
   section.dataset.source = source.id;
-  section.querySelector("[data-source-mark]")?.replaceChildren(source.mark);
-  section.querySelector("[data-source-name]")?.replaceChildren(source.name);
   if (!source.live) {
     section.setAttribute("aria-hidden", "true");
     const list = section.querySelector<HTMLElement>("[data-source-list]");
@@ -255,7 +279,7 @@ export function renderItems(refs: OverlayRefs, items: SearchItem[], append: bool
       return;
     }
     const wrapper = document.createElement("div");
-    wrapper.className = "flex flex-col gap-4 pb-2 pt-1";
+    wrapper.className = "mx-auto flex w-full max-w-4xl flex-col gap-5 px-4 pb-4 pt-1";
     const orderedSources = [...searchSources].sort((a, b) =>
       a.id === refs.site ? -1 : b.id === refs.site ? 1 : 0,
     );

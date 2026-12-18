@@ -12,7 +12,7 @@ const { episode } = Astro.props;
 ---
 
 <li class="group/card min-w-0">
-  <a class="block" href={mediaUrl(episode.key, null, null, episode.title)}>
+  <a class="block" href={mediaUrl(episode.key, episode.title)} data-astro-prefetch>
     <div class="relative overflow-hidden rounded-sm bg-skeleton desk:rounded-poster">
       {
         episode.poster ? (

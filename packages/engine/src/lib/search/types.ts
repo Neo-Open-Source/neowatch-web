@@ -13,6 +13,7 @@ export interface SearchItem {
   poster: string | null;
   posterOriginal?: string | null | undefined;
   site: "neoani" | "neowatch";
+  rating?: number | undefined;
 }
 
 export interface SearchFilters {

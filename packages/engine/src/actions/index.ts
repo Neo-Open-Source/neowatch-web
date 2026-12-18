@@ -7,6 +7,15 @@ import { entryStatuses } from "../lib/entry-status";
 
 export const server = {
   catalog: {
+    description: defineAction({
+      accept: "json",
+      input: z.object({ id: z.string().regex(/^\d{1,12}$/) }),
+      handler: async ({ id }) => {
+        const detail = await createApi().catalog.detail(id);
+        return { description: detail.description };
+      },
+    }),
+
     toggleFavorite: defineAction({
       accept: "json",
       input: z.object({

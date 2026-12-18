@@ -7,6 +7,7 @@ export interface RecentItem {
   poster: string | null;
   posterOriginal?: string | null | undefined;
   site: "neoani" | "neowatch";
+  rating?: number | undefined;
 }
 
 const HISTORY_KEY = "nw_search_history";

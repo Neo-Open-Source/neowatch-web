@@ -32,13 +32,13 @@ const { days, activeKey } = Astro.props;
             return (
               <>
                 {day.month && (
-                  <span class="flex min-w-[3.25rem] shrink-0 items-center justify-center text-micro font-semibold uppercase text-faint">
+                  <span class="flex min-w-[3.75rem] shrink-0 items-center justify-center text-caption font-semibold uppercase text-faint">
                     {day.month}
                   </span>
                 )}
                 <button
                   class:list={[
-                    "relative flex h-[54px] min-w-[3.25rem] shrink-0 flex-col items-center justify-center rounded-[6px] bg-surface px-2 font-semibold text-ink transition-colors duration-150 hover:bg-surface-hover data-[active=true]:bg-surface-hover data-[active=true]:font-bold",
+                    "relative flex h-[60px] min-w-[3.75rem] shrink-0 flex-col items-center justify-center rounded-[6px] bg-surface px-2 font-semibold text-ink transition-colors duration-150 hover:bg-surface-hover data-[active=true]:bg-surface-hover data-[active=true]:font-bold",
                     day.month && "ml-2",
                   ]}
                   type="button"
@@ -48,19 +48,19 @@ const { days, activeKey } = Astro.props;
                   aria-pressed={active ? "true" : "false"}
                 >
                   {(day.count ?? 0) > 0 && (
-                    <span class="absolute -top-1 -right-1 select-none rounded-sm bg-rating/15 px-1 text-[10.5px] font-semibold text-rating">
+                    <span class="absolute -top-1 -right-1 select-none rounded-sm bg-rating/15 px-1.5 text-caption font-semibold text-rating">
                       {day.count}
                     </span>
                   )}
                   <span
                     class:list={[
-                      "text-micro leading-none",
+                      "text-caption leading-none",
                       isWeekend(day.weekday) ? "text-accent-text" : "text-faint",
                     ]}
                   >
                     {day.weekday}
                   </span>
-                  <span class="mt-1 text-subtitle leading-none">{day.day}</span>
+                  <span class="mt-1 text-heading leading-none">{day.day}</span>
                   {day.today && (
                     <span class="absolute bottom-1 size-1 rounded-full bg-accent" aria-hidden="true" />
                   )}
@@ -69,7 +69,7 @@ const { days, activeKey } = Astro.props;
             );
           })
         : Array.from({ length: 12 }, () => (
-            <span class="h-[54px] w-[52px] shrink-0 animate-pulse rounded-[6px] bg-skeleton" />
+            <span class="h-[60px] w-[60px] shrink-0 animate-pulse rounded-[6px] bg-skeleton" />
           ))
     }
   </div>

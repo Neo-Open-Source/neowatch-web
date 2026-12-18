@@ -1,6 +1,6 @@
 ---
 import { createApi } from "@neowatch/engine/lib/api";
-import FilterRail from "@neowatch/engine/ui/FilterRail.astro";
+import SearchFilterMenu from "@neowatch/engine/ui/SearchFilterMenu.astro";
 import { module } from "@neowatch/module";
 
 export const prerender = false;
@@ -10,8 +10,7 @@ const facets = await createApi().catalog.facets(site).catch(() => null);
 ---
 
 <div data-filters-fragment>
-  <FilterRail
-    variant="inline"
+  <SearchFilterMenu
     id="search-filters-rail"
     className="min-h-0 flex-1"
     genres={facets?.genres}

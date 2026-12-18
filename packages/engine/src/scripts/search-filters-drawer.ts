@@ -1,118 +1,138 @@
 import { bindEach, initBindings } from "../lib/client/bind";
-import "./filters-doors";
+import "./filters";
 
-let pending: Promise<string> | null = null;
+let fragment: Promise<string> | null = null;
 
 const loadFragment = (src: string): Promise<string> => {
-  pending ??= fetch(src, { headers: { accept: "text/html" } })
+  fragment ??= fetch(src, { headers: { accept: "text/html" } })
     .then((response) => {
       if (!response.ok) throw new Error(`filters: ${response.status}`);
       return response.text();
     })
     .then((html) => {
-      const doc = new DOMParser().parseFromString(html, "text/html");
-      const wrapper = doc.querySelector<HTMLElement>("[data-filters-fragment]");
+      const wrapper = new DOMParser()
+        .parseFromString(html, "text/html")
+        .querySelector<HTMLElement>("[data-filters-fragment]");
       if (wrapper === null) throw new Error("filters: fragment missing");
       return wrapper.innerHTML;
     })
     .catch((error: unknown) => {
-      pending = null;
+      fragment = null;
       throw error;
     });
-  return pending;
+  return fragment;
 };
 
-bindEach<HTMLElement>("[data-search-overlay]", (overlay) => {
+bindEach<HTMLElement>("[data-search-overlay]", (overlay, signal) => {
   const drawer = overlay.querySelector<HTMLElement>("[data-search-filters]");
   const body = drawer?.querySelector<HTMLElement>("[data-filters-body]");
   if (!drawer || !body) return undefined;
 
+  const openers = [...overlay.querySelectorAll<HTMLElement>("[data-search-filters-open]")];
+  const closeButton = drawer.querySelector<HTMLElement>("[data-search-filters-close]");
+  const title = drawer.querySelector<HTMLElement>("[data-filters-title]");
+  const headerBack = drawer.querySelector<HTMLButtonElement>("[data-filters-back-drawer]");
+  const headerSearch = drawer.querySelector<HTMLElement>("[data-filters-search]");
+  const headerSearchInput = drawer.querySelector<HTMLInputElement>("[data-filters-search-input]");
   const src = drawer.dataset.filtersSrc ?? "/search-filters";
-  let state: "idle" | "loading" | "ready" = body.dataset.loaded === "true" ? "ready" : "idle";
-  const titleNode = drawer.querySelector<HTMLElement>("[data-filters-title]");
-  const backButton = drawer.querySelector<HTMLButtonElement>("[data-filters-back-drawer]");
-  const defaultTitle = titleNode?.textContent ?? "";
+  let loading = false;
 
-  const setDoor = (label: string | null): void => {
-    if (titleNode !== null) titleNode.textContent = label ?? defaultTitle;
-    if (backButton !== null) backButton.dataset.visible = String(label !== null);
-    drawer.dataset.door = label === null ? "" : "open";
-  };
-
-  const closeDoors = (): void => {
-    for (const panel of body.querySelectorAll<HTMLElement>("[data-filters-genres]")) {
-      panel.dataset.state = "closed";
-    }
-    setDoor(null);
-  };
-
-  const fail = (): void => {
+  const showError = (): void => {
     const template = overlay.querySelector<HTMLTemplateElement>("[data-filters-error-template]");
     if (template === null) return;
     body.replaceChildren(template.content.cloneNode(true));
-    body.querySelector("[data-filters-retry]")?.addEventListener("click", () => {
-      body.replaceChildren();
-      body.dataset.loaded = "";
-      state = "idle";
-      void ensure();
+    body.querySelector("[data-filters-retry]")?.addEventListener("click", () => void load(), {
+      signal,
     });
   };
 
-  const ensure = async (): Promise<void> => {
-    if (state !== "idle") return;
-    state = "loading";
+  const load = async (): Promise<void> => {
+    if (loading || body.dataset.loaded === "true") return;
+    loading = true;
     try {
       body.innerHTML = await loadFragment(src);
       body.dataset.loaded = "true";
-      state = "ready";
       initBindings(body);
     } catch {
-      state = "idle";
-      fail();
+      showError();
+    } finally {
+      loading = false;
     }
   };
+
+  const isOpen = (): boolean => drawer.dataset.open === "true";
 
   const setOpen = (open: boolean): void => {
     drawer.dataset.open = String(open);
-    overlay
-      .querySelector<HTMLButtonElement>("[data-search-filters-open]")
-      ?.setAttribute("aria-expanded", String(open));
-    if (open) void ensure();
-    else if (state === "ready") closeDoors();
+    for (const opener of openers) opener.setAttribute("aria-expanded", String(open));
+    if (open) {
+      if (title) title.textContent = title.dataset.defaultTitle ?? title.textContent;
+      if (headerBack) headerBack.dataset.visible = "false";
+      if (headerSearch) headerSearch.dataset.visible = "false";
+      void load();
+      closeButton?.focus();
+      return;
+    }
+    drawer.querySelector<HTMLElement>("[data-door][data-open='true'] [data-door-close]")?.click();
+    openers[0]?.focus();
   };
 
-  const triggers = [...overlay.querySelectorAll<HTMLButtonElement>("[data-search-filters-open]")];
-
-  for (const button of triggers) {
-    button.addEventListener("click", () => setOpen(drawer.dataset.open !== "true"));
+  for (const opener of openers) {
+    opener.addEventListener("click", () => setOpen(!isOpen()), { signal });
   }
-  drawer
-    .querySelector("[data-search-filters-close]")
-    ?.addEventListener("click", () => setOpen(false));
+  closeButton?.addEventListener("click", () => setOpen(false), { signal });
 
-  drawer.addEventListener("click", (event) => {
-    const target = event.target instanceof Element ? event.target : null;
-    if (target === null) return;
-    if (target.closest("[data-filters-back-drawer]") !== null) {
-      closeDoors();
-      return;
-    }
-    if (target.closest("[data-filters-back], [data-genres-choose]") !== null) {
-      setDoor(null);
-      return;
-    }
-    const opener = target.closest<HTMLElement>("[data-filters-open]");
-    if (opener !== null) setDoor(opener.dataset.doorLabel ?? null);
-  });
+  body.addEventListener(
+    "click",
+    (event) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const opener = target.closest<HTMLElement>("[data-door-open]");
+      if (opener === null) return;
+      const door = opener.dataset.doorOpen;
+      const panel = body.querySelector<HTMLElement>(`[data-door="${door}"]`);
+      if (title && panel) title.textContent = panel.dataset.doorTitle ?? title.textContent;
+      if (headerBack) headerBack.dataset.visible = "true";
+      if (headerSearch) headerSearch.dataset.visible = "true";
+      if (headerSearchInput) headerSearchInput.value = "";
+      body.querySelector<HTMLInputElement>(`[data-door="${door}"] [data-door-search]`)?.focus();
+    },
+    { signal },
+  );
+  headerBack?.addEventListener(
+    "click",
+    () => {
+      body.querySelector<HTMLElement>("[data-door][data-open='true'] [data-door-close]")?.click();
+      if (title) title.textContent = title.dataset.defaultTitle ?? title.textContent;
+      if (headerBack) headerBack.dataset.visible = "false";
+      if (headerSearch) headerSearch.dataset.visible = "false";
+    },
+    { signal },
+  );
+  headerSearchInput?.addEventListener(
+    "input",
+    () => {
+      const panel = body.querySelector<HTMLElement>("[data-door][data-open='true']");
+      const search = panel?.querySelector<HTMLInputElement>("[data-door-search]");
+      if (search === null || search === undefined) return;
+      search.value = headerSearchInput.value;
+      search.dispatchEvent(new Event("input", { bubbles: true }));
+    },
+    { signal },
+  );
 
-  overlay.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || drawer.dataset.open !== "true") return;
-    event.stopPropagation();
-    setOpen(false);
-  });
+  overlay.addEventListener(
+    "keydown",
+    (event) => {
+      if (event.key !== "Escape" || !isOpen()) return;
+      event.stopPropagation();
+      setOpen(false);
+    },
+    { signal },
+  );
 
   const observer = new MutationObserver(() => {
-    if (overlay.hidden && drawer.dataset.open === "true") setOpen(false);
+    if (overlay.hidden && isOpen()) setOpen(false);
   });
   observer.observe(overlay, { attributes: true, attributeFilter: ["hidden"] });
 

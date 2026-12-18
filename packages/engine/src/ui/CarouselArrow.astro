@@ -13,7 +13,7 @@ const { side, offset, ...rest } = Astro.props;
 
 <button
   class:list={[
-    "absolute top-1/2 z-20 flex h-[51px] w-[35px] cursor-pointer items-center justify-center rounded-[15px] bg-elevated/90 text-ink opacity-0 shadow-[0_2px_6px_-2px_rgb(0_0_0/0.45),0_6px_12px_-10px_rgb(0_0_0/0.3)] transition-[opacity,background-color] duration-200 group-hover/carousel:opacity-100 focus-visible:opacity-100 hover:bg-elevated [&[hidden]]:hidden",
+    "absolute top-1/2 z-20 flex h-[51px] w-[35px] cursor-pointer items-center justify-center rounded-[15px] bg-elevated/90 text-ink shadow-[0_2px_6px_-2px_rgb(0_0_0/0.45),0_6px_12px_-10px_rgb(0_0_0/0.3)] transition-[opacity,background-color] duration-200 hover:bg-elevated [&[hidden]]:hidden",
     side === "prev" ? "left-0" : "right-0",
     offset,
   ]}

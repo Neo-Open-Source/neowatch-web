@@ -2,6 +2,7 @@
 import { Icon } from "astro-icon/components";
 import type { ProfileData } from "../data/profile";
 import { text } from "../lib/text";
+import ProfileActivity from "../ui/profile/ProfileActivity.astro";
 import ProfileHeader from "../ui/profile/ProfileHeader.astro";
 import ProfileOverview from "../ui/profile/ProfileOverview.astro";
 import ProfileLists from "../ui/profile/ProfileLists.astro";
@@ -12,6 +13,7 @@ const { editable = false, ...profile } = Astro.props;
 const listCount = profile.lists.reduce((sum, group) => sum + group.entries.length, 0);
 const tabs = [
   ["overview", text.profile.overview, "user-bold", null],
+  ["posts", text.profile.postsTab, "chat-round-dots-bold", null],
   ["lists", text.profile.lists, "list-bold", listCount],
 ] as const;
 ---
@@ -19,11 +21,15 @@ const tabs = [
 <div class="flex flex-col gap-4 pb-10" data-profile-view>
   <ProfileHeader profile={profile} editable={editable} />
 
-  <div class="mx-4 flex h-11 items-center justify-center gap-1 rounded-md bg-elevated px-2 desk:mx-0" role="tablist" aria-label={text.profile.overview}>
+  <div class="mx-4 flex h-11 items-center justify-center gap-1 rounded-md bg-elevated px-2 max-desk:mx-0 max-desk:h-12 max-desk:rounded-none max-desk:border-b max-desk:border-line max-desk:px-0 desk:mx-0" role="tablist" aria-label={text.profile.overview}>
     {
       tabs.map(([id, label, icon, count], index) => (
         <button
-          class="flex h-8 items-center gap-2 rounded-sm px-3 text-ui font-medium text-muted transition-colors hover:bg-surface-hover hover:text-ink aria-selected:bg-surface-hover aria-selected:text-ink"
+          class:list={[
+            "group relative flex h-8 items-center gap-2 rounded-sm px-3 text-ui font-medium text-muted transition-colors hover:bg-surface-hover hover:text-ink aria-selected:bg-surface-hover aria-selected:text-ink max-desk:h-12 max-desk:flex-1 max-desk:justify-center max-desk:rounded-none max-desk:px-0 max-desk:aria-selected:bg-transparent",
+            id === "posts" && "desk:hidden",
+            id === "lists" && "max-desk:hidden",
+          ]}
           type="button"
           role="tab"
           id={`profile-tab-${id}`}
@@ -31,8 +37,11 @@ const tabs = [
           aria-controls={`profile-panel-${id}`}
           data-profile-tab={id}
         >
-          <Icon name={icon} width="16" height="16" class="shrink-0" />
-          {label}
+          <Icon name={icon} width="16" height="16" class="shrink-0 max-desk:hidden" />
+          <span class="relative flex h-full items-center">
+            {label}
+            <span class="absolute bottom-0 left-1/2 hidden h-[2px] w-7 -translate-x-1/2 bg-accent max-desk:group-aria-selected:block"></span>
+          </span>
           {count !== null && (
             <span class="rounded-sm bg-surface px-1.5 text-caption text-faint">{count}</span>
           )}
@@ -44,7 +53,10 @@ const tabs = [
   <div class="px-4 desk:px-0" id="profile-panel-overview" role="tabpanel" aria-labelledby="profile-tab-overview" data-profile-panel="overview">
     <ProfileOverview profile={profile} />
   </div>
-  <div class="px-4 desk:px-0" id="profile-panel-lists" role="tabpanel" aria-labelledby="profile-tab-lists" data-profile-panel="lists" hidden>
+  <div class="px-4 desk:hidden" id="profile-panel-posts" role="tabpanel" aria-labelledby="profile-tab-posts" data-profile-panel="posts" hidden>
+    <ProfileActivity profile={profile} />
+  </div>
+  <div class="px-4 desk:px-0 max-desk:hidden" id="profile-panel-lists" role="tabpanel" aria-labelledby="profile-tab-lists" data-profile-panel="lists" hidden>
     <ProfileLists profile={profile} />
   </div>
 </div>

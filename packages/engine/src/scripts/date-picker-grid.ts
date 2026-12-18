@@ -12,6 +12,7 @@ const CELLS = 42;
 export interface DateRange {
   min: string;
   max: string;
+  available?: ReadonlySet<string>;
 }
 
 export function monthGridHtml(
@@ -32,11 +33,13 @@ export function monthGridHtml(
   for (let i = 0; i < startShift; i += 1) cells.push(`<span class="${MUTED_CELL}"></span>`);
   for (let day = 1; day <= daysInMonth; day += 1) {
     const value = dateKey(new Date(year, month, day));
-    const blocked = range !== undefined && (value < range.min || value > range.max);
+    const blocked =
+      range !== undefined &&
+      (value < range.min || value > range.max || (range.available !== undefined && !range.available.has(value)));
     const classes = blocked
       ? "text-faint/40 cursor-not-allowed"
       : value === selectedKey
-        ? "bg-accent text-on-accent font-semibold"
+        ? "bg-accent-strong text-on-accent font-semibold"
         : "text-ink hover:bg-surface-hover";
     cells.push(
       `<button class="grid h-8 w-8 place-items-center rounded-sm text-caption transition-colors ${classes}" type="button" data-date-day="${value}"${blocked ? " disabled" : ""}>${day}</button>`,
@@ -56,7 +59,7 @@ export function monthGridHtml(
       ${weekdays.map((day) => `<span class="grid h-7 place-items-center text-micro text-faint">${day}</span>`).join("")}
     </div>
     <div class="grid grid-cols-7 gap-0.5">${cells.join("")}</div>
-    <div class="mt-2 flex items-center border-t border-line pt-2">
+    <div class="mt-2 flex items-center pt-2">
       ${showClear ? '<button class="rounded-sm px-1.5 py-1 text-caption text-faint transition-colors hover:text-ink" type="button" data-date-clear>Очистить</button>' : ""}
       <button class="ml-auto rounded-sm px-1.5 py-1 text-caption text-muted transition-colors hover:text-ink" type="button" data-date-today>Сегодня</button>
     </div>

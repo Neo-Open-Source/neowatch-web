@@ -18,8 +18,16 @@ bindEach<HTMLElement>("[data-date-picker]", (root, signal) => {
   if (!trigger || !label || !hidden || !panel) return undefined;
 
   const initial = parseDateKey(hidden.value) ?? new Date();
-  const { dateMin, dateMax } = root.dataset;
-  const range = dateMin && dateMax ? { min: dateMin, max: dateMax } : undefined;
+  const { dateMin, dateMax, dateAvailable } = root.dataset;
+  const range =
+    dateMin && dateMax
+      ? {
+          min: dateMin,
+          max: dateMax,
+          ...(dateAvailable ? { available: new Set(dateAvailable.split(",")) } : {}),
+        }
+      : undefined;
+  const availableDates = range?.available;
   const showClear = root.dataset.dateHideClear === undefined;
   let view = new Date(initial.getFullYear(), initial.getMonth(), 1);
 
@@ -32,6 +40,7 @@ bindEach<HTMLElement>("[data-date-picker]", (root, signal) => {
   const popover = attachPopover({ trigger, panel, signal });
 
   const pick = (value: string): void => {
+    if (availableDates !== undefined && !availableDates.has(value)) return;
     hidden.value = value;
     render();
     popover.close();

@@ -3,11 +3,11 @@ import { Icon } from "astro-icon/components";
 import { text } from "../../lib/text";
 
 const button =
-  "grid size-8 place-items-center rounded-sm text-white/70 transition-colors hover:bg-white/12 hover:text-white";
+  "grid size-8 place-items-center rounded-sm text-white/75 transition-colors hover:bg-white/12 hover:text-white focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2";
 ---
 
 <div
-  class="absolute top-3 right-3 z-overlay hidden items-center gap-0.5 rounded-md bg-black/55 p-1 ring-1 ring-white/10 backdrop-blur-md lg:flex"
+  class="absolute top-3 right-3 z-overlay hidden items-center gap-0.5 rounded-md bg-white/10 p-1 backdrop-blur-xl lg:flex"
 >
   <button
     class={button}

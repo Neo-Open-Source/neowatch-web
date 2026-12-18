@@ -12,6 +12,6 @@ const { site, api } = await requestContext(Astro);
 const view = await loadCollectionsIndex(api, site, Astro.url.searchParams.get("offset"));
 ---
 
-<Page meta={view.meta} module={module} build={buildId()} bleed>
+<Page meta={view.meta} module={module} build={buildId()} bleed toTop>
   <CollectionsView collections={view.collections} nextOffset={view.nextOffset} />
 </Page>

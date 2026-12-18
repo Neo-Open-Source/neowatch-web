@@ -23,9 +23,38 @@ const groups = [
   ["characters", text.profile.favCharacters, "aspect-[2/3]", "user-bold"],
   ["staff", text.profile.favStaff, "aspect-[2/3]", "pen-bold"],
 ] as const;
+const listTotal = profile.lists.reduce((sum, group) => sum + group.entries.length, 0);
+const ratingsTotal = profile.lists.reduce(
+  (sum, group) => sum + group.entries.filter((entry) => entry.score !== null).length,
+  0,
+);
+const favouritesTotal =
+  profile.favourites.titles.length +
+  profile.favourites.characters.length +
+  profile.favourites.staff.length;
+const tiles = [
+  { icon: "list-bold", value: listTotal, label: text.profile.myList },
+  { icon: "heart-bold", value: favouritesTotal, label: text.nav.favorites },
+  { icon: "star-bold", value: ratingsTotal, label: text.profile.ratings },
+] as const;
 ---
 
-<div class="grid grid-cols-1 gap-4 lg:grid-cols-[420px_minmax(0,1fr)]">
+<>
+  <div class="mb-4 grid grid-cols-3 gap-2.5 desk:hidden">
+    {
+      tiles.map((tile) => (
+        <div class="flex h-[92px] flex-col justify-between rounded-2xl bg-surface p-3">
+          <Icon name={tile.icon} width="21" height="21" class="shrink-0 text-muted" />
+          <div class="min-w-0">
+            <div class="text-subtitle font-semibold text-ink">{tile.value}</div>
+            <div class="truncate text-caption text-muted">{tile.label}</div>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 lg:grid-cols-[420px_minmax(0,1fr)]">
   <div class="flex min-w-0 flex-col gap-4">
     <Panel title={text.profile.activity} icon="clock-circle-bold">
       <div
@@ -89,7 +118,7 @@ const groups = [
     }
   </div>
 
-  <div class="flex min-w-0 flex-col gap-3">
+  <div class="flex min-w-0 flex-col gap-3 max-desk:hidden">
     <header class="relative flex h-9 items-center justify-center gap-2 rounded-md bg-elevated px-4">
       <Icon name="chat-round-dots-bold" width="20" height="20" class="text-accent" />
       <h2 class="truncate text-heading font-bold">{text.profile.posts}</h2>
@@ -103,6 +132,7 @@ const groups = [
     <ProfileActivity profile={profile} />
   </div>
 </div>
+</>
 
 <script>
   import "../../scripts/carousel.ts";
