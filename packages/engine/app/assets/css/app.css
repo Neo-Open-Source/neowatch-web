@@ -1,0 +1,182 @@
+@import "tailwindcss";
+@import "./theme.css";
+
+@source "../../..";
+@source "../../../../../apps";
+
+@layer base {
+  @keyframes slide-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+
+  @keyframes slide-in-right {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
+  body,
+  input,
+  textarea,
+  select,
+  button {
+    font-variant-numeric: normal;
+  }
+
+  button {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-line-strong);
+    outline-offset: 2px;
+  }
+}
+
+.door-enter-active,
+.door-leave-active {
+  transition:
+    transform 200ms var(--nw-ease),
+    opacity 200ms var(--nw-ease);
+}
+
+.snowflake {
+  position: absolute;
+  top: -3rem;
+  animation-name: snowfall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes snowfall {
+  to {
+    transform: translate3d(2.5rem, 110vh, 0) rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    display: none;
+  }
+}
+
+.door-enter-from {
+  transform: translateX(100%);
+  opacity: 0;
+}
+
+.door-leave-to {
+  transform: translateX(-0.5rem);
+  opacity: 0;
+}
+
+.mobile-nav {
+  display: none;
+  flex-shrink: 0;
+  width: 100%;
+  background: var(--color-header);
+  box-sizing: border-box;
+  padding-bottom: var(--nw-safe-bottom);
+}
+
+@media (display-mode: standalone), (display-mode: minimal-ui) {
+  .app-header {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+}
+
+.mobile-nav__inner {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  height: var(--nw-nav-height);
+  width: 100%;
+  padding: 0 2px;
+  box-sizing: border-box;
+}
+
+.mobile-nav__item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  flex: 1 1 0;
+  min-width: 0;
+  color: var(--color-muted);
+  text-decoration: none;
+  font-size: 12px;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobile-nav__item:active {
+  opacity: 0.7;
+}
+
+.mobile-nav__item--active {
+  color: var(--color-accent-text);
+}
+
+.to-top {
+  right: 0.75rem;
+  bottom: 0.75rem;
+}
+
+@media (min-width: 1024px) {
+  .to-top {
+    right: max(0.75rem, calc((100vw - 72rem) / 2 - 6.5rem));
+  }
+}
+
+@media (max-width: 559px) {
+  .to-top {
+    display: none;
+  }
+}
+
+@media (max-width: 559px) {
+  html:has(.app-shell),
+  html:has(.app-shell) body {
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  .app-shell {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .app-main {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  .app-main::-webkit-scrollbar {
+    width: 5px;
+  }
+
+  .app-main::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .app-main::-webkit-scrollbar-thumb {
+    background: var(--color-line-strong);
+    border-radius: 3px;
+  }
+
+  .mobile-nav {
+    display: block;
+  }
+}

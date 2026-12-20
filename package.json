@@ -1,17 +1,25 @@
 {
-  "name": "neowatch",
+  "name": "neowatch-nuxt",
   "private": true,
-  "version": "0.2.0",
   "type": "module",
-  "workspaces": ["packages/*"],
-  "engines": {
-    "node": ">=22"
-  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
-    "dev": "npm run dev --workspace @neowatch/anime",
+    "lint": "eslint packages/engine",
+    "dev": "node scripts/dev.mjs",
     "dev:anime": "npm run dev --workspace @neowatch/anime",
     "dev:movies": "npm run dev --workspace @neowatch/movies",
-    "build": "npm run build --workspace @neowatch/anime && npm run build --workspace @neowatch/movies",
-    "check": "npm run check --workspace @neowatch/anime && npm run check --workspace @neowatch/movies"
+    "build:anime": "npm run build --workspace @neowatch/anime",
+    "build:movies": "npm run build --workspace @neowatch/movies",
+    "typecheck:anime": "npm run typecheck --workspace @neowatch/anime",
+    "typecheck:movies": "npm run typecheck --workspace @neowatch/movies"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "eslint-config-airbnb-extended": "^3.3.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "vue-eslint-parser": "^10.5.1"
   }
 }
