@@ -16,7 +16,7 @@ const showToTop = computed(
     <main class="app-main relative z-10 mx-auto w-full max-w-page flex-1 px-4 desk:px-4">
       <slot />
     </main>
-    <AppFooter class="relative z-10 desk:mt-8" />
+    <AppFooter class="relative z-10 hidden desk:mt-8 desk:block" />
     <MobileNav class="relative z-10" />
     <ToTop v-if="showToTop" />
     <TosToast />

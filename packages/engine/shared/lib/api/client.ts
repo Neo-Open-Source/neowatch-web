@@ -85,7 +85,9 @@ export class ApiClient {
   }
 
   private async send(url: string, init: RequestInit): Promise<Response> {
-    return fetchWithRetry(url, init);
+    // The catalog API can take a few seconds on a cold worker; the 8s default
+    // aborted the request and the page silently lost whole sections.
+    return fetchWithRetry(url, init, { timeoutMs: 15_000 });
   }
 
   private headers(withBody = false): Record<string, string> {

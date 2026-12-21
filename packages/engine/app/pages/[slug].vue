@@ -14,7 +14,7 @@ const { active, sites } = useSites();
 const slug = computed(() => String(route.params.slug ?? ""));
 const id = computed(() => mediaId(slug.value));
 
-const { data: payload, error } = await useAsyncData(
+const { data: payload, error, status } = await useAsyncData(
   () => `detail-${site.id}-${id.value ?? "none"}`,
   () =>
     id.value === undefined
@@ -29,7 +29,7 @@ if (error.value) {
     statusMessage: statusCode === 404 ? text.notFound.title : text.states.loadFailed,
   });
 }
-if (payload.value === null) {
+if (payload.value === null && status.value !== "pending") {
   showError({ statusCode: 404, statusMessage: text.notFound.title });
 }
 
@@ -42,7 +42,9 @@ watch(error, (value) => {
   });
 });
 watch(payload, (value) => {
-  if (value === null) showError({ statusCode: 404, statusMessage: text.notFound.title });
+  if (value === null && status.value !== "pending") {
+    showError({ statusCode: 404, statusMessage: text.notFound.title });
+  }
 });
 
 const detail = computed<DetailData | null>(() =>

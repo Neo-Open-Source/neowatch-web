@@ -6,6 +6,7 @@ import ThemeControl from "./ui/ThemeControl.vue";
 
 const site = useSite();
 const { sites, current } = useSites();
+const buildId = useRuntimeConfig().app.buildId;
 
 const open = defineModel<boolean>("open", { default: false });
 
@@ -92,7 +93,7 @@ const rowClass =
     <footer
       class="shrink-0 px-3 pt-1 pb-[calc(0.75rem+var(--nw-safe-bottom))] text-center text-caption text-faint"
     >
-      {{ site.title }}
+      {{ site.title }}<template v-if="buildId"> · {{ text.footer.build }} {{ buildId }}</template>
     </footer>
   </Sheet>
 </template>

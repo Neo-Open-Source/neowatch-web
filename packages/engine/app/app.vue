@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const site = useSite();
+const route = useRoute();
 
 useHead({
   htmlAttrs: { style: accentStyle(site.accent) },
@@ -10,6 +11,7 @@ useHead({
 
 <template>
   <NuxtLayout>
-    <NuxtPage />
+    <NuxtLoadingIndicator />
+    <NuxtPage :page-key="route.path" />
   </NuxtLayout>
 </template>

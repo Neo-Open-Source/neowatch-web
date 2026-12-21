@@ -74,12 +74,28 @@
 }
 
 .mobile-nav {
-  display: none;
+  display: flex;
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 100;
   flex-shrink: 0;
   width: 100%;
   background: var(--color-header);
   box-sizing: border-box;
   padding-bottom: var(--nw-safe-bottom);
+}
+
+@media (max-width: 767px) {
+  .app-shell {
+    padding-bottom: calc(var(--nw-nav-height) + var(--nw-safe-bottom));
+  }
+}
+
+@media (min-width: 768px) {
+  .mobile-nav {
+    display: none;
+  }
 }
 
 @media (display-mode: standalone), (display-mode: minimal-ui) {
@@ -174,9 +190,5 @@
   .app-main::-webkit-scrollbar-thumb {
     background: var(--color-line-strong);
     border-radius: 3px;
-  }
-
-  .mobile-nav {
-    display: block;
   }
 }

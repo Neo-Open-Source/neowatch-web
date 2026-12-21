@@ -22,7 +22,7 @@ const route = useRoute();
 const router = useRouter();
 const { panelOpen } = useCatalogUi();
 
-const facets = await useFetch("/api/catalog/facets", {
+const facets = useFetch("/api/catalog/facets", {
   query: { site: site.apiSite },
   key: `catalog-facets-${site.id}`,
 });
@@ -52,7 +52,7 @@ const load = async (targetPage: number, append: boolean): Promise<void> => {
   error.value = false;
   try {
     const response = await $fetch<CatalogResponse>("/api/catalog", {
-      query: { ...route.query, page: String(targetPage) },
+      query: { ...route.query, site: site.apiSite, page: String(targetPage) },
     });
     if (id !== requestId) return;
     cards.value = append ? [...cards.value, ...response.items] : response.items;
@@ -65,7 +65,7 @@ const load = async (targetPage: number, append: boolean): Promise<void> => {
   }
 };
 
-await load(1, false);
+await Promise.all([facets, load(1, false)]);
 
 watch(
   () => route.fullPath,

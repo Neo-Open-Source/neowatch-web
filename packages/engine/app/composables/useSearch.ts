@@ -63,6 +63,7 @@ export function useSearch() {
   const facets = ref<SearchFacets | null>(null);
   const facetsPending = ref(false);
   let requestId = 0;
+  let controller: AbortController | null = null;
 
   const hasActiveFilters = computed(() => hasFilters(filters.value));
 
@@ -86,6 +87,8 @@ export function useSearch() {
       return;
     }
     const id = ++requestId;
+    controller?.abort();
+    controller = new AbortController();
     state.value = "loading";
     try {
       const response = await $fetch<SearchResponse>("/api/search", {
@@ -95,6 +98,7 @@ export function useSearch() {
           site: site.apiSite,
           ...filterParams.value,
         },
+        signal: controller.signal,
       });
       if (id !== requestId) return;
       items.value = reset ? response.items : [...items.value, ...response.items];
@@ -102,7 +106,7 @@ export function useSearch() {
       hasMore.value = response.hasMore;
       state.value = items.value.length > 0 ? "ready" : "empty";
     } catch {
-      if (id === requestId) state.value = "error";
+      if (id === requestId && controller?.signal.aborted !== true) state.value = "error";
     }
   }
 
