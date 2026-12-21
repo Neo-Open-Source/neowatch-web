@@ -1,0 +1,13 @@
+{
+  "name": "neowatch-movies",
+  "main": ".output/server/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "handle_cross_request_promise_resolution"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".output/public",
+    "html_handling": "drop-trailing-slash"
+  },
+  "observability": { "enabled": true },
+  "routes": [{ "pattern": "watch.neome.uk", "custom_domain": true }]
+}
